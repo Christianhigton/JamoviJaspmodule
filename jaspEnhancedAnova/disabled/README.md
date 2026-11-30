@@ -6,11 +6,11 @@ Current active analyses:
 
 - JASP Enhanced ANOVA
 - JASP Enhanced Repeated Measures ANOVA
+- JASP Enhanced ANCOVA
+- JASP Enhanced MANCOVA
 
 Disabled analyses:
 
-- ANCOVA
-- MANOVA
 - Bayesian ANOVA
 - Bayesian Repeated Measures ANOVA
 - Bayesian ANCOVA

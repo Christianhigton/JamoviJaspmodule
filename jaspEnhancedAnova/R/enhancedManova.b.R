@@ -42,9 +42,13 @@ enhancedManovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
             if (!isTRUE(self$options$includeIntercept) && rhs != "0")
                 rhs <- paste("0", rhs, sep = " + ")
 
-            response <- paste0("cbind(", paste(deps, collapse = ", "), ")")
+            response <- paste0("cbind(", paste(.je_bq(deps), collapse = ", "), ")")
             formula <- stats::as.formula(paste(response, "~", rhs))
-            fit <- tryCatch(stats::manova(formula, data = dat), error = function(e) e)
+            # Sum-to-zero contrasts, needed for Type III
+            f_terms <- intersect(all_factors, all.vars(formula[[3]]))
+            contr <- if (length(f_terms)) stats::setNames(rep(list("contr.sum"), length(f_terms)), f_terms)
+            fit <- tryCatch(do.call(stats::manova, list(formula, data = dat, contrasts = contr)), error = function(e) e)
+            ss <- .je_ss_type(self$options)
 
             if (inherits(fit, "error")) {
                 self$results$status$setContent(paste0(
@@ -54,15 +58,18 @@ enhancedManovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
                 return()
             }
 
-            tests <- .je_manova_tests(fit, self$options)
-            univ <- .je_manova_univariate(fit, self$options)
+            tests <- .je_manova_tests(fit, self$options, ss)
+            ss_used <- attr(tests, "ss_type") %||% ss
+            univ <- .je_manova_univariate(fit, self$options, dat, deps, ss)
             desc <- .je_manova_descriptives(dat, deps, all_factors, self$options)
             assumptions <- .je_manova_assumptions(dat, deps, all_factors, fit, self$options)
             apa <- .je_manova_apa(tests, deps, all_factors, covs)
 
             self$results$status$setContent(paste0(
                 "<p><strong>Engine:</strong> True MANCOVA via <code>stats::manova()</code>, using ",
-                "multivariate omnibus tests and per-dependent-variable univariate follow-up tables.</p>",
+                "multivariate omnibus tests and per-dependent-variable univariate follow-up tables, with Type ",
+                ss_used, " Sum of Squares.</p>",
+                .je_ss_note(ss, ss_used),
                 if (length(random) > 0)
                     "<p><em>Random factors are included as model factors in this jamovi-native port; mixed-effects random variance components are not estimated in this pass.</em></p>"
                 else "",
@@ -92,7 +99,26 @@ enhancedManovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
     )
 )
 
-.je_manova_tests <- function(fit, options) {
+# Multivariate tests in the layout of summary(manova)$stats, for any SS type
+.je_manova_stats <- function(fit, test, ss) {
+    if (ss == "I") return(summary(fit, test = test)$stats)
+    m <- fit
+    class(m) <- c("mlm", "lm")
+    a <- car::Anova(m, type = ss)
+    stat_fun <- utils::getFromNamespace(
+        switch(test, Pillai = "Pillai", Wilks = "Wilks", Roy = "Roy", `Hotelling-Lawley` = "HL"), "stats")
+    terms <- setdiff(names(a$SSP), "(Intercept)")
+    out <- t(vapply(terms, function(t) {
+        eig <- Re(eigen(qr.coef(qr(a$SSPE), a$SSP[[t]]), symmetric = FALSE, only.values = TRUE)$values)
+        s <- stat_fun(eig, a$df[[t]], a$error.df)
+        c(a$df[[t]], s[1:4], stats::pf(s[2], s[3], s[4], lower.tail = FALSE))
+    }, numeric(6)))
+    colnames(out) <- c("Df", test, "approx F", "num Df", "den Df", "Pr(>F)")
+    if (anyNA(out)) stop("tests could not be computed")
+    out
+}
+
+.je_manova_tests <- function(fit, options, ss = "III") {
     selected <- c(
         Pillai = isTRUE(options$testPillai),
         Wilks = isTRUE(options$testWilks),
@@ -102,12 +128,15 @@ enhancedManovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
     selected <- names(selected)[selected]
     if (length(selected) == 0) selected <- "Pillai"
 
+    if (ss != "I" && is.null(tryCatch(.je_manova_stats(fit, "Pillai", ss), error = function(e) NULL)))
+        ss <- "I"
+
     rows <- list()
     for (test in selected) {
-        tab <- tryCatch(summary(fit, test = test)$stats, error = function(e) NULL)
+        tab <- tryCatch(.je_manova_stats(fit, test, ss), error = function(e) NULL)
         if (is.null(tab)) next
         df <- as.data.frame(tab, check.names = FALSE)
-        df$Term <- rownames(df)
+        df$Term <- .je_unquote(rownames(df))
         rownames(df) <- NULL
         df <- df[df$Term != "Residuals", , drop = FALSE]
         if (nrow(df) == 0) next
@@ -128,7 +157,7 @@ enhancedManovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
         rows[[length(rows) + 1]] <- out
     }
 
-    if (length(rows) == 0) data.frame() else do.call(rbind, rows)
+    structure(if (length(rows) == 0) data.frame() else do.call(rbind, rows), ss_type = ss)
 }
 
 .je_manova_tests_html <- function(tests) {
@@ -137,29 +166,30 @@ enhancedManovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
     .je_table_html(tests)
 }
 
-.je_manova_univariate <- function(fit, options) {
+.je_manova_univariate <- function(fit, options, dat, deps, ss = "III") {
     if (!isTRUE(options$anovaTables))
         return("<p>Enable univariate ANOVA tables to show per-dependent-variable follow-up tests.</p>")
 
-    tabs <- tryCatch(stats::summary.aov(fit), error = function(e) NULL)
-    if (is.null(tabs))
-        return("<p>Univariate follow-up tables could not be calculated.</p>")
-
-    chunks <- character()
-    for (dv in names(tabs)) {
-        tab <- if (is.data.frame(tabs[[dv]]))
-            as.data.frame(tabs[[dv]], check.names = FALSE)
-        else
-            as.data.frame(tabs[[dv]][[1]], check.names = FALSE)
-        tab$Term <- rownames(tab)
-        rownames(tab) <- NULL
-        tab <- tab[, c("Term", setdiff(names(tab), "Term")), drop = FALSE]
-        if ("Pr(>F)" %in% names(tab))
-            tab$`Pr(>F)` <- .je_p(tab$`Pr(>F)`)
-        for (nm in intersect(c("Sum Sq", "Mean Sq", "F value"), names(tab)))
-            tab[[nm]] <- .je_fmt(tab[[nm]])
-        chunks <- c(chunks, paste0("<h4>", .je_escape(dv), "</h4>", .je_table_html(tab)))
+    rhs     <- stats::formula(fit)[[3]]
+    factors <- names(dat)[vapply(dat, is.factor, logical(1))]
+    factors <- intersect(setdiff(factors, deps), all.vars(rhs))
+    chunks  <- character()
+    for (dv in deps) {
+        form <- stats::as.formula(call("~", as.name(dv), rhs))
+        res  <- .je_fit_and_anova(form, dat, factors, NULL, ss)
+        if (is.null(res$aov_tab)) next
+        chunks <- c(chunks, paste0(
+            "<h4>Response ", .je_escape(dv), " (Type ", res$ss_type, " SS)</h4>",
+            .je_table_html(data.frame(
+                Term = res$aov_tab$Term, Df = res$aov_tab$Df,
+                `Sum Sq` = .je_fmt(res$aov_tab$`Sum Sq`), `Mean Sq` = .je_fmt(res$aov_tab$`Mean Sq`),
+                `F value` = .je_fmt(res$aov_tab$`F value`), `Pr(>F)` = .je_p(res$aov_tab$`Pr(>F)`),
+                check.names = FALSE
+            ))
+        ))
     }
+    if (length(chunks) == 0)
+        return("<p>Univariate follow-up tables could not be calculated.</p>")
 
     paste(chunks, collapse = "")
 }
@@ -327,13 +357,13 @@ enhancedManovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
 
     first <- tests[1, , drop = FALSE]
     paste0(
-        "<p>A MANCOVA was conducted with dependent variables ",
+        "<p>A ", if (length(covs) > 0) "MANCOVA" else "MANOVA", " (Type ", attr(tests, "ss_type"), " SS) was conducted with dependent variables ",
         .je_escape(paste(deps, collapse = ", ")),
         if (length(factors) > 0) paste0(", factor(s) ", .je_escape(paste(factors, collapse = ", "))) else "",
         if (length(covs) > 0) paste0(", and covariate(s) ", .je_escape(paste(covs, collapse = ", "))) else "",
         ". The first reported multivariate test was ", .je_escape(first$Test),
         " for ", .je_escape(first$Term), ", F(", .je_escape(first$`num Df`),
         ", ", .je_escape(first$`den Df`), ") = ", .je_escape(first$`approx F`),
-        ", p = ", .je_escape(first$p), ".</p>"
+        ", p ", if (startsWith(first$p, "<")) "" else "= ", .je_escape(first$p), ".</p>"
     )
 }

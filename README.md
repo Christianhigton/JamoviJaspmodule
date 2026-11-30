@@ -7,16 +7,18 @@ Current active project:
 - `jaspEnhancedAnova`: focused build exposing only:
   - JASP Enhanced ANOVA
   - JASP Enhanced Repeated Measures ANOVA
+  - JASP Enhanced ANCOVA
+  - JASP Enhanced MANCOVA
 
 Generated module artifact:
 
-- `jaspEnhancedAnova_0.1.0.jmo`
+- `jaspEnhancedAnova_0.1.4.jmo`
 
 The regression scaffold is present but not part of the current active deployment.
 
 ## Project Scope
 
-The current goal is to stabilize the two implemented ANOVA analyses before re-enabling additional analysis menus. Disabled ANOVA-family analysis shells are kept under `jaspEnhancedAnova/disabled/` for later work.
+The current goal is to stabilize the four implemented analyses before re-enabling additional analysis menus. Disabled ANOVA-family analysis shells are kept under `jaspEnhancedAnova/disabled/` for later work.
 
 ## Build
 

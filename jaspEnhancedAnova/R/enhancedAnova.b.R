@@ -36,9 +36,9 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
             for (f in factors) dat[[f]] <- as.factor(dat[[f]])
 
             rhs     <- c(factors, covs)
-            formula <- stats::as.formula(paste(dep, "~", paste(rhs, collapse = " * ")))
+            formula <- .je_formula(dep, rhs, " * ")
 
-            fitted <- .je_fit_and_anova(formula, dat, factors, weights)
+            fitted <- .je_fit_and_anova(formula, dat, factors, weights, .je_ss_type(self$options))
             if (inherits(fitted$fit, "error")) {
                 self$results$status$setContent(paste0(
                     "<p>The model could not be fitted: ", .je_escape(fitted$fit$message), "</p>"
@@ -64,7 +64,7 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
             simple      <- .je_simple_effects(dat, dep, factors, fit, self$options)
             contrast    <- .je_contrasts(dat, dep, factors, fit, self$options)
             bootstrap   <- .je_bootstrap_effects(dat, dep, factors, covs, self$options)
-            apa         <- .je_apa(aov_tab, effect_tab, dep, factors, ss_type)
+            apa         <- .je_apa(aov_tab, effect_tab, dep, factors, covs, ss_type)
 
             self$results$status$setContent(paste0(
                 "<p><strong>Engine:</strong> Classical fixed-effects ANOVA using Type ", ss_type,
@@ -74,7 +74,8 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
                 "<p><strong>Dependencies for full JASP parity:</strong> ",
                 "<code>car</code> (Type III SS) — ", if (requireNamespace("car", quietly = TRUE)) "installed" else "<strong>missing</strong>",
                 "; <code>emmeans</code> (post hoc/EMMs) — ", if (requireNamespace("emmeans", quietly = TRUE)) "installed" else "<strong>missing</strong>",
-                ".</p>"
+                ".</p>",
+                .je_ss_note(.je_ss_type(self$options), ss_type)
             ))
 
             self$results$modelSummary$setContent(
@@ -163,7 +164,7 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
             if (length(factors) == 0) return(FALSE)
             x <- factors[1]
             dat[[x]] <- as.factor(dat[[x]])
-            ggplot2::ggplot(dat, ggplot2::aes_string(x = x, y = dep, fill = x)) +
+            ggplot2::ggplot(dat, ggplot2::aes(x = .data[[x]], y = .data[[dep]], fill = .data[[x]])) +
                 ggplot2::geom_violin(trim = FALSE, alpha = 0.35, colour = NA) +
                 ggplot2::geom_boxplot(width = 0.16, outlier.shape = NA, alpha = 0.65) +
                 ggplot2::geom_jitter(width = 0.08, alpha = 0.55, size = 1.6) +
@@ -176,7 +177,20 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
 
 # ── Fitting ───────────────────────────────────────────────────────────────────
 
-.je_fit_and_anova <- function(formula, dat, factors, weights) {
+# Requested sum-of-squares type: "I", "II" or "III" (the default)
+.je_ss_type <- function(options) {
+    switch(as.character(.je_rm_option(options, "sumOfSquares", NULL) %||% "type3"),
+           type1 = "I", type2 = "II", "III")
+}
+
+# Shown when the requested type could not be computed (e.g. empty cells)
+.je_ss_note <- function(requested, used) {
+    if (identical(requested, used)) return("")
+    paste0("<p><strong>Note:</strong> Type ", requested, " sums of squares could not be computed ",
+           "for this model (for example, because of empty cells); Type ", used, " is shown instead.</p>")
+}
+
+.je_fit_and_anova <- function(formula, dat, factors, weights, ss = "III") {
     # Fit with sum-to-zero contrasts so car::Anova(type="III") gives correct SS
     contrast_list <- if (length(factors) > 0)
         stats::setNames(lapply(factors, function(f) stats::contr.sum(nlevels(dat[[f]]))), factors)
@@ -193,15 +207,15 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
 
     if (inherits(fit, "error")) return(list(fit = fit, aov_tab = NULL, ss_type = NULL))
 
-    # Attempt Type III via car
+    # Type II / III via car; Type I (sequential) is stats::anova
     aov_tab <- NULL
     ss_type <- "I"
 
-    if (requireNamespace("car", quietly = TRUE)) {
-        ct <- tryCatch(car::Anova(fit, type = "III"), error = function(e) NULL)
+    if (ss != "I" && requireNamespace("car", quietly = TRUE)) {
+        ct <- tryCatch(car::Anova(fit, type = ss), error = function(e) NULL)
         if (!is.null(ct)) {
             tab <- as.data.frame(ct)
-            tab$Term <- rownames(tab)
+            tab$Term <- .je_unquote(rownames(tab))
             rownames(tab) <- NULL
             tab <- tab[tab$Term != "(Intercept)", , drop = FALSE]
             tab$`Mean Sq` <- tab$`Sum Sq` / tab$Df
@@ -209,13 +223,13 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
             col_map <- c("Sum Sq" = "Sum Sq", "Df" = "Df", "F value" = "F value",
                          "Pr(>F)" = "Pr(>F)", "Mean Sq" = "Mean Sq", "Term" = "Term")
             aov_tab <- tab[, c("Term", "Df", "Sum Sq", "Mean Sq", "F value", "Pr(>F)"), drop = FALSE]
-            ss_type <- "III"
+            ss_type <- ss
         }
     }
 
     if (is.null(aov_tab)) {
         tab <- as.data.frame(stats::anova(fit))
-        tab$Term <- rownames(tab)
+        tab$Term <- .je_unquote(rownames(tab))
         rownames(tab) <- NULL
         aov_tab <- tab[, c("Term", "Df", "Sum Sq", "Mean Sq", "F value", "Pr(>F)"), drop = FALSE]
         ss_type <- "I"
@@ -232,7 +246,7 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
     if ((!welch && !brown) || length(factors) != 1) return(NULL)
 
     f1   <- factors[1]
-    form <- stats::as.formula(paste(dep, "~", f1))
+    form <- .je_formula(dep, f1)
 
     if (welch) {
         res <- tryCatch(stats::oneway.test(form, data = dat, var.equal = FALSE), error = function(e) NULL)
@@ -247,22 +261,22 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
     }
 
     if (brown) {
-        # BF test: ANOVA on absolute deviations from group medians
-        group   <- dat[[f1]]
-        medians <- tapply(dat[[dep]], group, stats::median, na.rm = TRUE)
-        devs    <- abs(dat[[dep]] - medians[as.character(group)])
-        bf_dat  <- data.frame(devs = devs, group = group)
-        res <- tryCatch(
-            stats::oneway.test(devs ~ group, data = bf_dat, var.equal = FALSE),
-            error = function(e) NULL
-        )
-        if (is.null(res)) return(NULL)
+        # Brown-Forsythe F* for equality of means under unequal variances
+        # (not the Brown-Forsythe test of equal variances).
+        g    <- droplevels(as.factor(dat[[f1]]))
+        ni   <- tapply(dat[[dep]], g, length)
+        if (length(ni) < 2 || any(ni < 2)) return(NULL)
+        mi   <- tapply(dat[[dep]], g, mean)
+        part <- (1 - ni / sum(ni)) * tapply(dat[[dep]], g, stats::var)
+        df1  <- length(ni) - 1
+        df2  <- sum(part)^2 / sum(part^2 / (ni - 1))
+        Fbf  <- sum(ni * (mi - mean(dat[[dep]]))^2) / sum(part)
         return(list(
             method = "Brown-Forsythe",
-            F      = unname(res$statistic),
-            df1    = unname(res$parameter[1]),
-            df2    = unname(res$parameter[2]),
-            p      = res$p.value
+            F      = Fbf,
+            df1    = df1,
+            df2    = df2,
+            p      = stats::pf(Fbf, df1, df2, lower.tail = FALSE)
         ))
     }
     NULL
@@ -315,7 +329,7 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
     alpha <- 1 - ci_level
 
     find_ncp <- function(target_p) {
-        if (stats::pf(f_val, df1, df2, ncp = 0, lower.tail = FALSE) <= target_p)
+        if (stats::pf(f_val, df1, df2, lower.tail = FALSE) >= target_p)
             return(0)
         tryCatch(
             stats::uniroot(
@@ -326,13 +340,14 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
         )
     }
 
-    ncp_lower <- find_ncp(1 - alpha / 2)
-    ncp_upper <- find_ncp(alpha / 2)
+    # P(F > f_obs) rises with ncp: the lower limit leaves alpha/2 above the
+    # observed F, the upper limit leaves 1 - alpha/2.
+    ncp_lower <- find_ncp(alpha / 2)
+    ncp_upper <- find_ncp(1 - alpha / 2)
 
     # eta²_p from ncp: ncp / (ncp + N) where N = total obs
-    to_eta <- function(ncp) if (is.na(ncp) || ncp <= 0) 0 else ncp / (ncp + n)
-    c(lower = max(0, to_eta(ncp_lower)),
-      upper = min(1, to_eta(ncp_upper %||% NA_real_)))
+    to_eta <- function(ncp) ncp / (ncp + n)
+    c(lower = to_eta(ncp_lower), upper = to_eta(ncp_upper))
 }
 
 # ── Vovk-Sellke maximum p-ratio ───────────────────────────────────────────────
@@ -368,7 +383,7 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
         sh  <- stats::shapiro.test(res)
         out <- c(out, paste0(
             "<p>Residual normality (Shapiro-Wilk): W = ", .je_fmt(unname(sh$statistic)),
-            ", p = ", .je_p(sh$p.value), ".</p>"
+            ", p ", .je_p_stat(sh$p.value), ".</p>"
         ))
     } else {
         out <- c(out, "<p>Shapiro-Wilk normality test skipped (n outside 3-5000).</p>")
@@ -381,12 +396,12 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
         if (!is.null(lev))
             out <- c(out, paste0(
                 "<p>Levene's test (mean-based): F(", lev$df1, ", ", lev$df2, ") = ",
-                .je_fmt(lev$F), ", p = ", .je_p(lev$p), ".</p>"
+                .je_fmt(lev$F), ", p ", .je_p_stat(lev$p), ".</p>"
             ))
         if (!is.null(bf))
             out <- c(out, paste0(
                 "<p>Brown-Forsythe test (median-based): F(", bf$df1, ", ", bf$df2, ") = ",
-                .je_fmt(bf$F), ", p = ", .je_p(bf$p), ".</p>"
+                .je_fmt(bf$F), ", p ", .je_p_stat(bf$p), ".</p>"
             ))
     } else {
         out <- c(out, "<p>Homogeneity test not applicable — no fixed factors.</p>")
@@ -444,7 +459,7 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
 .je_emmeans_posthoc <- function(dat, dep, fit, factors, options) {
     chunks <- character()
     for (fac in factors) {
-        emm <- tryCatch(emmeans::emmeans(fit, specs = fac), error = function(e) NULL)
+        emm <- tryCatch(.je_emmeans(fit, fac), error = function(e) NULL)
         if (is.null(emm)) next
 
         methods <- character()
@@ -547,7 +562,7 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
         simple_fac <- factors[i]
         by_fac     <- factors[-i]
         emm <- tryCatch(
-            emmeans::emmeans(fit, specs = simple_fac, by = by_fac),
+            .je_emmeans(fit, simple_fac, by = by_fac),
             error = function(e) NULL
         )
         if (is.null(emm)) next
@@ -558,7 +573,7 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
         if (is.null(pw)) next
         out <- data.frame(
             Comparison = as.character(pw$contrast),
-            By         = if ("by" %in% names(pw)) as.character(pw[[by_fac[1]]]) else "",
+            By         = do.call(paste, c(lapply(pw[by_fac], as.character), sep = " × ")),
             Estimate   = .je_fmt(pw$estimate),
             SE         = .je_fmt(pw$SE),
             p          = .je_p(pw$p.value),
@@ -576,7 +591,7 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
 .je_fallback_posthoc <- function(dat, dep, factors, options) {
     chunks <- character()
     for (fac in factors) {
-        formula <- stats::as.formula(paste(dep, "~", fac))
+        formula <- .je_formula(dep, fac)
         fit     <- tryCatch(stats::aov(formula, data = dat), error = function(e) NULL)
         if (!is.null(fit) && isTRUE(options$postHocCorrectionTukey)) {
             tk <- tryCatch(stats::TukeyHSD(fit), error = function(e) NULL)
@@ -595,9 +610,12 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
         }
         adj <- .je_posthoc_adjust(options)
         pw  <- tryCatch(
-            stats::pairwise.t.test(dat[[dep]], dat[[fac]], p.adjust.method = adj),
+            stats::pairwise.t.test(dat[[dep]], dat[[fac]],
+                                   p.adjust.method = if (adj == "sidak") "none" else adj),
             error = function(e) NULL
         )
+        if (adj == "sidak" && !is.null(pw))
+            pw$p.value <- 1 - (1 - pw$p.value)^sum(!is.na(pw$p.value))
         if (!is.null(pw))
             chunks <- c(chunks, paste0(
                 "<h4>Pairwise t (", .je_escape(adj), "): ", .je_escape(fac), "</h4>",
@@ -619,10 +637,11 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
 
     if (requireNamespace("emmeans", quietly = TRUE)) {
         specs <- if (length(terms) == 1) terms else terms
-        emm <- tryCatch(emmeans::emmeans(fit, specs = terms), error = function(e) NULL)
+        emm <- tryCatch(.je_emmeans(fit, terms), error = function(e) NULL)
         if (!is.null(emm)) {
             ci_level <- (options$effectSizeCiLevel %||% 95) / 100
-            em_df    <- as.data.frame(stats::confint(emm, level = ci_level))
+            em_df    <- as.data.frame(stats::confint(emm, level = ci_level,
+                                      adjust = .je_adjust_method(options$marginalMeanCiCorrection)))
             out <- data.frame(
                 Term  = paste(terms, collapse = " × "),
                 Level = do.call(paste, c(em_df[terms], sep = " × ")),
@@ -638,7 +657,7 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
                 .je_table_html(out)
             )
 
-            if (isTRUE(options$marginalMeansPairwise %||% FALSE) && length(terms) == 1) {
+            if (isTRUE(.je_rm_option(options, "marginalMeansPairwise", FALSE)) && length(terms) == 1) {
                 adj <- .je_adjust_method(options$marginalMeanCiCorrection)
                 pw  <- tryCatch(
                     as.data.frame(emmeans::contrast(emm, method = "pairwise", adjust = adj)),
@@ -662,13 +681,13 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
 
             if (isTRUE(options$marginalMeanComparedToZero) && length(terms) == 1) {
                 cz <- tryCatch(
-                    as.data.frame(emmeans::contrast(emm, method = "eff")),
+                    as.data.frame(emmeans::test(emm, null = 0, adjust = "none")),
                     error = function(e) NULL
                 )
                 if (!is.null(cz)) {
                     cz_out <- data.frame(
-                        Level    = as.character(cz$contrast),
-                        Estimate = .je_fmt(cz$estimate),
+                        Level    = as.character(cz[[terms]]),
+                        Estimate = .je_fmt(cz$emmean),
                         SE       = .je_fmt(cz$SE),
                         t        = .je_fmt(cz$t.ratio),
                         p        = .je_p(cz$p.value),
@@ -696,7 +715,7 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
             check.names = FALSE
         )
     }))
-    paste0("<p><em>Showing observed cell means. Install <code>emmeans</code> for covariate-adjusted estimates.</em></p>",
+    paste0("<p><em>Estimated marginal means could not be calculated; these are observed cell means, not adjusted for covariates.</em></p>",
            .je_table_html(out))
 }
 
@@ -720,13 +739,13 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
         if (length(unique(sub[[simple]])) < 2 || nrow(sub) < 3)
             return(paste0("<h4>", .je_escape(level), "</h4><p>Insufficient data for this stratum.</p>"))
         f2 <- .je_fit_and_anova(
-            stats::as.formula(paste(dep, "~", simple)),
-            sub, simple, NULL
+            .je_formula(dep, simple),
+            sub, simple, NULL, .je_ss_type(options)
         )
         html <- paste0("<h4>", .je_escape(level), "</h4>",
-                       .je_model_html(f2$aov_tab, stats::as.formula(paste(dep, "~", simple)),
+                       .je_model_html(f2$aov_tab, .je_formula(dep, simple),
                                       nrow(sub), NULL, f2$ss_type, NULL, options))
-        if (isTRUE(options$simpleEffectsPostHoc %||% FALSE) && !inherits(f2$fit, "error"))
+        if (isTRUE(.je_rm_option(options, "simpleEffectsPostHoc", FALSE)) && !inherits(f2$fit, "error"))
             html <- paste0(html, .je_posthoc(sub, dep, simple, f2$fit, options))
         html
     })
@@ -842,7 +861,7 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
     chunks <- character()
     for (fac in factors) {
         kt <- tryCatch(
-            stats::kruskal.test(stats::as.formula(paste(dep, "~", fac)), data = dat),
+            stats::kruskal.test(.je_formula(dep, fac), data = dat),
             error = function(e) NULL
         )
         if (is.null(kt)) next
@@ -853,7 +872,7 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
 
         chunk <- paste0(
             "<h4>Kruskal-Wallis: ", .je_escape(fac), "</h4>",
-            "<p>H(", df, ") = ", .je_fmt(H), ", p = ", .je_p(p), ", N = ", n, ".</p>"
+            "<p>H(", df, ") = ", .je_fmt(H), ", p ", .je_p_stat(p), ", N = ", n, ".</p>"
         )
 
         if (isTRUE(options$kruskalEpsilon)) {
@@ -884,11 +903,13 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
     k       <- length(g_names)
 
     rank_means <- tapply(ranks, dat[[fac]], mean)
+    ties    <- table(ranks)
+    rank_var <- n_all * (n_all + 1) / 12 - sum(ties^3 - ties) / (12 * (n_all - 1))
     rows <- list()
     for (i in seq_len(k - 1)) for (j in (i + 1):k) {
         ni <- ns[g_names[i]]; nj <- ns[g_names[j]]
         z  <- (rank_means[g_names[i]] - rank_means[g_names[j]]) /
-              sqrt((n_all * (n_all + 1) / 12) * (1 / ni + 1 / nj))
+              sqrt(rank_var * (1 / ni + 1 / nj))
         p  <- 2 * stats::pnorm(-abs(z))
         rows[[length(rows) + 1]] <- data.frame(
             Comparison = paste0(g_names[i], " - ", g_names[j]),
@@ -903,14 +924,14 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
 
 .je_bootstrap_effects <- function(dat, dep, factors, covariates, options) {
     opt <- function(name, default = NULL)
-        tryCatch(options[[name]], error = function(e) default)
+        .je_rm_option(options, name, default)
     if (!isTRUE(opt("bootstrapCi", FALSE)) && !isTRUE(opt("postHocTypeStandardBootstrap", FALSE))) return("")
     rhs <- c(factors, covariates)
     if (length(rhs) == 0) return("<p>Bootstrap CIs require model terms.</p>")
     reps    <- max(100L, min(as.integer(opt("bootstrapSamples", 1000)), 2000L))
-    formula <- stats::as.formula(paste(dep, "~", paste(rhs, collapse = " * ")))
+    formula <- .je_formula(dep, rhs, " * ")
     obs_eff <- tryCatch({
-        f <- .je_fit_and_anova(formula, dat, factors, NULL)
+        f <- .je_fit_and_anova(formula, dat, factors, NULL, .je_ss_type(options))
         .je_effect_sizes(f$aov_tab, nrow(dat), options)
     }, error = function(e) data.frame())
     if (nrow(obs_eff) == 0) return("<p>Bootstrap could not start — model failed on observed data.</p>")
@@ -920,7 +941,7 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
         bdat <- dat[idx, , drop = FALSE]
         for (f in factors) bdat[[f]] <- factor(bdat[[f]], levels = levels(dat[[f]]))
         tryCatch({
-            bf  <- .je_fit_and_anova(formula, bdat, factors, NULL)
+            bf  <- .je_fit_and_anova(formula, bdat, factors, NULL, .je_ss_type(options))
             eff <- .je_effect_sizes(bf$aov_tab, nrow(bdat), options)
             if ("partial eta squared" %in% names(eff))
                 suppressWarnings(as.numeric(eff$`partial eta squared`))
@@ -945,20 +966,49 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
 
 # ── APA text ──────────────────────────────────────────────────────────────────
 
-.je_apa <- function(aov_tab, effect_tab, dep, factors, ss_type) {
-    test_rows <- aov_tab[aov_tab$Term != "Residuals", , drop = FALSE]
-    if (nrow(test_rows) == 0) return("<p>No APA text available for this model.</p>")
-    row <- test_rows[1, ]
-    df_err  <- aov_tab$Df[aov_tab$Term == "Residuals"]
-    eta_str <- if (nrow(effect_tab) > 0 && "partial eta squared" %in% names(effect_tab))
-        paste0(", partial η² = ", effect_tab$`partial eta squared`[1]) else ""
-    fac <- if (length(factors) > 0) paste(factors, collapse = ", ") else "the model term"
+.je_apa <- function(aov_tab, effect_tab, dep, factors, covs, ss_type) {
+    rows <- aov_tab[aov_tab$Term != "Residuals" & !is.na(aov_tab$`F value`), , drop = FALSE]
+    if (nrow(rows) == 0) return("<p>No APA text available for this model.</p>")
+    df_err <- aov_tab$Df[aov_tab$Term == "Residuals"]
+    df_err <- if (length(df_err) > 0) format(df_err[1]) else "?"
+
+    k    <- length(factors)
+    ways <- c("one", "two", "three", "four", "five", "six")
+    way  <- if (k == 0) "" else if (k <= length(ways)) paste0(ways[k], "-way ") else paste0(k, "-way ")
+    design <- paste0(way, if (length(covs) > 0) "ANCOVA" else "ANOVA")
+    article <- if (grepl("^(A|8|11-|18-)", design)) "An " else "A "
+
+    effects <- vapply(seq_len(nrow(rows)), function(i) {
+        term  <- rows$Term[i]
+        parts <- gsub("`", "", strsplit(term, ":", fixed = TRUE)[[1]], fixed = TRUE)
+        label <- if (length(parts) > 1)
+            paste0(paste(parts, collapse = " × "), " interaction")
+        else if (parts %in% covs)
+            paste0("effect of the covariate ", parts)
+        else if (k > 1)
+            paste0("main effect of ", parts)
+        else
+            paste0("effect of ", parts)
+
+        eta <- ""
+        if (nrow(effect_tab) > 0 && "partial eta squared" %in% names(effect_tab)) {
+            m <- match(term, effect_tab$Term)
+            if (!is.na(m)) eta <- paste0(", partial η² = ", effect_tab$`partial eta squared`[m])
+        }
+        paste0(
+            "The ", .je_escape(label), " was <em>F</em>(", format(rows$Df[i]), ", ", df_err,
+            ") = ", .je_fmt(rows$`F value`[i]), ", <em>p</em> ", .je_p_stat(rows$`Pr(>F)`[i]), eta, "."
+        )
+    }, character(1))
+
     paste0(
-        "<p>A one-way ANOVA (Type ", .je_escape(ss_type), " SS) was conducted to examine the effect of ",
-        .je_escape(fac), " on ", .je_escape(dep), ". ",
-        "The omnibus test was <em>F</em>(", .je_fmt(row$Df), ", ",
-        if (length(df_err) > 0) .je_fmt(df_err[1]) else "?",
-        ") = ", .je_fmt(row$`F value`), ", <em>p</em> = ", .je_p(row$`Pr(>F)`), eta_str, ".</p>"
+        "<p>", article, design, " (Type ", .je_escape(ss_type), " SS) was conducted to examine the effect of ",
+        .je_escape(paste(if (k > 0) factors else covs, collapse = ", ")), " on ", .je_escape(dep),
+        if (k > 0 && length(covs) > 0)
+            paste0(", with ", .je_escape(paste(covs, collapse = ", ")),
+                   if (length(covs) > 1) " as covariates" else " as a covariate")
+        else "",
+        ". ", paste(effects, collapse = " "), "</p>"
     )
 }
 
@@ -989,12 +1039,12 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
         "<th>Correction</th><th>F</th><th>df1</th><th>df2</th><th>p</th>",
         "</tr></thead><tbody><tr><td>", .je_escape(correction$method), "</td>",
         "<td>", .je_fmt(correction$F), "</td><td>", .je_fmt(correction$df1), "</td>",
-        "<td>", .je_fmt(correction$df2), "</td><td>", .je_p(correction$p), "</td>",
+        "<td>", .je_fmt(correction$df2), "</td><td>", .je_escape(.je_p(correction$p)), "</td>",
         "</tr></tbody></table>"
     ) else ""
 
     paste0(
-        "<p>Model: <code>", .je_escape(deparse(formula)), "</code> &mdash; Type ", .je_escape(ss_type), " SS</p>",
+        "<p>Model: <code>", .je_escape(paste(deparse(formula), collapse = " ")), "</code> &mdash; Type ", .je_escape(ss_type), " SS</p>",
         "<p>Complete cases: ", n, "</p>",
         wt_note,
         .je_table_html(display),
@@ -1006,7 +1056,7 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
 
 .je_order_restricted_full <- function(dat, dep, factors, covs, fit, aov_tab, options) {
     opt <- function(name, default = NULL)
-        tryCatch(options[[name]], error = function(e) default)
+        .je_rm_option(options, name, default)
     any_active <- isTRUE(opt("orderRestricted", FALSE)) ||
                   isTRUE(opt("modelComparison", FALSE))  ||
                   isTRUE(opt("informedHypothesisTests", FALSE)) ||
@@ -1039,7 +1089,7 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
 
 .je_bain_analysis <- function(fit, options) {
     get_opt <- function(name, default = NULL)
-        tryCatch(options[[name]], error = function(e) default)
+        .je_rm_option(options, name, default)
     h_raw <- trimws(as.character(get_opt("orderRestrictedSyntax", get_opt("restrictedSyntax", "")) %||% ""))
     if (!nzchar(h_raw))
         return("<p>No hypothesis syntax provided.</p>")
@@ -1131,7 +1181,7 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
         return("<p>Bayesian ANOVA requires at least one fixed factor.</p>")
 
     rhs_terms <- c(factors, covs)
-    formula   <- stats::as.formula(paste(dep, "~", paste(rhs_terms, collapse = " + ")))
+    formula   <- .je_formula(dep, rhs_terms)
 
     bf_result <- tryCatch(
         BayesFactor::anovaBF(
@@ -1249,7 +1299,7 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
 
 .je_publication_html <- function(options) {
     opt <- function(name, default = FALSE)
-        tryCatch(options[[name]], error = function(e) default)
+        .je_rm_option(options, name, default)
     requested <- isTRUE(opt("publicationMode")) || isTRUE(opt("publicationTables")) ||
         isTRUE(opt("publicationFigures")) || isTRUE(opt("exportWord")) || isTRUE(opt("exportPdf"))
     if (!requested) return("<p>Publication mode is disabled.</p>")
@@ -1268,7 +1318,7 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
 }
 
 .je_repro_html <- function(formula, options) {
-    paste0("<p>Model formula:</p><pre>", .je_escape(deparse(formula)), "</pre>",
+    paste0("<p>Model formula:</p><pre>", .je_escape(paste(deparse(formula), collapse = " ")), "</pre>",
            "<p>Full R syntax export (including all options) is planned for a future build.</p>")
 }
 
@@ -1299,8 +1349,15 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
 
 .je_p <- function(p) {
     ifelse(is.na(p), "",
-           ifelse(p < .001, "&lt; .001",
+           ifelse(p < .001, "< .001",
                   sub("^0", "", formatC(p, digits = 3, format = "f"))))
+}
+
+# p-value with its relation, escaped for inline HTML: "= .023" or "&lt; .001".
+# Table cells use .je_p(), because .je_table_html() does the escaping.
+.je_p_stat <- function(p) {
+    out <- .je_p(p)
+    .je_escape(ifelse(startsWith(out, "<"), out, paste("=", out)))
 }
 
 .je_table_html <- function(dat) {
@@ -1328,7 +1385,7 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
     if (isTRUE(options$postHocCorrectionTukey))      return("tukey")
     if (isTRUE(options$postHocCorrectionBonferroni)) return("bonferroni")
     if (isTRUE(options$postHocCorrectionHolm))       return("holm")
-    if (isTRUE(options$postHocCorrectionSidak))      return("bonferroni")
+    if (isTRUE(options$postHocCorrectionSidak))      return("sidak")
     "holm"
 }
 
@@ -1336,7 +1393,7 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
     x <- as.character(x %||% "none")
     switch(x,
         bonferroni = "bonferroni", holm = "holm",
-        sidak = "bonferroni", tukey = "tukey", none = "none", "none"
+        sidak = "sidak", tukey = "tukey", none = "none", "none"
     )
 }
 

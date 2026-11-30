@@ -25,3 +25,69 @@
     )
 }
 
+
+# ── Variable names in formulas ────────────────────────────────────────────────
+# jamovi column names may hold spaces or symbols, so never paste them into a
+# formula unquoted.
+
+# Quote names for use in a formula, only where R needs it
+.je_bq <- function(x) {
+    vapply(x, function(n) paste(deparse(as.name(n), backtick = TRUE), collapse = ""),
+           character(1), USE.NAMES = FALSE)
+}
+
+# dep ~ a <sep> b <sep> ...
+.je_formula <- function(dep, rhs, sep = " + ") {
+    stats::as.formula(paste(.je_bq(dep), "~", paste(.je_bq(rhs), collapse = sep)))
+}
+
+# Remove the quoting again from model term labels
+.je_unquote <- function(x) gsub("`", "", trimws(x), fixed = TRUE)
+
+# Quote the variable names inside a typed model term such as "my factor * age"
+.je_quote_term_text <- function(term, vars) {
+    if (term %in% vars) return(.je_bq(term))
+    esc <- gsub("([][{}()+*^$|\\\\?.-])", "\\\\\\1", vars[order(-nchar(vars))])
+    pat <- paste0("`[^`]*`|(?<![\\w.])(?:", paste(esc, collapse = "|"), ")(?![\\w.])")
+    m <- gregexpr(pat, term, perl = TRUE)
+    regmatches(term, m) <- lapply(regmatches(term, m), function(hits)
+        ifelse(startsWith(hits, "`"), hits, if (length(hits)) .je_bq(hits) else hits))
+    term
+}
+
+# emmeans() that copes with any variable name. emmeans treats names as regular
+# expressions and "$" / "[[" as extraction, so when a name has such characters
+# the model is refitted under safe names and the real names are put back.
+.je_emmeans <- function(fit, specs, by = NULL, mult.levs = NULL) {
+    run <- function(fit, specs, by, mult.levs) {
+        args <- list(fit, specs = specs, by = by, data = fit$call$data)
+        if (!is.null(mult.levs)) args$mult.levs <- mult.levs
+        do.call(emmeans::emmeans, args)
+    }
+    data <- fit$call$data
+    vars <- unique(c(all.vars(stats::formula(fit)), names(mult.levs)))
+    if (!any(grepl("[][$(){}|*+?^\\\\]", vars)))
+        return(run(fit, specs, by, mult.levs))
+
+    safe   <- stats::setNames(paste0("jeVar", seq_along(vars), "x"), vars)
+    rename <- function(x) if (is.null(x)) NULL else unname(ifelse(x %in% vars, safe[x], x))
+    restore <- function(x) if (is.null(x)) NULL else {
+        hit <- match(x, safe)
+        ifelse(is.na(hit), x, vars[hit])
+    }
+    args <- list(formula = do.call(substitute, list(stats::formula(fit), lapply(safe, as.name))))
+    args$formula <- stats::as.formula(args$formula)
+    names(data) <- rename(names(data))
+    args$data <- data
+    if (!is.null(fit$call$weights)) args$weights <- fit$call$weights
+    if (!is.null(fit$contrasts) && length(fit$call$contrasts))
+        args$contrasts <- stats::setNames(fit$call$contrasts, rename(names(fit$call$contrasts)))
+    if (!is.null(mult.levs)) names(mult.levs) <- rename(names(mult.levs))
+    emm <- run(do.call(stats::lm, args), rename(specs), rename(by), mult.levs)
+
+    names(emm@grid)    <- restore(names(emm@grid))
+    names(emm@levels)  <- restore(names(emm@levels))
+    emm@misc$pri.vars  <- restore(emm@misc$pri.vars)
+    emm@misc$by.vars   <- restore(emm@misc$by.vars)
+    emm
+}

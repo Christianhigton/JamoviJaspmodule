@@ -1,7 +1,7 @@
 Package: jaspEnhancedAnova
 Type: Package
 Title: JASP Enhanced ANOVA for jamovi
-Version: 0.1.0
+Version: 0.1.4
 Author: JASP Team; jamovi module adaptation contributors
 Maintainer: jamovi module adaptation contributors <maintainer@example.org>
 Description: jamovi-native ANOVA module scaffold for adapting the open-source

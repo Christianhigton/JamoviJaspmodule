@@ -3,7 +3,7 @@ name: enhancedAnova
 title: JASP Enhanced ANOVA
 menuGroup: JASP Enhanced ANOVA
 menuTitle: ANOVA
-version: '0.1.0'
+version: '0.1.4'
 jas: '1.2'
 description:
     main: >
@@ -15,10 +15,10 @@ options:
 
     # Core variable assignment
     - { name: dependent,    title: Dependent Variable, type: Variable,  suggested: [continuous],        permitted: [numeric] }
-    - { name: fixedFactors, title: Fixed Factors,      type: Variables, suggested: [nominal, ordinal],  permitted: [factor] }
-    - { name: randomFactors,title: Random Factors,     type: Variables, suggested: [nominal, ordinal],  permitted: [factor] }
-    - { name: covariates,   title: Covariates,         type: Variables, suggested: [continuous],        permitted: [numeric] }
-    - { name: wlsWeights,   title: WLS Weights,        type: Variable,  suggested: [continuous],        permitted: [numeric] }
+    - { name: fixedFactors, title: Fixed Factors,      type: Variables, suggested: [nominal, ordinal],  permitted: [factor], default: null }
+    - { name: randomFactors,title: Random Factors,     type: Variables, suggested: [nominal, ordinal],  permitted: [factor], default: null }
+    - { name: covariates,   title: Covariates,         type: Variables, suggested: [continuous],        permitted: [numeric], default: null }
+    - { name: wlsWeights,   title: WLS Weights,        type: Variable,  suggested: [continuous],        permitted: [numeric], default: null }
 
     # Display
     - { name: descriptives,                   title: Descriptive statistics,         type: Bool, default: false }
@@ -109,10 +109,10 @@ options:
     - { name: restrictedBootstrap,        title: Bootstrapping,         type: Bool,    default: false }
     - { name: restrictedBootstrapSamples, title: Samples,               type: Integer, min: 100, max: 100000, default: 1000 }
     - { name: restrictedBootstrapCiLevel, title: Confidence intervals,  type: Number,  min: 50, max: 99.9, default: 95 }
-    - { name: restrictedMarginalMeanTerms, title: Restricted marginal mean terms, type: Variables, suggested: [nominal, ordinal], permitted: [factor] }
+    - { name: restrictedMarginalMeanTerms, title: Restricted marginal mean terms, type: Variables, suggested: [nominal, ordinal], permitted: [factor], default: null }
 
     # Post Hoc Tests
-    - { name: postHocTerms,                       title: Post hoc terms,                          type: Variables, suggested: [nominal, ordinal], permitted: [factor] }
+    - { name: postHocTerms,                       title: Post hoc terms,                          type: Variables, suggested: [nominal, ordinal], permitted: [factor], default: null }
     - { name: postHocTypeStandard,                title: Standard,                                type: Bool, default: true  }
     - { name: postHocTypeStandardBootstrap,       title: From bootstraps,                         type: Bool, default: false }
     - { name: postHocTypeStandardBootstrapSamples,title: Bootstrap samples,                       type: Integer, min: 100, max: 100000, default: 1000 }
@@ -133,9 +133,9 @@ options:
     - { name: postHocLetterAlpha,                 title: Alpha level,                             type: Number, min: 0, max: 1, default: 0.05 }
 
     # Descriptive Plots
-    - { name: descriptivePlotHorizontalAxis, title: Horizontal Axis,  type: Variable, suggested: [nominal, ordinal], permitted: [factor] }
-    - { name: descriptivePlotSeparateLines,  title: Separate Lines,   type: Variable, suggested: [nominal, ordinal], permitted: [factor] }
-    - { name: descriptivePlotSeparatePlot,   title: Separate Plots,   type: Variable, suggested: [nominal, ordinal], permitted: [factor] }
+    - { name: descriptivePlotHorizontalAxis, title: Horizontal Axis,  type: Variable, suggested: [nominal, ordinal], permitted: [factor], default: null }
+    - { name: descriptivePlotSeparateLines,  title: Separate Lines,   type: Variable, suggested: [nominal, ordinal], permitted: [factor], default: null }
+    - { name: descriptivePlotSeparatePlot,   title: Separate Plots,   type: Variable, suggested: [nominal, ordinal], permitted: [factor], default: null }
     - { name: descriptivePlotErrorBar,       title: Error bars,       type: Bool, default: true }
     - name: descriptivePlotErrorBarType
       title: Error bar type
@@ -147,8 +147,8 @@ options:
     - { name: descriptivePlotCiLevel, title: CI level, type: Number, min: 50, max: 99.9, default: 95 }
 
     # Bar Plots
-    - { name: barPlotHorizontalAxis, title: Horizontal Axis, type: Variable, suggested: [nominal, ordinal], permitted: [factor] }
-    - { name: barPlotSeparatePlots,  title: Separate Plots,  type: Variable, suggested: [nominal, ordinal], permitted: [factor] }
+    - { name: barPlotHorizontalAxis, title: Horizontal Axis, type: Variable, suggested: [nominal, ordinal], permitted: [factor], default: null }
+    - { name: barPlotSeparatePlots,  title: Separate Plots,  type: Variable, suggested: [nominal, ordinal], permitted: [factor], default: null }
     - { name: barPlotErrorBars,      title: Error bars,      type: Bool, default: true  }
     - name: barPlotErrorBarType
       title: Error bar type
@@ -161,12 +161,12 @@ options:
     - { name: barPlotHorizontalZeroFix,  title: Fix horizontal axis to 0, type: Bool, default: true }
 
     # Raincloud Plots
-    - { name: rainCloudHorizontalAxis,   title: Horizontal Axis,    type: Variable, suggested: [nominal, ordinal], permitted: [factor] }
-    - { name: rainCloudSeparatePlots,    title: Separate Plots,     type: Variable, suggested: [nominal, ordinal], permitted: [factor] }
+    - { name: rainCloudHorizontalAxis,   title: Horizontal Axis,    type: Variable, suggested: [nominal, ordinal], permitted: [factor], default: null }
+    - { name: rainCloudSeparatePlots,    title: Separate Plots,     type: Variable, suggested: [nominal, ordinal], permitted: [factor], default: null }
     - { name: rainCloudHorizontalDisplay,title: Horizontal display, type: Bool, default: false }
 
     # Marginal Means
-    - { name: marginalMeanTerms,         title: Marginal means terms,           type: Variables, suggested: [nominal, ordinal], permitted: [factor] }
+    - { name: marginalMeanTerms,         title: Marginal means terms,           type: Variables, suggested: [nominal, ordinal], permitted: [factor], default: null }
     - { name: marginalMeanBootstrap,     title: From bootstraps,                type: Bool,    default: false }
     - { name: marginalMeanBootstrapSamples, title: Bootstrap samples,           type: Integer, min: 100, max: 100000, default: 1000 }
     - { name: marginalMeanComparedToZero,title: Compare marginal means to 0,   type: Bool,    default: false }
@@ -180,12 +180,12 @@ options:
       default: none
 
     # Simple Main Effects
-    - { name: simpleMainEffectFactor,              title: Simple Effect Factor, type: Variable, suggested: [nominal, ordinal], permitted: [factor] }
-    - { name: simpleMainEffectModeratorFactorOne,  title: Moderator Factor 1,  type: Variable, suggested: [nominal, ordinal], permitted: [factor] }
-    - { name: simpleMainEffectModeratorFactorTwo,  title: Moderator Factor 2,  type: Variable, suggested: [nominal, ordinal], permitted: [factor] }
+    - { name: simpleMainEffectFactor,              title: Simple Effect Factor, type: Variable, suggested: [nominal, ordinal], permitted: [factor], default: null }
+    - { name: simpleMainEffectModeratorFactorOne,  title: Moderator Factor 1,  type: Variable, suggested: [nominal, ordinal], permitted: [factor], default: null }
+    - { name: simpleMainEffectModeratorFactorTwo,  title: Moderator Factor 2,  type: Variable, suggested: [nominal, ordinal], permitted: [factor], default: null }
 
     # Nonparametrics
-    - { name: kruskalWallisFactors,       title: Kruskal-Wallis factors,     type: Variables, suggested: [nominal, ordinal], permitted: [factor] }
+    - { name: kruskalWallisFactors,       title: Kruskal-Wallis factors,     type: Variables, suggested: [nominal, ordinal], permitted: [factor], default: null }
     - { name: kruskalEffectSizeEstimates, title: Estimates of effect size,   type: Bool, default: false }
     - { name: kruskalEpsilon,             title: "ε²",             type: Bool, default: true  }
     - { name: kruskalEta,                 title: "η²",             type: Bool, default: false }

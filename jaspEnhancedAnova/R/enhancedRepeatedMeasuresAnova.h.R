@@ -132,7 +132,8 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
                 suggested=list(
                     "continuous"),
                 permitted=list(
-                    "numeric"))
+                    "numeric"),
+                default=NULL)
             private$..betweenSubjectFactors <- jmvcore::OptionVariables$new(
                 "betweenSubjectFactors",
                 betweenSubjectFactors,
@@ -140,14 +141,16 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=NULL)
             private$..covariates <- jmvcore::OptionVariables$new(
                 "covariates",
                 covariates,
                 suggested=list(
                     "continuous"),
                 permitted=list(
-                    "numeric"))
+                    "numeric"),
+                default=NULL)
             private$..withinModelTerms <- jmvcore::OptionString$new(
                 "withinModelTerms",
                 withinModelTerms,
@@ -357,7 +360,8 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=NULL)
             private$..postHocRmTerms <- jmvcore::OptionString$new(
                 "postHocRmTerms",
                 postHocRmTerms,
@@ -369,7 +373,8 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=NULL)
             private$..postHocEffectSize <- jmvcore::OptionBool$new(
                 "postHocEffectSize",
                 postHocEffectSize,
@@ -429,7 +434,8 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=NULL)
             private$..descriptivePlotSeparateLines <- jmvcore::OptionVariable$new(
                 "descriptivePlotSeparateLines",
                 descriptivePlotSeparateLines,
@@ -437,7 +443,8 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=NULL)
             private$..descriptivePlotSeparatePlot <- jmvcore::OptionVariable$new(
                 "descriptivePlotSeparatePlot",
                 descriptivePlotSeparatePlot,
@@ -445,7 +452,8 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=NULL)
             private$..descriptivePlotErrorBar <- jmvcore::OptionBool$new(
                 "descriptivePlotErrorBar",
                 descriptivePlotErrorBar,
@@ -482,7 +490,8 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=NULL)
             private$..barPlotSeparatePlots <- jmvcore::OptionVariable$new(
                 "barPlotSeparatePlots",
                 barPlotSeparatePlots,
@@ -490,7 +499,8 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=NULL)
             private$..barPlotErrorBars <- jmvcore::OptionBool$new(
                 "barPlotErrorBars",
                 barPlotErrorBars,
@@ -531,7 +541,8 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=NULL)
             private$..rainCloudSeparatePlots <- jmvcore::OptionVariable$new(
                 "rainCloudSeparatePlots",
                 rainCloudSeparatePlots,
@@ -539,7 +550,8 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=NULL)
             private$..rainCloudYAxisLabel <- jmvcore::OptionString$new(
                 "rainCloudYAxisLabel",
                 rainCloudYAxisLabel,
@@ -555,7 +567,8 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=NULL)
             private$..marginalMeanBootstrap <- jmvcore::OptionBool$new(
                 "marginalMeanBootstrap",
                 marginalMeanBootstrap,
@@ -585,7 +598,8 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=NULL)
             private$..simpleMainEffectModeratorFactorOne <- jmvcore::OptionVariable$new(
                 "simpleMainEffectModeratorFactorOne",
                 simpleMainEffectModeratorFactorOne,
@@ -593,7 +607,8 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=NULL)
             private$..simpleMainEffectModeratorFactorTwo <- jmvcore::OptionVariable$new(
                 "simpleMainEffectModeratorFactorTwo",
                 simpleMainEffectModeratorFactorTwo,
@@ -601,7 +616,8 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=NULL)
             private$..simpleMainEffectErrorTermPooled <- jmvcore::OptionBool$new(
                 "simpleMainEffectErrorTermPooled",
                 simpleMainEffectErrorTermPooled,
@@ -613,7 +629,8 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=NULL)
             private$..friedmanBetweenFactor <- jmvcore::OptionVariable$new(
                 "friedmanBetweenFactor",
                 friedmanBetweenFactor,
@@ -621,7 +638,8 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=NULL)
             private$..conoverTest <- jmvcore::OptionBool$new(
                 "conoverTest",
                 conoverTest,
@@ -1134,7 +1152,7 @@ enhancedRepeatedMeasuresAnovaBase <- if (requireNamespace("jmvcore", quietly=TRU
             super$initialize(
                 package = "jaspEnhancedAnova",
                 name = "enhancedRepeatedMeasuresAnova",
-                version = c(0,1,0),
+                version = c(0,1,4),
                 options = options,
                 results = enhancedRepeatedMeasuresAnovaResults$new(options=options),
                 data = data,
@@ -1560,3 +1578,4 @@ enhancedRepeatedMeasuresAnova <- function(
 
     analysis$results
 }
+

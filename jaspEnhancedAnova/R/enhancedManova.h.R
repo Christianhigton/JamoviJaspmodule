@@ -12,6 +12,7 @@ enhancedManovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cl
             covariates = NULL,
             modelTerms = "",
             includeIntercept = TRUE,
+            sumOfSquares = "type3",
             testPillai = TRUE,
             testWilks = TRUE,
             testHotellingLawley = TRUE,
@@ -43,7 +44,8 @@ enhancedManovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cl
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=NULL)
             private$..randomFactors <- jmvcore::OptionVariables$new(
                 "randomFactors",
                 randomFactors,
@@ -51,14 +53,16 @@ enhancedManovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cl
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=NULL)
             private$..covariates <- jmvcore::OptionVariables$new(
                 "covariates",
                 covariates,
                 suggested=list(
                     "continuous"),
                 permitted=list(
-                    "numeric"))
+                    "numeric"),
+                default=NULL)
             private$..modelTerms <- jmvcore::OptionString$new(
                 "modelTerms",
                 modelTerms,
@@ -67,6 +71,14 @@ enhancedManovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cl
                 "includeIntercept",
                 includeIntercept,
                 default=TRUE)
+            private$..sumOfSquares <- jmvcore::OptionList$new(
+                "sumOfSquares",
+                sumOfSquares,
+                options=list(
+                    "type1",
+                    "type2",
+                    "type3"),
+                default="type3")
             private$..testPillai <- jmvcore::OptionBool$new(
                 "testPillai",
                 testPillai,
@@ -114,6 +126,7 @@ enhancedManovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cl
             self$.addOption(private$..covariates)
             self$.addOption(private$..modelTerms)
             self$.addOption(private$..includeIntercept)
+            self$.addOption(private$..sumOfSquares)
             self$.addOption(private$..testPillai)
             self$.addOption(private$..testWilks)
             self$.addOption(private$..testHotellingLawley)
@@ -132,6 +145,7 @@ enhancedManovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cl
         covariates = function() private$..covariates$value,
         modelTerms = function() private$..modelTerms$value,
         includeIntercept = function() private$..includeIntercept$value,
+        sumOfSquares = function() private$..sumOfSquares$value,
         testPillai = function() private$..testPillai$value,
         testWilks = function() private$..testWilks$value,
         testHotellingLawley = function() private$..testHotellingLawley$value,
@@ -149,6 +163,7 @@ enhancedManovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cl
         ..covariates = NA,
         ..modelTerms = NA,
         ..includeIntercept = NA,
+        ..sumOfSquares = NA,
         ..testPillai = NA,
         ..testWilks = NA,
         ..testHotellingLawley = NA,
@@ -229,7 +244,7 @@ enhancedManovaBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class
             super$initialize(
                 package = "jaspEnhancedAnova",
                 name = "enhancedManova",
-                version = c(0,1,0),
+                version = c(0,1,4),
                 options = options,
                 results = enhancedManovaResults$new(options=options),
                 data = data,
@@ -244,11 +259,11 @@ enhancedManovaBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class
 
 #' JASP Enhanced MANCOVA
 #'
-#' True MANCOVA matching the JASP MANOVA workflow with covariate support,
-#' including multivariate omnibus tests, univariate follow-up ANCOVA tables,
-#' assumption checks, effect-size-oriented reporting, and reproducibility
+#' True MANCOVA matching the JASP MANOVA workflow with covariate support, 
+#' including multivariate omnibus tests, univariate follow-up ANCOVA tables, 
+#' assumption checks, effect-size-oriented reporting, and reproducibility 
 #' output.
-#'
+#' 
 #' @param data .
 #' @param dependent .
 #' @param fixedFactors .
@@ -256,6 +271,7 @@ enhancedManovaBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class
 #' @param covariates .
 #' @param modelTerms .
 #' @param includeIntercept .
+#' @param sumOfSquares .
 #' @param testPillai .
 #' @param testWilks .
 #' @param testHotellingLawley .
@@ -288,6 +304,7 @@ enhancedManova <- function(
     covariates = NULL,
     modelTerms = "",
     includeIntercept = TRUE,
+    sumOfSquares = "type3",
     testPillai = TRUE,
     testWilks = TRUE,
     testHotellingLawley = TRUE,
@@ -324,6 +341,7 @@ enhancedManova <- function(
         covariates = covariates,
         modelTerms = modelTerms,
         includeIntercept = includeIntercept,
+        sumOfSquares = sumOfSquares,
         testPillai = testPillai,
         testWilks = testWilks,
         testHotellingLawley = testHotellingLawley,
@@ -343,3 +361,4 @@ enhancedManova <- function(
 
     analysis$results
 }
+

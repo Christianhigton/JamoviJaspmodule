@@ -3,7 +3,7 @@ name: enhancedRepeatedMeasuresAnova
 title: JASP Enhanced Repeated Measures ANOVA
 menuGroup: JASP Enhanced ANOVA
 menuTitle: Repeated Measures ANOVA
-version: '0.1.0'
+version: '0.1.4'
 jas: '1.2'
 description:
     main: >
@@ -19,9 +19,9 @@ options:
     - { name: rmFactorSpec,         title: Repeated Measures Factor Specification, type: String, default: '' }
     - { name: rmFactorNames,        title: Repeated Measures Factor Name,           type: String, default: 'RM Factor 1' }
     - { name: rmFactorLevels,       title: Repeated Measures Factor Levels,         type: String, default: 'Level 1, Level 2' }
-    - { name: repeatedMeasuresCells,title: Repeated Measures Cells,                 type: Variables, suggested: [continuous], permitted: [numeric] }
-    - { name: betweenSubjectFactors,title: Between Subject Factors,                 type: Variables, suggested: [nominal, ordinal], permitted: [factor] }
-    - { name: covariates,           title: Covariates,                              type: Variables, suggested: [continuous], permitted: [numeric] }
+    - { name: repeatedMeasuresCells,title: Repeated Measures Cells,                 type: Variables, suggested: [continuous], permitted: [numeric], default: null }
+    - { name: betweenSubjectFactors,title: Between Subject Factors,                 type: Variables, suggested: [nominal, ordinal], permitted: [factor], default: null }
+    - { name: covariates,           title: Covariates,                              type: Variables, suggested: [continuous], permitted: [numeric], default: null }
     - { name: withinModelTerms,     title: Within Model Terms,                      type: String, default: '' }
     - { name: betweenModelTerms,    title: Between Model Terms,                     type: String, default: '' }
 
@@ -116,11 +116,11 @@ options:
     - { name: restrictedBootstrap,        title: Bootstrapping,        type: Bool,    default: false }
     - { name: restrictedBootstrapSamples, title: Samples,              type: Integer, min: 100, max: 100000, default: 1000 }
     - { name: restrictedBootstrapCiLevel, title: Confidence intervals, type: Number,  min: 50, max: 99.9, default: 95 }
-    - { name: restrictedMarginalMeanTerms, title: Restricted marginal mean terms, type: Variables, suggested: [nominal, ordinal], permitted: [factor] }
+    - { name: restrictedMarginalMeanTerms, title: Restricted marginal mean terms, type: Variables, suggested: [nominal, ordinal], permitted: [factor], default: null }
 
     # Post Hoc Tests
     - { name: postHocRmTerms,          title: Repeated measures post hoc terms,         type: String, default: '' }
-    - { name: postHocTerms,            title: Post hoc terms,                           type: Variables, suggested: [nominal, ordinal], permitted: [factor] }
+    - { name: postHocTerms,            title: Post hoc terms,                           type: Variables, suggested: [nominal, ordinal], permitted: [factor], default: null }
     - { name: postHocEffectSize,       title: Effect size,                              type: Bool, default: false }
     - { name: postHocConditionalTable, title: Conditional comparisons for interactions, type: Bool, default: false }
     - { name: postHocCorrectionHolm,       title: Holm,                      type: Bool, default: true  }
@@ -135,9 +135,9 @@ options:
     - { name: postHocLetterAlpha,      title: Alpha level,                   type: Number, min: 0, max: 1, default: 0.05 }
 
     # Descriptive Plots
-    - { name: descriptivePlotHorizontalAxis,    title: Horizontal Axis,  type: Variable, suggested: [nominal, ordinal], permitted: [factor] }
-    - { name: descriptivePlotSeparateLines,     title: Separate Lines,   type: Variable, suggested: [nominal, ordinal], permitted: [factor] }
-    - { name: descriptivePlotSeparatePlot,      title: Separate Plots,   type: Variable, suggested: [nominal, ordinal], permitted: [factor] }
+    - { name: descriptivePlotHorizontalAxis,    title: Horizontal Axis,  type: Variable, suggested: [nominal, ordinal], permitted: [factor], default: null }
+    - { name: descriptivePlotSeparateLines,     title: Separate Lines,   type: Variable, suggested: [nominal, ordinal], permitted: [factor], default: null }
+    - { name: descriptivePlotSeparatePlot,      title: Separate Plots,   type: Variable, suggested: [nominal, ordinal], permitted: [factor], default: null }
     - { name: descriptivePlotErrorBar,          title: Error bars,       type: Bool, default: true }
     - name: descriptivePlotErrorBarType
       title: Error bar type
@@ -152,8 +152,8 @@ options:
     - { name: normalizeErrorBarsDescriptives,   title: Normalize error bars, type: Bool, default: true }
 
     # Bar Plots
-    - { name: barPlotHorizontalAxis,    title: Horizontal Axis,          type: Variable, suggested: [nominal, ordinal], permitted: [factor] }
-    - { name: barPlotSeparatePlots,     title: Separate Plots,           type: Variable, suggested: [nominal, ordinal], permitted: [factor] }
+    - { name: barPlotHorizontalAxis,    title: Horizontal Axis,          type: Variable, suggested: [nominal, ordinal], permitted: [factor], default: null }
+    - { name: barPlotSeparatePlots,     title: Separate Plots,           type: Variable, suggested: [nominal, ordinal], permitted: [factor], default: null }
     - { name: barPlotErrorBars,         title: Error bars,               type: Bool, default: true  }
     - name: barPlotErrorBarType
       title: Error bar type
@@ -169,13 +169,13 @@ options:
     - { name: normalizeErrorBarsBarplot,title: Normalize error bars,     type: Bool, default: true  }
 
     # Raincloud Plots
-    - { name: rainCloudHorizontalAxis,  title: Horizontal Axis,    type: Variable, suggested: [nominal, ordinal], permitted: [factor] }
-    - { name: rainCloudSeparatePlots,   title: Separate Plots,     type: Variable, suggested: [nominal, ordinal], permitted: [factor] }
+    - { name: rainCloudHorizontalAxis,  title: Horizontal Axis,    type: Variable, suggested: [nominal, ordinal], permitted: [factor], default: null }
+    - { name: rainCloudSeparatePlots,   title: Separate Plots,     type: Variable, suggested: [nominal, ordinal], permitted: [factor], default: null }
     - { name: rainCloudYAxisLabel,      title: Label y-axis,       type: String, default: '' }
 
     # Marginal Means
     - { name: marginalMeanRmTerms,          title: Repeated measures marginal means terms, type: String, default: '' }
-    - { name: marginalMeanTerms,            title: Marginal means terms,          type: Variables, suggested: [nominal, ordinal], permitted: [factor] }
+    - { name: marginalMeanTerms,            title: Marginal means terms,          type: Variables, suggested: [nominal, ordinal], permitted: [factor], default: null }
     - { name: marginalMeanBootstrap,        title: From bootstraps,               type: Bool,    default: false }
     - { name: marginalMeanBootstrapSamples, title: Bootstrap samples,             type: Integer, min: 100, max: 100000, default: 1000 }
     - { name: marginalMeanComparedToZero,   title: Compare marginal means to 0,  type: Bool,    default: false }
@@ -189,14 +189,14 @@ options:
       default: none
 
     # Simple Main Effects
-    - { name: simpleMainEffectFactor,             title: Simple Effect Factor, type: Variable, suggested: [nominal, ordinal], permitted: [factor] }
-    - { name: simpleMainEffectModeratorFactorOne, title: Moderator Factor 1,  type: Variable, suggested: [nominal, ordinal], permitted: [factor] }
-    - { name: simpleMainEffectModeratorFactorTwo, title: Moderator Factor 2,  type: Variable, suggested: [nominal, ordinal], permitted: [factor] }
+    - { name: simpleMainEffectFactor,             title: Simple Effect Factor, type: Variable, suggested: [nominal, ordinal], permitted: [factor], default: null }
+    - { name: simpleMainEffectModeratorFactorOne, title: Moderator Factor 1,  type: Variable, suggested: [nominal, ordinal], permitted: [factor], default: null }
+    - { name: simpleMainEffectModeratorFactorTwo, title: Moderator Factor 2,  type: Variable, suggested: [nominal, ordinal], permitted: [factor], default: null }
     - { name: simpleMainEffectErrorTermPooled,    title: Pool error terms,    type: Bool, default: false }
 
     # Nonparametrics (Friedman / Durbin)
-    - { name: friedmanWithinFactor,  title: RM Factor,                type: Variable, suggested: [nominal, ordinal], permitted: [factor] }
-    - { name: friedmanBetweenFactor, title: Optional Grouping Factor, type: Variable, suggested: [nominal, ordinal], permitted: [factor] }
+    - { name: friedmanWithinFactor,  title: RM Factor,                type: Variable, suggested: [nominal, ordinal], permitted: [factor], default: null }
+    - { name: friedmanBetweenFactor, title: Optional Grouping Factor, type: Variable, suggested: [nominal, ordinal], permitted: [factor], default: null }
     - { name: conoverTest,           title: "Conover's post hoc tests", type: Bool, default: false }
 
     # Export

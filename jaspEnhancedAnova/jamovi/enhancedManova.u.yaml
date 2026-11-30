@@ -6,6 +6,8 @@ stage: 0
 compilerMode: tame
 children:
   - type: VariableSupplier
+    stretchFactor: 1
+    minWidth: 560
     suggested:
       - continuous
       - nominal
@@ -13,45 +15,57 @@ children:
     persistentItems: false
     children:
       - type: TargetLayoutBox
+        minWidth: 280
         label: Dependent Variables
         children:
           - type: VariablesListBox
+            minWidth: 240
             name: dependent
             height: large
             isTarget: true
       - type: TargetLayoutBox
+        minWidth: 280
         label: Fixed Factors
         children:
           - type: VariablesListBox
+            minWidth: 240
             name: fixedFactors
             height: normal
             isTarget: true
       - type: TargetLayoutBox
+        minWidth: 280
         label: Covariates
         children:
           - type: VariablesListBox
+            minWidth: 240
             name: covariates
             height: normal
             isTarget: true
   - type: VariableSupplier
+    minWidth: 560
     persistentItems: false
     stretchFactor: 1
     children:
       - type: TargetLayoutBox
+        minWidth: 280
         label: Random Factors
         children:
           - type: VariablesListBox
+            minWidth: 240
             name: randomFactors
             isTarget: true
   - type: CollapseBox
     label: Model
     collapsed: false
     children:
+      - type: ComboBox
+        name: sumOfSquares
+        label: Sum of squares
       - type: TextBox
         name: modelTerms
         label: Model terms
         format: string
-        width: large
+        width: largest
       - type: CheckBox
         name: includeIntercept
         label: Include intercept

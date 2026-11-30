@@ -5,6 +5,8 @@ stage: 0
 compilerMode: tame
 children:
   - type: VariableSupplier
+    stretchFactor: 1
+    minWidth: 560
     suggested:
       - continuous
       - nominal
@@ -12,23 +14,29 @@ children:
     persistentItems: false
     children:
       - type: TargetLayoutBox
+        minWidth: 280
         label: Repeated Measures Cells
         children:
           - type: VariablesListBox
+            minWidth: 240
             name: repeatedMeasuresCells
             height: large
             isTarget: true
       - type: TargetLayoutBox
+        minWidth: 280
         label: Between Subject Factors
         children:
           - type: VariablesListBox
+            minWidth: 240
             name: betweenSubjectFactors
             height: normal
             isTarget: true
       - type: TargetLayoutBox
+        minWidth: 280
         label: Covariates
         children:
           - type: VariablesListBox
+            minWidth: 240
             name: covariates
             height: normal
             isTarget: true
@@ -42,17 +50,17 @@ children:
         name: rmFactorNames
         format: string
         label: Factor name
-        width: large
+        width: largest
       - type: TextBox
         name: rmFactorLevels
         format: string
         label: Factor levels (comma-separated)
-        width: large
+        width: largest
       - type: TextBox
         name: rmFactorSpec
         format: string
         label: Multi-factor spec (e.g., A:L1,L2;B:L1,L2,L3)
-        width: large
+        width: largest
   - type: CollapseBox
     label: Display
     collapsed: false
@@ -104,14 +112,14 @@ children:
         name: withinModelTerms
         format: string
         label: Model Terms
-        width: large
+        width: largest
       - type: Label
         label: Between Subjects Components
       - type: TextBox
         name: betweenModelTerms
         format: string
         label: Model terms
-        width: large
+        width: largest
       - type: ComboBox
         name: sumOfSquares
         label: Sum of squares
@@ -182,7 +190,7 @@ children:
         name: restrictedSyntax
         label: Syntax (e.g., groupA > groupB > groupC)
         format: string
-        width: large
+        width: largest
       - type: LayoutBox
         margin: large
         children:
@@ -256,25 +264,26 @@ children:
         name: postHocRmTerms
         format: string
         label: Repeated Measures Terms
-        width: large
+        width: largest
       - type: VariableSupplier
+        stretchFactor: 1
+        minWidth: 560
         suggested:
           - nominal
           - ordinal
         persistentItems: false
         children:
           - type: TargetLayoutBox
+            minWidth: 280
             label: Post Hoc Terms
             children:
               - type: VariablesListBox
+                minWidth: 240
                 name: postHocTerms
                 isTarget: true
       - type: CheckBox
         name: postHocEffectSize
         label: Effect size
-      - type: CheckBox
-        name: poolErrorTermFollowup
-        label: Pool error term for follow-up tests
       - type: CheckBox
         name: postHocConditionalTable
         label: Conditional comparisons for interactions
@@ -324,13 +333,16 @@ children:
                 format: number
                 label: 'α-level:'
   - type: VariableSupplier
+    minWidth: 560
     persistentItems: false
     stretchFactor: 1
     children:
       - type: TargetLayoutBox
+        minWidth: 280
         label: Restricted marginal mean terms
         children:
           - type: VariablesListBox
+            minWidth: 240
             name: restrictedMarginalMeanTerms
             isTarget: true
   - type: LayoutBox
@@ -343,29 +355,37 @@ children:
     collapsed: true
     children:
       - type: VariableSupplier
+        stretchFactor: 1
+        minWidth: 560
         suggested:
           - nominal
           - ordinal
         persistentItems: false
         children:
           - type: TargetLayoutBox
+            minWidth: 280
             label: Horizontal Axis
             children:
               - type: VariablesListBox
+                minWidth: 240
                 name: descriptivePlotHorizontalAxis
                 maxItemCount: 1
                 isTarget: true
           - type: TargetLayoutBox
+            minWidth: 280
             label: Separate Lines
             children:
               - type: VariablesListBox
+                minWidth: 240
                 name: descriptivePlotSeparateLines
                 maxItemCount: 1
                 isTarget: true
           - type: TargetLayoutBox
+            minWidth: 280
             label: Separate Plots
             children:
               - type: VariablesListBox
+                minWidth: 240
                 name: descriptivePlotSeparatePlot
                 maxItemCount: 1
                 isTarget: true
@@ -373,7 +393,7 @@ children:
         name: descriptivePlotYAxisLabel
         format: string
         label: Label y-axis
-        width: large
+        width: largest
       - type: CheckBox
         name: descriptivePlotErrorBarPooled
         label: Average across unused RM factors
@@ -402,22 +422,28 @@ children:
     collapsed: true
     children:
       - type: VariableSupplier
+        stretchFactor: 1
+        minWidth: 560
         suggested:
           - nominal
           - ordinal
         persistentItems: false
         children:
           - type: TargetLayoutBox
+            minWidth: 280
             label: Horizontal Axis
             children:
               - type: VariablesListBox
+                minWidth: 240
                 name: barPlotHorizontalAxis
                 maxItemCount: 1
                 isTarget: true
           - type: TargetLayoutBox
+            minWidth: 280
             label: Separate Plots
             children:
               - type: VariablesListBox
+                minWidth: 240
                 name: barPlotSeparatePlots
                 maxItemCount: 1
                 isTarget: true
@@ -425,7 +451,7 @@ children:
         name: labelYAxisTwo
         format: string
         label: Label y-axis
-        width: large
+        width: largest
       - type: CheckBox
         name: usePooledStandErrorCITwo
         label: Average across unused RM factors
@@ -457,22 +483,28 @@ children:
     collapsed: true
     children:
       - type: VariableSupplier
+        stretchFactor: 1
+        minWidth: 560
         suggested:
           - nominal
           - ordinal
         persistentItems: false
         children:
           - type: TargetLayoutBox
+            minWidth: 280
             label: Horizontal Axis
             children:
               - type: VariablesListBox
+                minWidth: 240
                 name: rainCloudHorizontalAxis
                 maxItemCount: 1
                 isTarget: true
           - type: TargetLayoutBox
+            minWidth: 280
             label: Separate Plots
             children:
               - type: VariablesListBox
+                minWidth: 240
                 name: rainCloudSeparatePlots
                 maxItemCount: 1
                 isTarget: true
@@ -480,7 +512,7 @@ children:
         name: rainCloudYAxisLabel
         format: string
         label: Label y-axis
-        width: large
+        width: largest
   - type: CollapseBox
     label: Marginal Means
     collapsed: true
@@ -489,17 +521,21 @@ children:
         name: marginalMeanRmTerms
         format: string
         label: Repeated Measures Terms
-        width: large
+        width: largest
       - type: VariableSupplier
+        stretchFactor: 1
+        minWidth: 560
         suggested:
           - nominal
           - ordinal
         persistentItems: false
         children:
           - type: TargetLayoutBox
+            minWidth: 280
             label: Marginal Means Terms
             children:
               - type: VariablesListBox
+                minWidth: 240
                 name: marginalMeanTerms
                 isTarget: true
       - type: CheckBox
@@ -516,37 +552,42 @@ children:
       - type: ComboBox
         name: marginalMeanCiCorrection
         label: Confidence interval adjustment
-      - type: CheckBox
-        name: poolErrorTermFollowup
-        label: Pool error term for follow-up tests
   - type: CollapseBox
     label: Simple Main Effects
     collapsed: true
     children:
       - type: VariableSupplier
+        stretchFactor: 1
+        minWidth: 560
         suggested:
           - nominal
           - ordinal
         persistentItems: false
         children:
           - type: TargetLayoutBox
+            minWidth: 280
             label: Simple Effect Factor
             children:
               - type: VariablesListBox
+                minWidth: 240
                 name: simpleMainEffectFactor
                 maxItemCount: 1
                 isTarget: true
           - type: TargetLayoutBox
+            minWidth: 280
             label: Moderator Factor 1
             children:
               - type: VariablesListBox
+                minWidth: 240
                 name: simpleMainEffectModeratorFactorOne
                 maxItemCount: 1
                 isTarget: true
           - type: TargetLayoutBox
+            minWidth: 280
             label: Moderator Factor 2
             children:
               - type: VariablesListBox
+                minWidth: 240
                 name: simpleMainEffectModeratorFactorTwo
                 maxItemCount: 1
                 isTarget: true
@@ -558,22 +599,28 @@ children:
     collapsed: true
     children:
       - type: VariableSupplier
+        stretchFactor: 1
+        minWidth: 560
         suggested:
           - nominal
           - ordinal
         persistentItems: false
         children:
           - type: TargetLayoutBox
+            minWidth: 280
             label: RM Factor
             children:
               - type: VariablesListBox
+                minWidth: 240
                 name: friedmanWithinFactor
                 maxItemCount: 1
                 isTarget: true
           - type: TargetLayoutBox
+            minWidth: 280
             label: Optional Grouping Factor
             children:
               - type: VariablesListBox
+                minWidth: 240
                 name: friedmanBetweenFactor
                 maxItemCount: 1
                 isTarget: true

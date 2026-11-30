@@ -38,9 +38,9 @@ enhancedAncovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
             for (f in all_factors) dat[[f]] <- as.factor(dat[[f]])
 
             rhs_terms <- .je_model_terms_from_options(self$options$modelTerms, all_factors, covs)
-            formula <- stats::as.formula(paste(dep, "~", paste(rhs_terms, collapse = " + ")))
+            formula <- stats::as.formula(paste(.je_bq(dep), "~", paste(rhs_terms, collapse = " + ")))
 
-            fitted <- .je_fit_and_anova(formula, dat, all_factors, weights)
+            fitted <- .je_fit_and_anova(formula, dat, all_factors, weights, .je_ss_type(self$options))
             if (inherits(fitted$fit, "error")) {
                 self$results$status$setContent(paste0(
                     "<p>The ANCOVA model could not be fitted: ", .je_escape(fitted$fit$message), "</p>"
@@ -63,7 +63,7 @@ enhancedAncovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
             simple      <- .je_simple_effects(dat, dep, all_factors, fit, self$options)
             contrast    <- .je_contrasts(dat, dep, all_factors, fit, self$options)
             bootstrap   <- .je_bootstrap_effects(dat, dep, all_factors, covs, self$options)
-            apa         <- .je_apa(aov_tab, effect_tab, dep, all_factors, ss_type)
+            apa         <- .je_apa(aov_tab, effect_tab, dep, all_factors, covs, ss_type)
 
             self$results$status$setContent(paste0(
                 "<p><strong>Engine:</strong> Classical ANCOVA using Type ", ss_type,
@@ -74,7 +74,8 @@ enhancedAncovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
                 "<p><strong>Dependencies for full JASP parity:</strong> ",
                 "<code>car</code> (Type III SS) - ", if (requireNamespace("car", quietly = TRUE)) "installed" else "<strong>missing</strong>",
                 "; <code>emmeans</code> (post hoc/EMMs) - ", if (requireNamespace("emmeans", quietly = TRUE)) "installed" else "<strong>missing</strong>",
-                ".</p>"
+                ".</p>",
+                .je_ss_note(.je_ss_type(self$options), ss_type)
             ))
 
             self$results$modelSummary$setContent(
@@ -163,7 +164,7 @@ enhancedAncovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
             if (length(factors) == 0) return(FALSE)
             x <- factors[1]
             dat[[x]] <- as.factor(dat[[x]])
-            ggplot2::ggplot(dat, ggplot2::aes_string(x = x, y = dep, fill = x)) +
+            ggplot2::ggplot(dat, ggplot2::aes(x = .data[[x]], y = .data[[dep]], fill = .data[[x]])) +
                 ggplot2::geom_violin(trim = FALSE, alpha = 0.35, colour = NA) +
                 ggplot2::geom_boxplot(width = 0.16, outlier.shape = NA, alpha = 0.65) +
                 ggplot2::geom_jitter(width = 0.08, alpha = 0.55, size = 1.6) +
@@ -175,7 +176,8 @@ enhancedAncovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
 )
 
 .je_model_terms_from_options <- function(model_terms, factors, covariates) {
-    default <- unique(c(factors, covariates))
+    vars <- unique(c(factors, covariates))
+    default <- .je_bq(vars)
     raw <- .je_chr(model_terms)
     if (is.null(raw) || !nzchar(trimws(raw)))
         return(default)
@@ -183,7 +185,8 @@ enhancedAncovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
     terms <- unlist(strsplit(raw, "[,;\n\r]+"))
     terms <- trimws(terms)
     terms <- terms[nzchar(terms)]
-    if (length(terms) == 0) default else unique(terms)
+    if (length(terms) == 0) default else
+        unique(vapply(terms, .je_quote_term_text, character(1), vars = vars, USE.NAMES = FALSE))
 }
 
 .je_ancova_assumptions <- function(dat, dep, factors, covariates, fit, options) {
@@ -192,11 +195,10 @@ enhancedAncovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
     if (length(factors) > 0 && length(covariates) > 0) {
         chunks <- character()
         for (cov in covariates) {
-            rhs <- paste(factors, collapse = " + ")
-            form <- stats::as.formula(paste(cov, "~", rhs))
+            form <- .je_formula(cov, factors)
             tab <- tryCatch(as.data.frame(stats::anova(stats::lm(form, data = dat))), error = function(e) NULL)
             if (is.null(tab)) next
-            tab$Term <- rownames(tab)
+            tab$Term <- .je_unquote(rownames(tab))
             rownames(tab) <- NULL
             int <- tab[tab$Term != "Residuals", , drop = FALSE]
             if (nrow(int) == 0) next

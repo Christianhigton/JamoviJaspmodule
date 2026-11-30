@@ -4,10 +4,12 @@ This is an independent jamovi module for adapting selected open-source JASP ANOV
 
 Design principle: JASP functionality. jamovi usability.
 
-Current status: focused development build. Only the two active analyses below are exposed in jamovi:
+Current status: focused development build. Only the four active analyses below are exposed in jamovi:
 
 - JASP Enhanced ANOVA
 - JASP Enhanced Repeated Measures ANOVA
+- JASP Enhanced ANCOVA
+- JASP Enhanced MANCOVA
 
 Other analysis shells have been disabled for now and moved to `disabled/` so they can be restored later without cluttering the jamovi menu.
 
@@ -48,12 +50,28 @@ Implemented for the current build:
 - generated subject-level mean residual and prediction columns
 - APA/reproducibility text
 
+### JASP Enhanced ANCOVA
+
+Implemented for the current build:
+
+- classical ANCOVA with fixed factors, covariates, WLS weights and custom model terms
+- random factors entered as ordinary model factors (no variance components)
+- factor-covariate independence checks alongside the ANOVA diagnostics
+- contrasts, post hoc tests, marginal means, simple effects and plots
+- APA/reproducibility text
+
+### JASP Enhanced MANCOVA
+
+Implemented for the current build:
+
+- Pillai, Wilks, Hotelling-Lawley and Roy multivariate tests
+- univariate follow-up tables
+- assumption checks, descriptives and APA/reproducibility text
+
 ## Disabled Analyses
 
 The following analysis shells are retained in `disabled/` but are not currently built into the jamovi module:
 
-- ANCOVA
-- MANOVA
 - Bayesian ANOVA
 - Bayesian Repeated Measures ANOVA
 - Bayesian ANCOVA

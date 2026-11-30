@@ -124,7 +124,8 @@ enhancedAncovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cl
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=NULL)
             private$..randomFactors <- jmvcore::OptionVariables$new(
                 "randomFactors",
                 randomFactors,
@@ -132,21 +133,24 @@ enhancedAncovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cl
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=NULL)
             private$..covariates <- jmvcore::OptionVariables$new(
                 "covariates",
                 covariates,
                 suggested=list(
                     "continuous"),
                 permitted=list(
-                    "numeric"))
+                    "numeric"),
+                default=NULL)
             private$..wlsWeights <- jmvcore::OptionVariable$new(
                 "wlsWeights",
                 wlsWeights,
                 suggested=list(
                     "continuous"),
                 permitted=list(
-                    "numeric"))
+                    "numeric"),
+                default=NULL)
             private$..descriptives <- jmvcore::OptionBool$new(
                 "descriptives",
                 descriptives,
@@ -344,7 +348,8 @@ enhancedAncovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cl
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=NULL)
             private$..postHocTerms <- jmvcore::OptionVariables$new(
                 "postHocTerms",
                 postHocTerms,
@@ -352,7 +357,8 @@ enhancedAncovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cl
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=NULL)
             private$..postHocTypeStandard <- jmvcore::OptionBool$new(
                 "postHocTypeStandard",
                 postHocTypeStandard,
@@ -438,7 +444,8 @@ enhancedAncovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cl
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=NULL)
             private$..descriptivePlotSeparateLines <- jmvcore::OptionVariable$new(
                 "descriptivePlotSeparateLines",
                 descriptivePlotSeparateLines,
@@ -446,7 +453,8 @@ enhancedAncovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cl
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=NULL)
             private$..descriptivePlotSeparatePlot <- jmvcore::OptionVariable$new(
                 "descriptivePlotSeparatePlot",
                 descriptivePlotSeparatePlot,
@@ -454,7 +462,8 @@ enhancedAncovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cl
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=NULL)
             private$..descriptivePlotErrorBar <- jmvcore::OptionBool$new(
                 "descriptivePlotErrorBar",
                 descriptivePlotErrorBar,
@@ -479,7 +488,8 @@ enhancedAncovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cl
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=NULL)
             private$..barPlotSeparatePlots <- jmvcore::OptionVariable$new(
                 "barPlotSeparatePlots",
                 barPlotSeparatePlots,
@@ -487,7 +497,8 @@ enhancedAncovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cl
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=NULL)
             private$..barPlotErrorBars <- jmvcore::OptionBool$new(
                 "barPlotErrorBars",
                 barPlotErrorBars,
@@ -516,7 +527,8 @@ enhancedAncovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cl
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=NULL)
             private$..rainCloudSeparatePlots <- jmvcore::OptionVariable$new(
                 "rainCloudSeparatePlots",
                 rainCloudSeparatePlots,
@@ -524,7 +536,8 @@ enhancedAncovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cl
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=NULL)
             private$..rainCloudHorizontalDisplay <- jmvcore::OptionBool$new(
                 "rainCloudHorizontalDisplay",
                 rainCloudHorizontalDisplay,
@@ -536,7 +549,8 @@ enhancedAncovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cl
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=NULL)
             private$..marginalMeanBootstrap <- jmvcore::OptionBool$new(
                 "marginalMeanBootstrap",
                 marginalMeanBootstrap,
@@ -566,7 +580,8 @@ enhancedAncovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cl
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=NULL)
             private$..simpleMainEffectModeratorFactorOne <- jmvcore::OptionVariable$new(
                 "simpleMainEffectModeratorFactorOne",
                 simpleMainEffectModeratorFactorOne,
@@ -574,7 +589,8 @@ enhancedAncovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cl
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=NULL)
             private$..simpleMainEffectModeratorFactorTwo <- jmvcore::OptionVariable$new(
                 "simpleMainEffectModeratorFactorTwo",
                 simpleMainEffectModeratorFactorTwo,
@@ -582,7 +598,8 @@ enhancedAncovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cl
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=NULL)
             private$..kruskalWallisFactors <- jmvcore::OptionVariables$new(
                 "kruskalWallisFactors",
                 kruskalWallisFactors,
@@ -590,7 +607,8 @@ enhancedAncovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cl
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=NULL)
             private$..kruskalEffectSizeEstimates <- jmvcore::OptionBool$new(
                 "kruskalEffectSizeEstimates",
                 kruskalEffectSizeEstimates,
@@ -1104,7 +1122,7 @@ enhancedAncovaBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class
             super$initialize(
                 package = "jaspEnhancedAnova",
                 name = "enhancedAncova",
-                version = c(0,1,0),
+                version = c(0,1,4),
                 options = options,
                 results = enhancedAncovaResults$new(options=options),
                 data = data,
@@ -1119,12 +1137,12 @@ enhancedAncovaBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class
 
 #' JASP Enhanced ANCOVA
 #'
-#' Classical ANCOVA matching the JASP ANCOVA analysis, including fixed
-#' factors, random factors, covariates, WLS weights, model terms, Type III SS,
-#' assumptions, contrasts, post hoc tests, plots, marginal means, simple
-#' effects, nonparametric alternatives, order-restricted hypotheses, and
+#' Classical ANCOVA matching the JASP ANCOVA analysis, including fixed 
+#' factors, random factors, covariates, WLS weights, model terms, Type III SS, 
+#' assumptions, contrasts, post hoc tests, plots, marginal means, simple 
+#' effects, nonparametric alternatives, order-restricted hypotheses, and 
 #' export.
-#'
+#' 
 #' @param data .
 #' @param dependent .
 #' @param fixedFactors .
@@ -1520,3 +1538,4 @@ enhancedAncova <- function(
 
     analysis$results
 }
+

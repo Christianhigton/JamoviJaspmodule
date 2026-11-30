@@ -8,6 +8,8 @@ Only these analyses are currently enabled:
 
 - JASP Enhanced ANOVA
 - JASP Enhanced Repeated Measures ANOVA
+- JASP Enhanced ANCOVA
+- JASP Enhanced MANCOVA
 
 Disabled analyses are retained in `jaspEnhancedAnova/disabled/`.
 
@@ -31,7 +33,7 @@ cd /Users/christianhigton/JamoviJaspmodule/jaspEnhancedAnova
   --build '.' \
   --home '/Applications/jamovi.app' \
   --assume-app-version '2.7.0' \
-  --jmo '/Users/christianhigton/JamoviJaspmodule/jaspEnhancedAnova_0.1.0.jmo'
+  --jmo '/Users/christianhigton/JamoviJaspmodule/jaspEnhancedAnova_0.1.4.jmo'
 ```
 
 ## Manual Local Install
@@ -41,7 +43,7 @@ The jamovi binary on this machine does not accept `--install`, so install by unp
 ```sh
 cd /Users/christianhigton/JamoviJaspmodule
 rm -rf /private/tmp/jaspEnhancedAnova-install
-unzip -q jaspEnhancedAnova_0.1.0.jmo -d /private/tmp/jaspEnhancedAnova-install
+unzip -q jaspEnhancedAnova_0.1.4.jmo -d /private/tmp/jaspEnhancedAnova-install
 ditto /private/tmp/jaspEnhancedAnova-install/jaspEnhancedAnova \
   "/Users/christianhigton/Library/Application Support/jamovi/modules/jaspEnhancedAnova"
 ```
@@ -50,8 +52,17 @@ Fully quit and reopen jamovi after installing.
 
 ## Verify Installed R Package
 
+Use jamovi's bundled R, since the module is built for that version. The `Rscript` on the PATH may be a different R version.
+
 ```sh
-Rscript -e 'library(jaspEnhancedAnova, lib.loc="/Users/christianhigton/Library/Application Support/jamovi/modules/jaspEnhancedAnova/R"); cat("loaded\n")'
+A=/Applications/jamovi.app/Contents
+export R_HOME="$A/Frameworks/R.framework/Versions/4.5-arm64/Resources"
+DYLD_LIBRARY_PATH="$R_HOME/lib:$A/Frameworks" "$R_HOME/bin/exec/R" --vanilla --slave -e '
+.libPaths(c(path.expand("~/Library/Application Support/jamovi/modules/jaspEnhancedAnova/R"),
+  "/Applications/jamovi.app/Contents/Resources/modules/jmv/R",
+  "/Applications/jamovi.app/Contents/Resources/modules/base/R"))
+library(jaspEnhancedAnova)
+cat("loaded", as.character(packageVersion("jaspEnhancedAnova")), "\n")'
 ```
 
 ## Re-enable Disabled Analyses Later

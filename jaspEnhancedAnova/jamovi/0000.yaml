@@ -1,7 +1,7 @@
 ---
 title: JASP Enhanced ANOVA for jamovi
 name: jaspEnhancedAnova
-version: 0.1.0
+version: 0.1.4
 jms: '1.0'
 authors:
   - JASP Team; jamovi module adaptation contributors

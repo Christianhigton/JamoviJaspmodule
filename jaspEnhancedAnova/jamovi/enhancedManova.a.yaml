@@ -3,7 +3,7 @@ name: enhancedManova
 title: JASP Enhanced MANCOVA
 menuGroup: JASP Enhanced ANOVA
 menuTitle: MANCOVA
-version: '0.1.0'
+version: '0.1.4'
 jas: '1.2'
 description:
     main: >
@@ -15,12 +15,21 @@ options:
     - { name: data, type: Data }
 
     - { name: dependent, title: Dependent Variables, type: Variables, suggested: [continuous], permitted: [numeric] }
-    - { name: fixedFactors, title: Fixed Factors, type: Variables, suggested: [nominal, ordinal], permitted: [factor] }
-    - { name: randomFactors, title: Random Factors, type: Variables, suggested: [nominal, ordinal], permitted: [factor] }
-    - { name: covariates, title: Covariates, type: Variables, suggested: [continuous], permitted: [numeric] }
+    - { name: fixedFactors, title: Fixed Factors, type: Variables, suggested: [nominal, ordinal], permitted: [factor], default: null }
+    - { name: randomFactors, title: Random Factors, type: Variables, suggested: [nominal, ordinal], permitted: [factor], default: null }
+    - { name: covariates, title: Covariates, type: Variables, suggested: [continuous], permitted: [numeric], default: null }
 
     - { name: modelTerms, title: Model terms, type: String, default: '' }
     - { name: includeIntercept, title: Include intercept, type: Bool, default: true }
+
+    - name: sumOfSquares
+      title: Sum of squares
+      type: List
+      options:
+        - { name: type1, title: "Type Ⅰ" }
+        - { name: type2, title: "Type Ⅱ" }
+        - { name: type3, title: "Type Ⅲ" }
+      default: type3
 
     - { name: testPillai, title: Pillai, type: Bool, default: true }
     - { name: testWilks, title: Wilks, type: Bool, default: true }
