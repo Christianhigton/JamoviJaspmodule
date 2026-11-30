@@ -1,73 +1,11 @@
-# JASP Enhanced ANOVA for jamovi
+# JASP Enhanced ANOVA 0.2.0
 
-This is an independent jamovi module for adapting selected open-source JASP ANOVA functionality into a jamovi-native workflow.
+A native jamovi implementation of classical factorial and repeated-measures ANOVA workflows, including covariates, contrasts, marginal means, post hoc tests, simple effects, diagnostics, plots, rank tests, and order restrictions.
 
-Design principle: JASP functionality. jamovi usability.
+Repeated-measures designs use an editable factor/level grid and explicitly assigned measurements. Multiple within-subject and between-subject factors are supported. Simple effects accept a chosen factor and one or two moderators, with separate or pooled errors and optional pairwise comparisons.
 
-Current status: focused development build. Only the two active analyses below are exposed in jamovi:
+See [the feature inventory](docs/FEATURE_INVENTORY.md) for scope and verification limits, and [deployment instructions](../DEPLOYMENT.md) for the Windows build. Only the two classical ANOVA entries are enabled; analysis shells in `disabled/` are not shipped as working analyses.
 
-- JASP Enhanced ANOVA
-- JASP Enhanced Repeated Measures ANOVA
+The implementation is checked against the ANOVA bundle supplied with JASP 0.99.0 and published JASP verification fixtures. This does not certify every possible option combination or duplicate JASP's QML interface.
 
-Other analysis shells have been disabled for now and moved to `disabled/` so they can be restored later without cluttering the jamovi menu.
-
-Upstream reference: https://github.com/jasp-stats/jaspAnova
-
-License: GPL (>= 2), matching the upstream JASP module license declared in its DESCRIPTION file.
-
-## Active Analyses
-
-### JASP Enhanced ANOVA
-
-Implemented for the current build:
-
-- classical fixed-effects ANOVA
-- WLS weights
-- descriptives
-- eta/partial eta/omega/partial omega effect sizes
-- residual diagnostics
-- custom one-factor contrast inference from numeric contrast rows
-- post hoc comparisons
-- marginal means and simple effects
-- Kruskal-Wallis fallback
-- Q-Q, residual, and raincloud-style plots
-- generated residual and prediction columns
-- APA/reproducibility text
-
-### JASP Enhanced Repeated Measures ANOVA
-
-Implemented for the current build:
-
-- wide-format repeated-measures analysis using selected cells as one within-subject factor
-- repeated-measures descriptives
-- within-factor contrast inference
-- post hoc paired comparisons
-- marginal means and simple effects by between-subject factor
-- Friedman test
-- Q-Q, residual, and raincloud-style plots
-- generated subject-level mean residual and prediction columns
-- APA/reproducibility text
-
-## Disabled Analyses
-
-The following analysis shells are retained in `disabled/` but are not currently built into the jamovi module:
-
-- ANCOVA
-- MANOVA
-- Bayesian ANOVA
-- Bayesian Repeated Measures ANOVA
-- Bayesian ANCOVA
-
-To re-enable one later, move its `.a.yaml`, `.u.yaml`, and `.r.yaml` files from `disabled/jamovi/` back into `jamovi/`, and move its `.b.R` implementation from `disabled/R/` back into `R/`. Then run the build command in `DEPLOYMENT.md`.
-
-## Known Limitations
-
-This is not yet full JASP parity. Remaining work includes exact JASP multi-factor custom contrast grammar, full multi-factor/nested repeated-measures construction, Bayesian/order-restricted Bayes factors, complete sphericity epsilon reporting, and independent verification against JASP fixtures.
-
-## Attribution
-
-This module adapts functionality from open-source JASP analyses while providing a jamovi-native user experience. Please cite both jamovi and JASP when using this module.
-
-The jamovi project. jamovi [Computer Software]. https://www.jamovi.org
-
-JASP Team. JASP [Computer Software]. https://jasp-stats.org
+License: GPL (>= 2). Please cite jamovi and JASP. Reference attribution is in [tests/fixtures/README.md](tests/fixtures/README.md).

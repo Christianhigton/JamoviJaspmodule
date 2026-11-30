@@ -68,29 +68,29 @@ enhancedAnovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
             postHocSignificanceFlag = FALSE,
             postHocLetterTable = FALSE,
             postHocLetterAlpha = 0.05,
-            descriptivePlotHorizontalAxis = NULL,
-            descriptivePlotSeparateLines = NULL,
-            descriptivePlotSeparatePlot = NULL,
+            descriptivePlotHorizontalAxis = "",
+            descriptivePlotSeparateLines = "",
+            descriptivePlotSeparatePlot = "",
             descriptivePlotErrorBar = TRUE,
             descriptivePlotErrorBarType = "ci",
             descriptivePlotCiLevel = 95,
-            barPlotHorizontalAxis = NULL,
-            barPlotSeparatePlots = NULL,
+            barPlotHorizontalAxis = "",
+            barPlotSeparatePlots = "",
             barPlotErrorBars = TRUE,
             barPlotErrorBarType = "ci",
             barPlotCiInterval = 95,
             barPlotHorizontalZeroFix = TRUE,
-            rainCloudHorizontalAxis = NULL,
-            rainCloudSeparatePlots = NULL,
+            rainCloudHorizontalAxis = "",
+            rainCloudSeparatePlots = "",
             rainCloudHorizontalDisplay = FALSE,
             marginalMeanTerms = NULL,
             marginalMeanBootstrap = FALSE,
             marginalMeanBootstrapSamples = 1000,
             marginalMeanComparedToZero = FALSE,
             marginalMeanCiCorrection = "none",
-            simpleMainEffectFactor = NULL,
-            simpleMainEffectModeratorFactorOne = NULL,
-            simpleMainEffectModeratorFactorTwo = NULL,
+            simpleMainEffectFactor = "",
+            simpleMainEffectModeratorFactorOne = "",
+            simpleMainEffectModeratorFactorTwo = "",
             kruskalWallisFactors = NULL,
             kruskalEffectSizeEstimates = FALSE,
             kruskalEpsilon = TRUE,
@@ -101,7 +101,27 @@ enhancedAnovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
             residualsSavedToDataColumn = "residuals",
             residualsSavedToDataType = "raw",
             predictionsSavedToData = FALSE,
-            predictionsSavedToDataColumn = "predictions", ...) {
+            predictionsSavedToDataColumn = "predictions",
+            automaticModel = TRUE,
+            modelTerms = NULL,
+            simpleEffectSizeEstimates = FALSE,
+            simpleEffectSizePartialOmegaSquared = TRUE,
+            simpleEffectSizePartialEtaSquared = FALSE,
+            simpleEffectSizeCi = FALSE,
+            simpleEffectSizeCiLevel = 95,
+            simpleEffectsPostHoc = FALSE,
+            marginalMeansPairwise = FALSE,
+            residualPlot = FALSE,
+            apaReport = FALSE,
+            showSyntax = FALSE,
+            contrastSyntax = "",
+            contrastFactors = list(),
+            simpleMainEffectErrorTermPooled = TRUE,
+            restrictedModels = list(),
+            bootstrapSeed = 12345,
+            showAbout = FALSE,
+            contrasts = list(),
+            customContrastTerms = NULL, ...) {
 
             super$initialize(
                 package="jaspEnhancedAnova",
@@ -131,7 +151,8 @@ enhancedAnovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                hidden=TRUE)
             private$..covariates <- jmvcore::OptionVariables$new(
                 "covariates",
                 covariates,
@@ -232,8 +253,10 @@ enhancedAnovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
                     "difference",
                     "helmert",
                     "repeated",
-                    "polynomial"),
-                default="none")
+                    "polynomial",
+                    "custom"),
+                default="none",
+                hidden=TRUE)
             private$..contrastCi <- jmvcore::OptionBool$new(
                 "contrastCi",
                 contrastCi,
@@ -284,12 +307,9 @@ enhancedAnovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
                 "restrictedModelComparisonWeights",
                 restrictedModelComparisonWeights,
                 default=TRUE)
-            private$..restrictedModelComparisonReference <- jmvcore::OptionList$new(
+            private$..restrictedModelComparisonReference <- jmvcore::OptionString$new(
                 "restrictedModelComparisonReference",
                 restrictedModelComparisonReference,
-                options=list(
-                    "complement",
-                    "unconstrained"),
                 default="complement")
             private$..restrictedModelComparisonMatrix <- jmvcore::OptionBool$new(
                 "restrictedModelComparisonMatrix",
@@ -332,22 +352,12 @@ enhancedAnovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
                 min=50,
                 max=99.9,
                 default=95)
-            private$..restrictedMarginalMeanTerms <- jmvcore::OptionVariables$new(
+            private$..restrictedMarginalMeanTerms <- jmvcore::OptionTerms$new(
                 "restrictedMarginalMeanTerms",
-                restrictedMarginalMeanTerms,
-                suggested=list(
-                    "nominal",
-                    "ordinal"),
-                permitted=list(
-                    "factor"))
-            private$..postHocTerms <- jmvcore::OptionVariables$new(
+                restrictedMarginalMeanTerms)
+            private$..postHocTerms <- jmvcore::OptionTerms$new(
                 "postHocTerms",
-                postHocTerms,
-                suggested=list(
-                    "nominal",
-                    "ordinal"),
-                permitted=list(
-                    "factor"))
+                postHocTerms)
             private$..postHocTypeStandard <- jmvcore::OptionBool$new(
                 "postHocTypeStandard",
                 postHocTypeStandard,
@@ -426,30 +436,18 @@ enhancedAnovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
                 min=0,
                 max=1,
                 default=0.05)
-            private$..descriptivePlotHorizontalAxis <- jmvcore::OptionVariable$new(
+            private$..descriptivePlotHorizontalAxis <- jmvcore::OptionString$new(
                 "descriptivePlotHorizontalAxis",
                 descriptivePlotHorizontalAxis,
-                suggested=list(
-                    "nominal",
-                    "ordinal"),
-                permitted=list(
-                    "factor"))
-            private$..descriptivePlotSeparateLines <- jmvcore::OptionVariable$new(
+                default="")
+            private$..descriptivePlotSeparateLines <- jmvcore::OptionString$new(
                 "descriptivePlotSeparateLines",
                 descriptivePlotSeparateLines,
-                suggested=list(
-                    "nominal",
-                    "ordinal"),
-                permitted=list(
-                    "factor"))
-            private$..descriptivePlotSeparatePlot <- jmvcore::OptionVariable$new(
+                default="")
+            private$..descriptivePlotSeparatePlot <- jmvcore::OptionString$new(
                 "descriptivePlotSeparatePlot",
                 descriptivePlotSeparatePlot,
-                suggested=list(
-                    "nominal",
-                    "ordinal"),
-                permitted=list(
-                    "factor"))
+                default="")
             private$..descriptivePlotErrorBar <- jmvcore::OptionBool$new(
                 "descriptivePlotErrorBar",
                 descriptivePlotErrorBar,
@@ -467,22 +465,14 @@ enhancedAnovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
                 min=50,
                 max=99.9,
                 default=95)
-            private$..barPlotHorizontalAxis <- jmvcore::OptionVariable$new(
+            private$..barPlotHorizontalAxis <- jmvcore::OptionString$new(
                 "barPlotHorizontalAxis",
                 barPlotHorizontalAxis,
-                suggested=list(
-                    "nominal",
-                    "ordinal"),
-                permitted=list(
-                    "factor"))
-            private$..barPlotSeparatePlots <- jmvcore::OptionVariable$new(
+                default="")
+            private$..barPlotSeparatePlots <- jmvcore::OptionString$new(
                 "barPlotSeparatePlots",
                 barPlotSeparatePlots,
-                suggested=list(
-                    "nominal",
-                    "ordinal"),
-                permitted=list(
-                    "factor"))
+                default="")
             private$..barPlotErrorBars <- jmvcore::OptionBool$new(
                 "barPlotErrorBars",
                 barPlotErrorBars,
@@ -504,34 +494,21 @@ enhancedAnovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
                 "barPlotHorizontalZeroFix",
                 barPlotHorizontalZeroFix,
                 default=TRUE)
-            private$..rainCloudHorizontalAxis <- jmvcore::OptionVariable$new(
+            private$..rainCloudHorizontalAxis <- jmvcore::OptionString$new(
                 "rainCloudHorizontalAxis",
                 rainCloudHorizontalAxis,
-                suggested=list(
-                    "nominal",
-                    "ordinal"),
-                permitted=list(
-                    "factor"))
-            private$..rainCloudSeparatePlots <- jmvcore::OptionVariable$new(
+                default="")
+            private$..rainCloudSeparatePlots <- jmvcore::OptionString$new(
                 "rainCloudSeparatePlots",
                 rainCloudSeparatePlots,
-                suggested=list(
-                    "nominal",
-                    "ordinal"),
-                permitted=list(
-                    "factor"))
+                default="")
             private$..rainCloudHorizontalDisplay <- jmvcore::OptionBool$new(
                 "rainCloudHorizontalDisplay",
                 rainCloudHorizontalDisplay,
                 default=FALSE)
-            private$..marginalMeanTerms <- jmvcore::OptionVariables$new(
+            private$..marginalMeanTerms <- jmvcore::OptionTerms$new(
                 "marginalMeanTerms",
-                marginalMeanTerms,
-                suggested=list(
-                    "nominal",
-                    "ordinal"),
-                permitted=list(
-                    "factor"))
+                marginalMeanTerms)
             private$..marginalMeanBootstrap <- jmvcore::OptionBool$new(
                 "marginalMeanBootstrap",
                 marginalMeanBootstrap,
@@ -554,30 +531,18 @@ enhancedAnovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
                     "bonferroni",
                     "sidak"),
                 default="none")
-            private$..simpleMainEffectFactor <- jmvcore::OptionVariable$new(
+            private$..simpleMainEffectFactor <- jmvcore::OptionString$new(
                 "simpleMainEffectFactor",
                 simpleMainEffectFactor,
-                suggested=list(
-                    "nominal",
-                    "ordinal"),
-                permitted=list(
-                    "factor"))
-            private$..simpleMainEffectModeratorFactorOne <- jmvcore::OptionVariable$new(
+                default="")
+            private$..simpleMainEffectModeratorFactorOne <- jmvcore::OptionString$new(
                 "simpleMainEffectModeratorFactorOne",
                 simpleMainEffectModeratorFactorOne,
-                suggested=list(
-                    "nominal",
-                    "ordinal"),
-                permitted=list(
-                    "factor"))
-            private$..simpleMainEffectModeratorFactorTwo <- jmvcore::OptionVariable$new(
+                default="")
+            private$..simpleMainEffectModeratorFactorTwo <- jmvcore::OptionString$new(
                 "simpleMainEffectModeratorFactorTwo",
                 simpleMainEffectModeratorFactorTwo,
-                suggested=list(
-                    "nominal",
-                    "ordinal"),
-                permitted=list(
-                    "factor"))
+                default="")
             private$..kruskalWallisFactors <- jmvcore::OptionVariables$new(
                 "kruskalWallisFactors",
                 kruskalWallisFactors,
@@ -611,7 +576,8 @@ enhancedAnovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
             private$..residualsSavedToData <- jmvcore::OptionBool$new(
                 "residualsSavedToData",
                 residualsSavedToData,
-                default=FALSE)
+                default=FALSE,
+                hidden=TRUE)
             private$..residualsSavedToDataColumn <- jmvcore::OptionString$new(
                 "residualsSavedToDataColumn",
                 residualsSavedToDataColumn,
@@ -627,7 +593,8 @@ enhancedAnovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
             private$..predictionsSavedToData <- jmvcore::OptionBool$new(
                 "predictionsSavedToData",
                 predictionsSavedToData,
-                default=FALSE)
+                default=FALSE,
+                hidden=TRUE)
             private$..predictionsSavedToDataColumn <- jmvcore::OptionString$new(
                 "predictionsSavedToDataColumn",
                 predictionsSavedToDataColumn,
@@ -636,6 +603,138 @@ enhancedAnovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
                 "residsOV")
             private$..predictOV <- jmvcore::OptionOutput$new(
                 "predictOV")
+            private$..automaticModel <- jmvcore::OptionBool$new(
+                "automaticModel",
+                automaticModel,
+                default=TRUE)
+            private$..modelTerms <- jmvcore::OptionTerms$new(
+                "modelTerms",
+                modelTerms)
+            private$..simpleEffectSizeEstimates <- jmvcore::OptionBool$new(
+                "simpleEffectSizeEstimates",
+                simpleEffectSizeEstimates,
+                default=FALSE)
+            private$..simpleEffectSizePartialOmegaSquared <- jmvcore::OptionBool$new(
+                "simpleEffectSizePartialOmegaSquared",
+                simpleEffectSizePartialOmegaSquared,
+                default=TRUE)
+            private$..simpleEffectSizePartialEtaSquared <- jmvcore::OptionBool$new(
+                "simpleEffectSizePartialEtaSquared",
+                simpleEffectSizePartialEtaSquared,
+                default=FALSE)
+            private$..simpleEffectSizeCi <- jmvcore::OptionBool$new(
+                "simpleEffectSizeCi",
+                simpleEffectSizeCi,
+                default=FALSE)
+            private$..simpleEffectSizeCiLevel <- jmvcore::OptionNumber$new(
+                "simpleEffectSizeCiLevel",
+                simpleEffectSizeCiLevel,
+                default=95,
+                min=50,
+                max=99.9)
+            private$..simpleEffectsPostHoc <- jmvcore::OptionBool$new(
+                "simpleEffectsPostHoc",
+                simpleEffectsPostHoc,
+                default=FALSE)
+            private$..marginalMeansPairwise <- jmvcore::OptionBool$new(
+                "marginalMeansPairwise",
+                marginalMeansPairwise,
+                default=FALSE)
+            private$..residualPlot <- jmvcore::OptionBool$new(
+                "residualPlot",
+                residualPlot,
+                default=FALSE)
+            private$..apaReport <- jmvcore::OptionBool$new(
+                "apaReport",
+                apaReport,
+                default=FALSE)
+            private$..showSyntax <- jmvcore::OptionBool$new(
+                "showSyntax",
+                showSyntax,
+                default=FALSE)
+            private$..contrastSyntax <- jmvcore::OptionString$new(
+                "contrastSyntax",
+                contrastSyntax,
+                default="")
+            private$..contrastFactors <- jmvcore::OptionArray$new(
+                "contrastFactors",
+                contrastFactors,
+                default=list(),
+                template=jmvcore::OptionString$new(
+                    "contrastFactors",
+                    NULL),
+                hidden=TRUE)
+            private$..simpleMainEffectErrorTermPooled <- jmvcore::OptionBool$new(
+                "simpleMainEffectErrorTermPooled",
+                simpleMainEffectErrorTermPooled,
+                default=TRUE)
+            private$..restrictedModels <- jmvcore::OptionArray$new(
+                "restrictedModels",
+                restrictedModels,
+                default=list(),
+                template=jmvcore::OptionGroup$new(
+                    "restrictedModels",
+                    NULL,
+                    elements=list(
+                        jmvcore::OptionString$new(
+                            "label",
+                            NULL),
+                        jmvcore::OptionString$new(
+                            "syntax",
+                            NULL),
+                        jmvcore::OptionBool$new(
+                            "summary",
+                            NULL,
+                            default=FALSE),
+                        jmvcore::OptionBool$new(
+                            "marginalMean",
+                            NULL,
+                            default=FALSE),
+                        jmvcore::OptionBool$new(
+                            "informedHypothesisTest",
+                            NULL,
+                            default=FALSE))))
+            private$..bootstrapSeed <- jmvcore::OptionInteger$new(
+                "bootstrapSeed",
+                bootstrapSeed,
+                default=12345,
+                min=1,
+                max=2147483647)
+            private$..showAbout <- jmvcore::OptionBool$new(
+                "showAbout",
+                showAbout,
+                default=FALSE)
+            private$..contrasts <- jmvcore::OptionArray$new(
+                "contrasts",
+                contrasts,
+                default=list(),
+                template=jmvcore::OptionGroup$new(
+                    "contrasts",
+                    NULL,
+                    elements=list(
+                        jmvcore::OptionString$new(
+                            "factor",
+                            NULL),
+                        jmvcore::OptionList$new(
+                            "type",
+                            NULL,
+                            default="none",
+                            options=list(
+                                "none",
+                                "deviation",
+                                "simple",
+                                "difference",
+                                "helmert",
+                                "repeated",
+                                "polynomial",
+                                "custom")),
+                        jmvcore::OptionString$new(
+                            "syntax",
+                            NULL,
+                            default=""))))
+            private$..customContrastTerms <- jmvcore::OptionTerms$new(
+                "customContrastTerms",
+                customContrastTerms)
 
             self$.addOption(private$..dependent)
             self$.addOption(private$..fixedFactors)
@@ -735,6 +834,26 @@ enhancedAnovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
             self$.addOption(private$..predictionsSavedToDataColumn)
             self$.addOption(private$..residsOV)
             self$.addOption(private$..predictOV)
+            self$.addOption(private$..automaticModel)
+            self$.addOption(private$..modelTerms)
+            self$.addOption(private$..simpleEffectSizeEstimates)
+            self$.addOption(private$..simpleEffectSizePartialOmegaSquared)
+            self$.addOption(private$..simpleEffectSizePartialEtaSquared)
+            self$.addOption(private$..simpleEffectSizeCi)
+            self$.addOption(private$..simpleEffectSizeCiLevel)
+            self$.addOption(private$..simpleEffectsPostHoc)
+            self$.addOption(private$..marginalMeansPairwise)
+            self$.addOption(private$..residualPlot)
+            self$.addOption(private$..apaReport)
+            self$.addOption(private$..showSyntax)
+            self$.addOption(private$..contrastSyntax)
+            self$.addOption(private$..contrastFactors)
+            self$.addOption(private$..simpleMainEffectErrorTermPooled)
+            self$.addOption(private$..restrictedModels)
+            self$.addOption(private$..bootstrapSeed)
+            self$.addOption(private$..showAbout)
+            self$.addOption(private$..contrasts)
+            self$.addOption(private$..customContrastTerms)
         }),
     active = list(
         dependent = function() private$..dependent$value,
@@ -834,7 +953,27 @@ enhancedAnovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
         predictionsSavedToData = function() private$..predictionsSavedToData$value,
         predictionsSavedToDataColumn = function() private$..predictionsSavedToDataColumn$value,
         residsOV = function() private$..residsOV$value,
-        predictOV = function() private$..predictOV$value),
+        predictOV = function() private$..predictOV$value,
+        automaticModel = function() private$..automaticModel$value,
+        modelTerms = function() private$..modelTerms$value,
+        simpleEffectSizeEstimates = function() private$..simpleEffectSizeEstimates$value,
+        simpleEffectSizePartialOmegaSquared = function() private$..simpleEffectSizePartialOmegaSquared$value,
+        simpleEffectSizePartialEtaSquared = function() private$..simpleEffectSizePartialEtaSquared$value,
+        simpleEffectSizeCi = function() private$..simpleEffectSizeCi$value,
+        simpleEffectSizeCiLevel = function() private$..simpleEffectSizeCiLevel$value,
+        simpleEffectsPostHoc = function() private$..simpleEffectsPostHoc$value,
+        marginalMeansPairwise = function() private$..marginalMeansPairwise$value,
+        residualPlot = function() private$..residualPlot$value,
+        apaReport = function() private$..apaReport$value,
+        showSyntax = function() private$..showSyntax$value,
+        contrastSyntax = function() private$..contrastSyntax$value,
+        contrastFactors = function() private$..contrastFactors$value,
+        simpleMainEffectErrorTermPooled = function() private$..simpleMainEffectErrorTermPooled$value,
+        restrictedModels = function() private$..restrictedModels$value,
+        bootstrapSeed = function() private$..bootstrapSeed$value,
+        showAbout = function() private$..showAbout$value,
+        contrasts = function() private$..contrasts$value,
+        customContrastTerms = function() private$..customContrastTerms$value),
     private = list(
         ..dependent = NA,
         ..fixedFactors = NA,
@@ -933,7 +1072,27 @@ enhancedAnovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
         ..predictionsSavedToData = NA,
         ..predictionsSavedToDataColumn = NA,
         ..residsOV = NA,
-        ..predictOV = NA)
+        ..predictOV = NA,
+        ..automaticModel = NA,
+        ..modelTerms = NA,
+        ..simpleEffectSizeEstimates = NA,
+        ..simpleEffectSizePartialOmegaSquared = NA,
+        ..simpleEffectSizePartialEtaSquared = NA,
+        ..simpleEffectSizeCi = NA,
+        ..simpleEffectSizeCiLevel = NA,
+        ..simpleEffectsPostHoc = NA,
+        ..marginalMeansPairwise = NA,
+        ..residualPlot = NA,
+        ..apaReport = NA,
+        ..showSyntax = NA,
+        ..contrastSyntax = NA,
+        ..contrastFactors = NA,
+        ..simpleMainEffectErrorTermPooled = NA,
+        ..restrictedModels = NA,
+        ..bootstrapSeed = NA,
+        ..showAbout = NA,
+        ..contrasts = NA,
+        ..customContrastTerms = NA)
 )
 
 enhancedAnovaResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
@@ -945,24 +1104,28 @@ enhancedAnovaResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
         descriptivesSection = function() private$.items[["descriptivesSection"]],
         effectSizesSection = function() private$.items[["effectSizesSection"]],
         assumptionsSection = function() private$.items[["assumptionsSection"]],
+        contrastOrder = function() private$.items[["contrastOrder"]],
         contrasts = function() private$.items[["contrasts"]],
         orderRestrictions = function() private$.items[["orderRestrictions"]],
         postHocSection = function() private$.items[["postHocSection"]],
+        postHocGroups = function() private$.items[["postHocGroups"]],
         marginalMeansSection = function() private$.items[["marginalMeansSection"]],
+        marginalComparisons = function() private$.items[["marginalComparisons"]],
         simpleEffectsSection = function() private$.items[["simpleEffectsSection"]],
+        simpleComparisons = function() private$.items[["simpleComparisons"]],
         nonparametric = function() private$.items[["nonparametric"]],
-        plots = function() private$.items[["plots"]],
+        nonparametricComparisons = function() private$.items[["nonparametricComparisons"]],
         qqPlot = function() private$.items[["qqPlot"]],
         residualPlot = function() private$.items[["residualPlot"]],
+        descriptivePlot = function() private$.items[["descriptivePlot"]],
+        barPlot = function() private$.items[["barPlot"]],
         raincloudPlot = function() private$.items[["raincloudPlot"]],
         savedColumns = function() private$.items[["savedColumns"]],
-        residsOV = function() private$.items[["residsOV"]],
-        predictOV = function() private$.items[["predictOV"]],
         apa = function() private$.items[["apa"]],
-        teaching = function() private$.items[["teaching"]],
-        publication = function() private$.items[["publication"]],
         reproducibility = function() private$.items[["reproducibility"]],
-        about = function() private$.items[["about"]]),
+        about = function() private$.items[["about"]],
+        residsOV = function() private$.items[["residsOV"]],
+        predictOV = function() private$.items[["predictOV"]]),
     private = list(),
     public=list(
         initialize=function(options) {
@@ -973,120 +1136,996 @@ enhancedAnovaResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
             self$add(jmvcore::Html$new(
                 options=options,
                 name="status",
-                title="Implementation Status"))
-            self$add(jmvcore::Html$new(
+                title="Analysis"))
+            self$add(jmvcore::Table$new(
                 options=options,
                 name="modelSummary",
-                title="Model Summary"))
-            self$add(jmvcore::Html$new(
+                title="ANOVA",
+                visible=TRUE,
+                columns=list(
+                    list(
+                        `name`="term", 
+                        `title`="Term", 
+                        `type`="text"),
+                    list(
+                        `name`="correction", 
+                        `title`="Correction", 
+                        `type`="text"),
+                    list(
+                        `name`="ss", 
+                        `title`="Sum of Squares", 
+                        `type`="number"),
+                    list(
+                        `name`="df", 
+                        `title`="df", 
+                        `type`="number"),
+                    list(
+                        `name`="ms", 
+                        `title`="Mean Square", 
+                        `type`="number"),
+                    list(
+                        `name`="dfError", 
+                        `title`="df error", 
+                        `type`="number"),
+                    list(
+                        `name`="F", 
+                        `title`="F", 
+                        `type`="number"),
+                    list(
+                        `name`="p", 
+                        `title`="p", 
+                        `type`="number", 
+                        `format`="zto,pvalue"),
+                    list(
+                        `name`="maxpr", 
+                        `title`="VS-MPR", 
+                        `type`="number", 
+                        `visible`="(vovkSellke)"))))
+            self$add(jmvcore::Table$new(
                 options=options,
                 name="descriptivesSection",
                 title="Descriptive Statistics",
-                visible="(descriptives)"))
-            self$add(jmvcore::Html$new(
+                visible="(descriptives)",
+                columns=list(
+                    list(
+                        `name`="term", 
+                        `title`="Cell", 
+                        `type`="text"),
+                    list(
+                        `name`="n", 
+                        `title`="N", 
+                        `type`="integer"),
+                    list(
+                        `name`="mean", 
+                        `title`="Mean", 
+                        `type`="number"),
+                    list(
+                        `name`="sd", 
+                        `title`="SD", 
+                        `type`="number"),
+                    list(
+                        `name`="se", 
+                        `title`="SE", 
+                        `type`="number"),
+                    list(
+                        `name`="lower", 
+                        `title`="Lower CI", 
+                        `type`="number"),
+                    list(
+                        `name`="upper", 
+                        `title`="Upper CI", 
+                        `type`="number"))))
+            self$add(jmvcore::Table$new(
                 options=options,
                 name="effectSizesSection",
-                title="Effect Sizes"))
-            self$add(jmvcore::Html$new(
+                title="Effect Sizes",
+                visible="(effectSizeEstimates)",
+                columns=list(
+                    list(
+                        `name`="term", 
+                        `title`="Term", 
+                        `type`="text"),
+                    list(
+                        `name`="effect", 
+                        `title`="Effect size", 
+                        `type`="text"),
+                    list(
+                        `name`="estimate", 
+                        `title`="Estimate", 
+                        `type`="number"),
+                    list(
+                        `name`="lower", 
+                        `title`="Lower CI", 
+                        `type`="number", 
+                        `visible`="(effectSizeCi)"),
+                    list(
+                        `name`="upper", 
+                        `title`="Upper CI", 
+                        `type`="number", 
+                        `visible`="(effectSizeCi)"))))
+            self$add(jmvcore::Table$new(
                 options=options,
                 name="assumptionsSection",
-                title="Assumption Checks and Diagnostics"))
-            self$add(jmvcore::Html$new(
+                title="Assumption Checks",
+                visible=TRUE,
+                columns=list(
+                    list(
+                        `name`="test", 
+                        `title`="Test", 
+                        `type`="text"),
+                    list(
+                        `name`="term", 
+                        `title`="Term", 
+                        `type`="text"),
+                    list(
+                        `name`="statistic", 
+                        `title`="Statistic", 
+                        `type`="number"),
+                    list(
+                        `name`="df", 
+                        `title`="df", 
+                        `type`="number"),
+                    list(
+                        `name`="p", 
+                        `title`="p", 
+                        `type`="number", 
+                        `format`="zto,pvalue"),
+                    list(
+                        `name`="gg", 
+                        `title`="GG epsilon", 
+                        `type`="number"),
+                    list(
+                        `name`="hf", 
+                        `title`="HF epsilon", 
+                        `type`="number"))))
+            self$add(jmvcore::Table$new(
+                options=options,
+                name="contrastOrder",
+                title="Custom Contrast Level Order",
+                columns=list(
+                    list(
+                        `name`="term", 
+                        `title`="Term", 
+                        `type`="text"),
+                    list(
+                        `name`="index", 
+                        `title`="Coefficient index", 
+                        `type`="integer"),
+                    list(
+                        `name`="level", 
+                        `title`="Level", 
+                        `type`="text"))))
+            self$add(jmvcore::Table$new(
                 options=options,
                 name="contrasts",
-                title="Contrasts"))
+                title="Contrasts",
+                visible=TRUE,
+                columns=list(
+                    list(
+                        `name`="term", 
+                        `title`="Term / Stratum", 
+                        `type`="text"),
+                    list(
+                        `name`="comparison", 
+                        `title`="Comparison", 
+                        `type`="text"),
+                    list(
+                        `name`="adjustment", 
+                        `title`="Adjustment", 
+                        `type`="text"),
+                    list(
+                        `name`="estimate", 
+                        `title`="Difference", 
+                        `type`="number"),
+                    list(
+                        `name`="se", 
+                        `title`="SE", 
+                        `type`="number"),
+                    list(
+                        `name`="df", 
+                        `title`="df", 
+                        `type`="number"),
+                    list(
+                        `name`="t", 
+                        `title`="t", 
+                        `type`="number"),
+                    list(
+                        `name`="p", 
+                        `title`="p", 
+                        `type`="number", 
+                        `format`="zto,pvalue"),
+                    list(
+                        `name`="lower", 
+                        `title`="Lower CI", 
+                        `type`="number", 
+                        `visible`="(contrastCi)"),
+                    list(
+                        `name`="upper", 
+                        `title`="Upper CI", 
+                        `type`="number", 
+                        `visible`="(contrastCi)"),
+                    list(
+                        `name`="d", 
+                        `title`="Cohen's d", 
+                        `type`="number", 
+                        `visible`="(contrastEffectSize)"),
+                    list(
+                        `name`="flag", 
+                        `title`="Significance", 
+                        `type`="text", 
+                        `visible`="(postHocSignificanceFlag)"),
+                    list(
+                        `name`="dLower", 
+                        `title`="d lower CI", 
+                        `type`="number", 
+                        `visible`="(contrastEffectSize && contrastCi)"),
+                    list(
+                        `name`="dUpper", 
+                        `title`="d upper CI", 
+                        `type`="number", 
+                        `visible`="(contrastEffectSize && contrastCi)"))))
             self$add(jmvcore::Html$new(
                 options=options,
                 name="orderRestrictions",
-                title="Bayesian and Order Restricted Hypotheses"))
-            self$add(jmvcore::Html$new(
+                title="Order Restricted Hypotheses"))
+            self$add(jmvcore::Table$new(
                 options=options,
                 name="postHocSection",
-                title="Post Hoc Tests"))
-            self$add(jmvcore::Html$new(
+                title="Post Hoc Tests",
+                visible=TRUE,
+                columns=list(
+                    list(
+                        `name`="term", 
+                        `title`="Term / Stratum", 
+                        `type`="text"),
+                    list(
+                        `name`="comparison", 
+                        `title`="Comparison", 
+                        `type`="text"),
+                    list(
+                        `name`="adjustment", 
+                        `title`="Adjustment", 
+                        `type`="text"),
+                    list(
+                        `name`="estimate", 
+                        `title`="Difference", 
+                        `type`="number"),
+                    list(
+                        `name`="se", 
+                        `title`="SE", 
+                        `type`="number"),
+                    list(
+                        `name`="df", 
+                        `title`="df", 
+                        `type`="number"),
+                    list(
+                        `name`="t", 
+                        `title`="t", 
+                        `type`="number"),
+                    list(
+                        `name`="p", 
+                        `title`="p", 
+                        `type`="number", 
+                        `format`="zto,pvalue"),
+                    list(
+                        `name`="lower", 
+                        `title`="Lower CI", 
+                        `type`="number", 
+                        `visible`="(postHocCi || postHocTypeStandardBootstrap)"),
+                    list(
+                        `name`="upper", 
+                        `title`="Upper CI", 
+                        `type`="number", 
+                        `visible`="(postHocCi || postHocTypeStandardBootstrap)"),
+                    list(
+                        `name`="d", 
+                        `title`="Cohen's d", 
+                        `type`="number", 
+                        `visible`="(postHocTypeStandardEffectSize)"),
+                    list(
+                        `name`="flag", 
+                        `title`="Significance", 
+                        `type`="text", 
+                        `visible`="(postHocSignificanceFlag)"),
+                    list(
+                        `name`="dLower", 
+                        `title`="d lower CI", 
+                        `type`="number", 
+                        `visible`="(postHocTypeStandardEffectSize && postHocCi)"),
+                    list(
+                        `name`="dUpper", 
+                        `title`="d upper CI", 
+                        `type`="number", 
+                        `visible`="(postHocTypeStandardEffectSize && postHocCi)"),
+                    list(
+                        `name`="bias", 
+                        `title`="Bootstrap bias", 
+                        `type`="number", 
+                        `visible`="(postHocTypeStandardBootstrap)"))))
+            self$add(jmvcore::Table$new(
+                options=options,
+                name="postHocGroups",
+                title="Post Hoc Letter Groups",
+                columns=list(
+                    list(
+                        `name`="term", 
+                        `title`="Term", 
+                        `type`="text"),
+                    list(
+                        `name`="level", 
+                        `title`="Level", 
+                        `type`="text"),
+                    list(
+                        `name`="mean", 
+                        `title`="Marginal mean", 
+                        `type`="number"),
+                    list(
+                        `name`="group", 
+                        `title`="Group", 
+                        `type`="text"),
+                    list(
+                        `name`="adjustment", 
+                        `title`="Adjustment", 
+                        `type`="text"))))
+            self$add(jmvcore::Table$new(
                 options=options,
                 name="marginalMeansSection",
-                title="Estimated Marginal Means"))
-            self$add(jmvcore::Html$new(
+                title="Estimated Marginal Means",
+                visible=TRUE,
+                columns=list(
+                    list(
+                        `name`="term", 
+                        `title`="Term", 
+                        `type`="text"),
+                    list(
+                        `name`="level", 
+                        `title`="Level", 
+                        `type`="text"),
+                    list(
+                        `name`="mean", 
+                        `title`="Marginal mean", 
+                        `type`="number"),
+                    list(
+                        `name`="se", 
+                        `title`="SE", 
+                        `type`="number"),
+                    list(
+                        `name`="df", 
+                        `title`="df", 
+                        `type`="number"),
+                    list(
+                        `name`="lower", 
+                        `title`="Lower CI", 
+                        `type`="number"),
+                    list(
+                        `name`="upper", 
+                        `title`="Upper CI", 
+                        `type`="number"),
+                    list(
+                        `name`="t", 
+                        `title`="t", 
+                        `type`="number"),
+                    list(
+                        `name`="p", 
+                        `title`="p", 
+                        `type`="number", 
+                        `format`="zto,pvalue"),
+                    list(
+                        `name`="bias", 
+                        `title`="Bootstrap bias", 
+                        `type`="number", 
+                        `visible`="(marginalMeanBootstrap)"))))
+            self$add(jmvcore::Table$new(
+                options=options,
+                name="marginalComparisons",
+                title="Marginal Means Comparisons",
+                visible=TRUE,
+                columns=list(
+                    list(
+                        `name`="term", 
+                        `title`="Term / Stratum", 
+                        `type`="text"),
+                    list(
+                        `name`="comparison", 
+                        `title`="Comparison", 
+                        `type`="text"),
+                    list(
+                        `name`="adjustment", 
+                        `title`="Adjustment", 
+                        `type`="text"),
+                    list(
+                        `name`="estimate", 
+                        `title`="Difference", 
+                        `type`="number"),
+                    list(
+                        `name`="se", 
+                        `title`="SE", 
+                        `type`="number"),
+                    list(
+                        `name`="df", 
+                        `title`="df", 
+                        `type`="number"),
+                    list(
+                        `name`="t", 
+                        `title`="t", 
+                        `type`="number"),
+                    list(
+                        `name`="p", 
+                        `title`="p", 
+                        `type`="number", 
+                        `format`="zto,pvalue"),
+                    list(
+                        `name`="lower", 
+                        `title`="Lower CI", 
+                        `type`="number"),
+                    list(
+                        `name`="upper", 
+                        `title`="Upper CI", 
+                        `type`="number"),
+                    list(
+                        `name`="d", 
+                        `title`="Cohen's d", 
+                        `type`="number", 
+                        `visible`="(postHocTypeStandardEffectSize)"),
+                    list(
+                        `name`="flag", 
+                        `title`="Significance", 
+                        `type`="text", 
+                        `visible`="(postHocSignificanceFlag)"),
+                    list(
+                        `name`="dLower", 
+                        `title`="d lower CI", 
+                        `type`="number", 
+                        `visible`="(postHocTypeStandardEffectSize && postHocCi)"),
+                    list(
+                        `name`="dUpper", 
+                        `title`="d upper CI", 
+                        `type`="number", 
+                        `visible`="(postHocTypeStandardEffectSize && postHocCi)"))))
+            self$add(jmvcore::Table$new(
                 options=options,
                 name="simpleEffectsSection",
-                title="Simple Main Effects"))
-            self$add(jmvcore::Html$new(
+                title="Simple Main Effects",
+                visible=TRUE,
+                columns=list(
+                    list(
+                        `name`="stratum", 
+                        `title`="Moderator levels", 
+                        `type`="text"),
+                    list(
+                        `name`="term", 
+                        `title`="Term", 
+                        `type`="text"),
+                    list(
+                        `name`="correction", 
+                        `title`="Correction", 
+                        `type`="text"),
+                    list(
+                        `name`="ss", 
+                        `title`="Sum of Squares", 
+                        `type`="number"),
+                    list(
+                        `name`="df", 
+                        `title`="df", 
+                        `type`="number"),
+                    list(
+                        `name`="ms", 
+                        `title`="Mean Square", 
+                        `type`="number"),
+                    list(
+                        `name`="dfError", 
+                        `title`="df error", 
+                        `type`="number"),
+                    list(
+                        `name`="F", 
+                        `title`="F", 
+                        `type`="number"),
+                    list(
+                        `name`="p", 
+                        `title`="p", 
+                        `type`="number", 
+                        `format`="zto,pvalue"),
+                    list(
+                        `name`="eta", 
+                        `title`="Partial eta squared", 
+                        `type`="number", 
+                        `visible`="(simpleEffectSizeEstimates && simpleEffectSizePartialEtaSquared)"),
+                    list(
+                        `name`="omega", 
+                        `title`="Partial omega squared", 
+                        `type`="number", 
+                        `visible`="(simpleEffectSizeEstimates && simpleEffectSizePartialOmegaSquared)"),
+                    list(
+                        `name`="etaLower", 
+                        `title`="Eta lower CI", 
+                        `type`="number", 
+                        `visible`="(simpleEffectSizeCi)"),
+                    list(
+                        `name`="etaUpper", 
+                        `title`="Eta upper CI", 
+                        `type`="number", 
+                        `visible`="(simpleEffectSizeCi)"),
+                    list(
+                        `name`="omegaLower", 
+                        `title`="Omega lower CI", 
+                        `type`="number", 
+                        `visible`="(simpleEffectSizeCi)"),
+                    list(
+                        `name`="omegaUpper", 
+                        `title`="Omega upper CI", 
+                        `type`="number", 
+                        `visible`="(simpleEffectSizeCi)"))))
+            self$add(jmvcore::Table$new(
+                options=options,
+                name="simpleComparisons",
+                title="Simple Effects Comparisons",
+                visible=TRUE,
+                columns=list(
+                    list(
+                        `name`="term", 
+                        `title`="Term / Stratum", 
+                        `type`="text"),
+                    list(
+                        `name`="comparison", 
+                        `title`="Comparison", 
+                        `type`="text"),
+                    list(
+                        `name`="adjustment", 
+                        `title`="Adjustment", 
+                        `type`="text"),
+                    list(
+                        `name`="estimate", 
+                        `title`="Difference", 
+                        `type`="number"),
+                    list(
+                        `name`="se", 
+                        `title`="SE", 
+                        `type`="number"),
+                    list(
+                        `name`="df", 
+                        `title`="df", 
+                        `type`="number"),
+                    list(
+                        `name`="t", 
+                        `title`="t", 
+                        `type`="number"),
+                    list(
+                        `name`="p", 
+                        `title`="p", 
+                        `type`="number", 
+                        `format`="zto,pvalue"),
+                    list(
+                        `name`="lower", 
+                        `title`="Lower CI", 
+                        `type`="number", 
+                        `visible`="(postHocCi)"),
+                    list(
+                        `name`="upper", 
+                        `title`="Upper CI", 
+                        `type`="number", 
+                        `visible`="(postHocCi)"),
+                    list(
+                        `name`="d", 
+                        `title`="Cohen's d", 
+                        `type`="number", 
+                        `visible`="(postHocTypeStandardEffectSize)"),
+                    list(
+                        `name`="flag", 
+                        `title`="Significance", 
+                        `type`="text", 
+                        `visible`="(postHocSignificanceFlag)"),
+                    list(
+                        `name`="dLower", 
+                        `title`="d lower CI", 
+                        `type`="number", 
+                        `visible`="(postHocTypeStandardEffectSize && postHocCi)"),
+                    list(
+                        `name`="dUpper", 
+                        `title`="d upper CI", 
+                        `type`="number", 
+                        `visible`="(postHocTypeStandardEffectSize && postHocCi)"))))
+            self$add(jmvcore::Table$new(
                 options=options,
                 name="nonparametric",
-                title="Nonparametric Alternatives"))
-            self$add(jmvcore::Html$new(
+                title="Nonparametric Tests",
+                visible=TRUE,
+                columns=list(
+                    list(
+                        `name`="term", 
+                        `title`="Factor / Group", 
+                        `type`="text"),
+                    list(
+                        `name`="test", 
+                        `title`="Test", 
+                        `type`="text"),
+                    list(
+                        `name`="statistic", 
+                        `title`="Statistic", 
+                        `type`="number"),
+                    list(
+                        `name`="df", 
+                        `title`="df", 
+                        `type`="number"),
+                    list(
+                        `name`="p", 
+                        `title`="p", 
+                        `type`="number", 
+                        `format`="zto,pvalue"),
+                    list(
+                        `name`="epsilon", 
+                        `title`="Epsilon squared", 
+                        `type`="number"),
+                    list(
+                        `name`="eta", 
+                        `title`="Eta squared / Kendall W", 
+                        `type`="number"),
+                    list(
+                        `name`="epsilonLower", 
+                        `title`="Epsilon lower CI", 
+                        `type`="number", 
+                        `visible`="(kruskalEffectSizeEstimates && kruskalEpsilon)"),
+                    list(
+                        `name`="epsilonUpper", 
+                        `title`="Epsilon upper CI", 
+                        `type`="number", 
+                        `visible`="(kruskalEffectSizeEstimates && kruskalEpsilon)"),
+                    list(
+                        `name`="etaLower", 
+                        `title`="Eta lower CI", 
+                        `type`="number", 
+                        `visible`="(kruskalEffectSizeEstimates && kruskalEta)"),
+                    list(
+                        `name`="etaUpper", 
+                        `title`="Eta upper CI", 
+                        `type`="number", 
+                        `visible`="(kruskalEffectSizeEstimates && kruskalEta)"))))
+            self$add(jmvcore::Table$new(
                 options=options,
-                name="plots",
-                title="Plots"))
+                name="nonparametricComparisons",
+                title="Nonparametric Comparisons",
+                visible=TRUE,
+                columns=list(
+                    list(
+                        `name`="term", 
+                        `title`="Factor / Group", 
+                        `type`="text"),
+                    list(
+                        `name`="comparison", 
+                        `title`="Comparison", 
+                        `type`="text"),
+                    list(
+                        `name`="test", 
+                        `title`="Test", 
+                        `type`="text"),
+                    list(
+                        `name`="statistic", 
+                        `title`="z / t", 
+                        `type`="number"),
+                    list(
+                        `name`="df", 
+                        `title`="df", 
+                        `type`="number"),
+                    list(
+                        `name`="rankA", 
+                        `title`="Rank I", 
+                        `type`="number"),
+                    list(
+                        `name`="rankB", 
+                        `title`="Rank J", 
+                        `type`="number"),
+                    list(
+                        `name`="rb", 
+                        `title`="Rank-biserial r", 
+                        `type`="number"),
+                    list(
+                        `name`="p", 
+                        `title`="p", 
+                        `type`="number", 
+                        `format`="zto,pvalue"),
+                    list(
+                        `name`="pBonf", 
+                        `title`="p Bonferroni", 
+                        `type`="number", 
+                        `format`="zto,pvalue"),
+                    list(
+                        `name`="pHolm", 
+                        `title`="p Holm", 
+                        `type`="number", 
+                        `format`="zto,pvalue"))))
             self$add(jmvcore::Image$new(
                 options=options,
                 name="qqPlot",
                 title="Q-Q Plot of Residuals",
-                visible="(qqPlot)",
-                width=520,
-                height=420,
-                renderFun=".qqPlot"))
+                renderFun=".qqPlot",
+                width=640,
+                height=440,
+                visible="(qqPlot)"))
             self$add(jmvcore::Image$new(
                 options=options,
                 name="residualPlot",
                 title="Residual Plot",
-                width=520,
-                height=420,
-                renderFun=".residualPlot"))
+                renderFun=".residualPlot",
+                width=640,
+                height=440,
+                visible="(residualPlot)"))
+            self$add(jmvcore::Image$new(
+                options=options,
+                name="descriptivePlot",
+                title="Descriptive Plot",
+                renderFun=".descriptivePlot",
+                width=640,
+                height=440,
+                visible=TRUE))
+            self$add(jmvcore::Image$new(
+                options=options,
+                name="barPlot",
+                title="Bar Plot",
+                renderFun=".barPlot",
+                width=640,
+                height=440,
+                visible=TRUE))
             self$add(jmvcore::Image$new(
                 options=options,
                 name="raincloudPlot",
                 title="Raincloud Plot",
+                renderFun=".raincloudPlot",
                 width=640,
                 height=440,
-                renderFun=".raincloudPlot"))
+                visible=TRUE))
             self$add(jmvcore::Html$new(
                 options=options,
                 name="savedColumns",
-                title="Saved Dataset Columns"))
+                title="Saved Columns"))
+            self$add(jmvcore::Html$new(
+                options=options,
+                name="apa",
+                title="APA Report",
+                visible="(apaReport)"))
+            self$add(jmvcore::Html$new(
+                options=options,
+                name="reproducibility",
+                title="Reproducible R Syntax",
+                visible="(showSyntax)"))
+            self$add(jmvcore::Html$new(
+                options=options,
+                name="about",
+                title="About and Citation"))
             self$add(jmvcore::Output$new(
                 options=options,
                 name="residsOV",
                 title="Residuals",
                 varTitle="Residuals",
-                varDescription="Residuals from JASP Enhanced ANOVA",
                 measureType="continuous",
                 clearWith=list(
                     "dependent",
                     "fixedFactors",
-                    "covariates")))
+                    "randomFactors",
+                    "covariates",
+                    "wlsWeights",
+                    "descriptives",
+                    "effectSizeEstimates",
+                    "effectSizeOmegaSquared",
+                    "effectSizePartialOmegaSquared",
+                    "effectSizeEtaSquared",
+                    "effectSizePartialEtaSquared",
+                    "effectSizeCi",
+                    "effectSizeCiLevel",
+                    "vovkSellke",
+                    "sumOfSquares",
+                    "homogeneityTests",
+                    "homogeneityCorrectionNone",
+                    "homogeneityCorrectionBrown",
+                    "homogeneityCorrectionWelch",
+                    "qqPlot",
+                    "qqPlotCi",
+                    "qqPlotCiLevel",
+                    "contrastType",
+                    "contrastCi",
+                    "contrastCiLevel",
+                    "contrastEffectSize",
+                    "restrictedSyntax",
+                    "restrictedInterceptInclusion",
+                    "restrictedAvailableCoefficients",
+                    "restrictedModelSummaryForAllModels",
+                    "restrictedMarginalMeanForAllModels",
+                    "restrictedInformedHypothesisTestForAllModels",
+                    "restrictedModelComparison",
+                    "restrictedModelComparisonWeights",
+                    "restrictedModelComparisonReference",
+                    "restrictedModelComparisonMatrix",
+                    "restrictedModelComparisonCoefficients",
+                    "restrictedModelComparisonCoefficientsHighlight",
+                    "restrictedHeterogeneityCorrection",
+                    "restrictedBootstrap",
+                    "restrictedBootstrapSamples",
+                    "restrictedBootstrapCiLevel",
+                    "restrictedMarginalMeanTerms",
+                    "postHocTerms",
+                    "postHocTypeStandard",
+                    "postHocTypeStandardBootstrap",
+                    "postHocTypeStandardBootstrapSamples",
+                    "postHocTypeStandardEffectSize",
+                    "postHocConditionalTable",
+                    "postHocTypeGames",
+                    "postHocTypeDunnet",
+                    "postHocCorrectionTukey",
+                    "postHocCorrectionScheffe",
+                    "postHocCorrectionBonferroni",
+                    "postHocCorrectionHolm",
+                    "postHocCorrectionSidak",
+                    "postHocCorrectionFdr",
+                    "postHocCi",
+                    "postHocCiLevel",
+                    "postHocSignificanceFlag",
+                    "postHocLetterTable",
+                    "postHocLetterAlpha",
+                    "descriptivePlotHorizontalAxis",
+                    "descriptivePlotSeparateLines",
+                    "descriptivePlotSeparatePlot",
+                    "descriptivePlotErrorBar",
+                    "descriptivePlotErrorBarType",
+                    "descriptivePlotCiLevel",
+                    "barPlotHorizontalAxis",
+                    "barPlotSeparatePlots",
+                    "barPlotErrorBars",
+                    "barPlotErrorBarType",
+                    "barPlotCiInterval",
+                    "barPlotHorizontalZeroFix",
+                    "rainCloudHorizontalAxis",
+                    "rainCloudSeparatePlots",
+                    "rainCloudHorizontalDisplay",
+                    "marginalMeanTerms",
+                    "marginalMeanBootstrap",
+                    "marginalMeanBootstrapSamples",
+                    "marginalMeanComparedToZero",
+                    "marginalMeanCiCorrection",
+                    "simpleMainEffectFactor",
+                    "simpleMainEffectModeratorFactorOne",
+                    "simpleMainEffectModeratorFactorTwo",
+                    "kruskalWallisFactors",
+                    "kruskalEffectSizeEstimates",
+                    "kruskalEpsilon",
+                    "kruskalEta",
+                    "kruskalCiLevel",
+                    "postHocTypeDunn",
+                    "residualsSavedToData",
+                    "residualsSavedToDataColumn",
+                    "residualsSavedToDataType",
+                    "predictionsSavedToData",
+                    "predictionsSavedToDataColumn",
+                    "automaticModel",
+                    "modelTerms",
+                    "simpleEffectSizeEstimates",
+                    "simpleEffectSizePartialOmegaSquared",
+                    "simpleEffectSizePartialEtaSquared",
+                    "simpleEffectSizeCi",
+                    "simpleEffectSizeCiLevel",
+                    "simpleEffectsPostHoc",
+                    "marginalMeansPairwise",
+                    "residualPlot",
+                    "apaReport",
+                    "showSyntax",
+                    "contrastSyntax",
+                    "contrastFactors",
+                    "simpleMainEffectErrorTermPooled")))
             self$add(jmvcore::Output$new(
                 options=options,
                 name="predictOV",
                 title="Predicted values",
                 varTitle="Predicted values",
-                varDescription="Predicted values from JASP Enhanced ANOVA",
                 measureType="continuous",
                 clearWith=list(
                     "dependent",
                     "fixedFactors",
-                    "covariates")))
-            self$add(jmvcore::Html$new(
-                options=options,
-                name="apa",
-                title="APA Reporting"))
-            self$add(jmvcore::Html$new(
-                options=options,
-                name="teaching",
-                title="Teaching Mode"))
-            self$add(jmvcore::Html$new(
-                options=options,
-                name="publication",
-                title="Publication Mode"))
-            self$add(jmvcore::Html$new(
-                options=options,
-                name="reproducibility",
-                title="Reproducibility"))
-            self$add(jmvcore::Html$new(
-                options=options,
-                name="about",
-                title="About and Citation"))}))
+                    "randomFactors",
+                    "covariates",
+                    "wlsWeights",
+                    "descriptives",
+                    "effectSizeEstimates",
+                    "effectSizeOmegaSquared",
+                    "effectSizePartialOmegaSquared",
+                    "effectSizeEtaSquared",
+                    "effectSizePartialEtaSquared",
+                    "effectSizeCi",
+                    "effectSizeCiLevel",
+                    "vovkSellke",
+                    "sumOfSquares",
+                    "homogeneityTests",
+                    "homogeneityCorrectionNone",
+                    "homogeneityCorrectionBrown",
+                    "homogeneityCorrectionWelch",
+                    "qqPlot",
+                    "qqPlotCi",
+                    "qqPlotCiLevel",
+                    "contrastType",
+                    "contrastCi",
+                    "contrastCiLevel",
+                    "contrastEffectSize",
+                    "restrictedSyntax",
+                    "restrictedInterceptInclusion",
+                    "restrictedAvailableCoefficients",
+                    "restrictedModelSummaryForAllModels",
+                    "restrictedMarginalMeanForAllModels",
+                    "restrictedInformedHypothesisTestForAllModels",
+                    "restrictedModelComparison",
+                    "restrictedModelComparisonWeights",
+                    "restrictedModelComparisonReference",
+                    "restrictedModelComparisonMatrix",
+                    "restrictedModelComparisonCoefficients",
+                    "restrictedModelComparisonCoefficientsHighlight",
+                    "restrictedHeterogeneityCorrection",
+                    "restrictedBootstrap",
+                    "restrictedBootstrapSamples",
+                    "restrictedBootstrapCiLevel",
+                    "restrictedMarginalMeanTerms",
+                    "postHocTerms",
+                    "postHocTypeStandard",
+                    "postHocTypeStandardBootstrap",
+                    "postHocTypeStandardBootstrapSamples",
+                    "postHocTypeStandardEffectSize",
+                    "postHocConditionalTable",
+                    "postHocTypeGames",
+                    "postHocTypeDunnet",
+                    "postHocCorrectionTukey",
+                    "postHocCorrectionScheffe",
+                    "postHocCorrectionBonferroni",
+                    "postHocCorrectionHolm",
+                    "postHocCorrectionSidak",
+                    "postHocCorrectionFdr",
+                    "postHocCi",
+                    "postHocCiLevel",
+                    "postHocSignificanceFlag",
+                    "postHocLetterTable",
+                    "postHocLetterAlpha",
+                    "descriptivePlotHorizontalAxis",
+                    "descriptivePlotSeparateLines",
+                    "descriptivePlotSeparatePlot",
+                    "descriptivePlotErrorBar",
+                    "descriptivePlotErrorBarType",
+                    "descriptivePlotCiLevel",
+                    "barPlotHorizontalAxis",
+                    "barPlotSeparatePlots",
+                    "barPlotErrorBars",
+                    "barPlotErrorBarType",
+                    "barPlotCiInterval",
+                    "barPlotHorizontalZeroFix",
+                    "rainCloudHorizontalAxis",
+                    "rainCloudSeparatePlots",
+                    "rainCloudHorizontalDisplay",
+                    "marginalMeanTerms",
+                    "marginalMeanBootstrap",
+                    "marginalMeanBootstrapSamples",
+                    "marginalMeanComparedToZero",
+                    "marginalMeanCiCorrection",
+                    "simpleMainEffectFactor",
+                    "simpleMainEffectModeratorFactorOne",
+                    "simpleMainEffectModeratorFactorTwo",
+                    "kruskalWallisFactors",
+                    "kruskalEffectSizeEstimates",
+                    "kruskalEpsilon",
+                    "kruskalEta",
+                    "kruskalCiLevel",
+                    "postHocTypeDunn",
+                    "residualsSavedToData",
+                    "residualsSavedToDataColumn",
+                    "residualsSavedToDataType",
+                    "predictionsSavedToData",
+                    "predictionsSavedToDataColumn",
+                    "automaticModel",
+                    "modelTerms",
+                    "simpleEffectSizeEstimates",
+                    "simpleEffectSizePartialOmegaSquared",
+                    "simpleEffectSizePartialEtaSquared",
+                    "simpleEffectSizeCi",
+                    "simpleEffectSizeCiLevel",
+                    "simpleEffectsPostHoc",
+                    "marginalMeansPairwise",
+                    "residualPlot",
+                    "apaReport",
+                    "showSyntax",
+                    "contrastSyntax",
+                    "contrastFactors",
+                    "simpleMainEffectErrorTermPooled")))}))
 
 enhancedAnovaBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
     "enhancedAnovaBase",
@@ -1096,7 +2135,7 @@ enhancedAnovaBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             super$initialize(
                 package = "jaspEnhancedAnova",
                 name = "enhancedAnova",
-                version = c(0,1,0),
+                version = c(0,2,0),
                 options = options,
                 results = enhancedAnovaResults$new(options=options),
                 data = data,
@@ -1111,11 +2150,9 @@ enhancedAnovaBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
 
 #' JASP Enhanced ANOVA
 #'
-#' Classical ANOVA matching the JASP ANOVA analysis, including Type III SS, 
-#' corrections, contrasts, post hoc tests, plots, marginal means, simple 
-#' effects, nonparametric alternatives, order-restricted hypotheses, and 
-#' export.
-#' 
+#' Classical factorial ANOVA with covariates, Type I/II/III sums of squares, 
+#' contrasts, post hoc tests, marginal means, simple effects, diagnostic and 
+#' descriptive plots, rank tests, and GORIC order restrictions.
 #' @param data .
 #' @param dependent .
 #' @param fixedFactors .
@@ -1213,32 +2250,62 @@ enhancedAnovaBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
 #' @param residualsSavedToDataType .
 #' @param predictionsSavedToData .
 #' @param predictionsSavedToDataColumn .
+#' @param automaticModel .
+#' @param modelTerms .
+#' @param simpleEffectSizeEstimates .
+#' @param simpleEffectSizePartialOmegaSquared .
+#' @param simpleEffectSizePartialEtaSquared .
+#' @param simpleEffectSizeCi .
+#' @param simpleEffectSizeCiLevel .
+#' @param simpleEffectsPostHoc .
+#' @param marginalMeansPairwise .
+#' @param residualPlot .
+#' @param apaReport .
+#' @param showSyntax .
+#' @param contrastSyntax .
+#' @param contrastFactors .
+#' @param simpleMainEffectErrorTermPooled .
+#' @param restrictedModels .
+#' @param bootstrapSeed .
+#' @param showAbout .
+#' @param contrasts .
+#' @param customContrastTerms .
 #' @return A results object containing:
 #' \tabular{llllll}{
 #'   \code{results$status} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$modelSummary} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$descriptivesSection} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$effectSizesSection} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$assumptionsSection} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$contrasts} \tab \tab \tab \tab \tab a html \cr
+#'   \code{results$modelSummary} \tab \tab \tab \tab \tab a table \cr
+#'   \code{results$descriptivesSection} \tab \tab \tab \tab \tab a table \cr
+#'   \code{results$effectSizesSection} \tab \tab \tab \tab \tab a table \cr
+#'   \code{results$assumptionsSection} \tab \tab \tab \tab \tab a table \cr
+#'   \code{results$contrastOrder} \tab \tab \tab \tab \tab a table \cr
+#'   \code{results$contrasts} \tab \tab \tab \tab \tab a table \cr
 #'   \code{results$orderRestrictions} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$postHocSection} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$marginalMeansSection} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$simpleEffectsSection} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$nonparametric} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$plots} \tab \tab \tab \tab \tab a html \cr
+#'   \code{results$postHocSection} \tab \tab \tab \tab \tab a table \cr
+#'   \code{results$postHocGroups} \tab \tab \tab \tab \tab a table \cr
+#'   \code{results$marginalMeansSection} \tab \tab \tab \tab \tab a table \cr
+#'   \code{results$marginalComparisons} \tab \tab \tab \tab \tab a table \cr
+#'   \code{results$simpleEffectsSection} \tab \tab \tab \tab \tab a table \cr
+#'   \code{results$simpleComparisons} \tab \tab \tab \tab \tab a table \cr
+#'   \code{results$nonparametric} \tab \tab \tab \tab \tab a table \cr
+#'   \code{results$nonparametricComparisons} \tab \tab \tab \tab \tab a table \cr
 #'   \code{results$qqPlot} \tab \tab \tab \tab \tab an image \cr
 #'   \code{results$residualPlot} \tab \tab \tab \tab \tab an image \cr
+#'   \code{results$descriptivePlot} \tab \tab \tab \tab \tab an image \cr
+#'   \code{results$barPlot} \tab \tab \tab \tab \tab an image \cr
 #'   \code{results$raincloudPlot} \tab \tab \tab \tab \tab an image \cr
 #'   \code{results$savedColumns} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$residsOV} \tab \tab \tab \tab \tab an output \cr
-#'   \code{results$predictOV} \tab \tab \tab \tab \tab an output \cr
 #'   \code{results$apa} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$teaching} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$publication} \tab \tab \tab \tab \tab a html \cr
 #'   \code{results$reproducibility} \tab \tab \tab \tab \tab a html \cr
 #'   \code{results$about} \tab \tab \tab \tab \tab a html \cr
+#'   \code{results$residsOV} \tab \tab \tab \tab \tab an output \cr
+#'   \code{results$predictOV} \tab \tab \tab \tab \tab an output \cr
 #' }
+#'
+#' Tables can be converted to data frames with \code{asDF} or \code{\link{as.data.frame}}. For example:
+#'
+#' \code{results$modelSummary$asDF}
+#'
+#' \code{as.data.frame(results$modelSummary)}
 #'
 #' @export
 enhancedAnova <- function(
@@ -1305,29 +2372,29 @@ enhancedAnova <- function(
     postHocSignificanceFlag = FALSE,
     postHocLetterTable = FALSE,
     postHocLetterAlpha = 0.05,
-    descriptivePlotHorizontalAxis,
-    descriptivePlotSeparateLines,
-    descriptivePlotSeparatePlot,
+    descriptivePlotHorizontalAxis = "",
+    descriptivePlotSeparateLines = "",
+    descriptivePlotSeparatePlot = "",
     descriptivePlotErrorBar = TRUE,
     descriptivePlotErrorBarType = "ci",
     descriptivePlotCiLevel = 95,
-    barPlotHorizontalAxis,
-    barPlotSeparatePlots,
+    barPlotHorizontalAxis = "",
+    barPlotSeparatePlots = "",
     barPlotErrorBars = TRUE,
     barPlotErrorBarType = "ci",
     barPlotCiInterval = 95,
     barPlotHorizontalZeroFix = TRUE,
-    rainCloudHorizontalAxis,
-    rainCloudSeparatePlots,
+    rainCloudHorizontalAxis = "",
+    rainCloudSeparatePlots = "",
     rainCloudHorizontalDisplay = FALSE,
     marginalMeanTerms,
     marginalMeanBootstrap = FALSE,
     marginalMeanBootstrapSamples = 1000,
     marginalMeanComparedToZero = FALSE,
     marginalMeanCiCorrection = "none",
-    simpleMainEffectFactor,
-    simpleMainEffectModeratorFactorOne,
-    simpleMainEffectModeratorFactorTwo,
+    simpleMainEffectFactor = "",
+    simpleMainEffectModeratorFactorOne = "",
+    simpleMainEffectModeratorFactorTwo = "",
     kruskalWallisFactors,
     kruskalEffectSizeEstimates = FALSE,
     kruskalEpsilon = TRUE,
@@ -1338,7 +2405,27 @@ enhancedAnova <- function(
     residualsSavedToDataColumn = "residuals",
     residualsSavedToDataType = "raw",
     predictionsSavedToData = FALSE,
-    predictionsSavedToDataColumn = "predictions") {
+    predictionsSavedToDataColumn = "predictions",
+    automaticModel = TRUE,
+    modelTerms,
+    simpleEffectSizeEstimates = FALSE,
+    simpleEffectSizePartialOmegaSquared = TRUE,
+    simpleEffectSizePartialEtaSquared = FALSE,
+    simpleEffectSizeCi = FALSE,
+    simpleEffectSizeCiLevel = 95,
+    simpleEffectsPostHoc = FALSE,
+    marginalMeansPairwise = FALSE,
+    residualPlot = FALSE,
+    apaReport = FALSE,
+    showSyntax = FALSE,
+    contrastSyntax = "",
+    contrastFactors = list(),
+    simpleMainEffectErrorTermPooled = TRUE,
+    restrictedModels = list(),
+    bootstrapSeed = 12345,
+    showAbout = FALSE,
+    contrasts = list(),
+    customContrastTerms) {
 
     if ( ! requireNamespace("jmvcore", quietly=TRUE))
         stop("enhancedAnova requires jmvcore to be installed (restart may be required)")
@@ -1348,19 +2435,6 @@ enhancedAnova <- function(
     if ( ! missing(randomFactors)) randomFactors <- jmvcore::resolveQuo(jmvcore::enquo(randomFactors))
     if ( ! missing(covariates)) covariates <- jmvcore::resolveQuo(jmvcore::enquo(covariates))
     if ( ! missing(wlsWeights)) wlsWeights <- jmvcore::resolveQuo(jmvcore::enquo(wlsWeights))
-    if ( ! missing(restrictedMarginalMeanTerms)) restrictedMarginalMeanTerms <- jmvcore::resolveQuo(jmvcore::enquo(restrictedMarginalMeanTerms))
-    if ( ! missing(postHocTerms)) postHocTerms <- jmvcore::resolveQuo(jmvcore::enquo(postHocTerms))
-    if ( ! missing(descriptivePlotHorizontalAxis)) descriptivePlotHorizontalAxis <- jmvcore::resolveQuo(jmvcore::enquo(descriptivePlotHorizontalAxis))
-    if ( ! missing(descriptivePlotSeparateLines)) descriptivePlotSeparateLines <- jmvcore::resolveQuo(jmvcore::enquo(descriptivePlotSeparateLines))
-    if ( ! missing(descriptivePlotSeparatePlot)) descriptivePlotSeparatePlot <- jmvcore::resolveQuo(jmvcore::enquo(descriptivePlotSeparatePlot))
-    if ( ! missing(barPlotHorizontalAxis)) barPlotHorizontalAxis <- jmvcore::resolveQuo(jmvcore::enquo(barPlotHorizontalAxis))
-    if ( ! missing(barPlotSeparatePlots)) barPlotSeparatePlots <- jmvcore::resolveQuo(jmvcore::enquo(barPlotSeparatePlots))
-    if ( ! missing(rainCloudHorizontalAxis)) rainCloudHorizontalAxis <- jmvcore::resolveQuo(jmvcore::enquo(rainCloudHorizontalAxis))
-    if ( ! missing(rainCloudSeparatePlots)) rainCloudSeparatePlots <- jmvcore::resolveQuo(jmvcore::enquo(rainCloudSeparatePlots))
-    if ( ! missing(marginalMeanTerms)) marginalMeanTerms <- jmvcore::resolveQuo(jmvcore::enquo(marginalMeanTerms))
-    if ( ! missing(simpleMainEffectFactor)) simpleMainEffectFactor <- jmvcore::resolveQuo(jmvcore::enquo(simpleMainEffectFactor))
-    if ( ! missing(simpleMainEffectModeratorFactorOne)) simpleMainEffectModeratorFactorOne <- jmvcore::resolveQuo(jmvcore::enquo(simpleMainEffectModeratorFactorOne))
-    if ( ! missing(simpleMainEffectModeratorFactorTwo)) simpleMainEffectModeratorFactorTwo <- jmvcore::resolveQuo(jmvcore::enquo(simpleMainEffectModeratorFactorTwo))
     if ( ! missing(kruskalWallisFactors)) kruskalWallisFactors <- jmvcore::resolveQuo(jmvcore::enquo(kruskalWallisFactors))
     if (missing(data))
         data <- jmvcore::marshalData(
@@ -1370,37 +2444,16 @@ enhancedAnova <- function(
             `if`( ! missing(randomFactors), randomFactors, NULL),
             `if`( ! missing(covariates), covariates, NULL),
             `if`( ! missing(wlsWeights), wlsWeights, NULL),
-            `if`( ! missing(restrictedMarginalMeanTerms), restrictedMarginalMeanTerms, NULL),
-            `if`( ! missing(postHocTerms), postHocTerms, NULL),
-            `if`( ! missing(descriptivePlotHorizontalAxis), descriptivePlotHorizontalAxis, NULL),
-            `if`( ! missing(descriptivePlotSeparateLines), descriptivePlotSeparateLines, NULL),
-            `if`( ! missing(descriptivePlotSeparatePlot), descriptivePlotSeparatePlot, NULL),
-            `if`( ! missing(barPlotHorizontalAxis), barPlotHorizontalAxis, NULL),
-            `if`( ! missing(barPlotSeparatePlots), barPlotSeparatePlots, NULL),
-            `if`( ! missing(rainCloudHorizontalAxis), rainCloudHorizontalAxis, NULL),
-            `if`( ! missing(rainCloudSeparatePlots), rainCloudSeparatePlots, NULL),
-            `if`( ! missing(marginalMeanTerms), marginalMeanTerms, NULL),
-            `if`( ! missing(simpleMainEffectFactor), simpleMainEffectFactor, NULL),
-            `if`( ! missing(simpleMainEffectModeratorFactorOne), simpleMainEffectModeratorFactorOne, NULL),
-            `if`( ! missing(simpleMainEffectModeratorFactorTwo), simpleMainEffectModeratorFactorTwo, NULL),
             `if`( ! missing(kruskalWallisFactors), kruskalWallisFactors, NULL))
 
     for (v in fixedFactors) if (v %in% names(data)) data[[v]] <- as.factor(data[[v]])
     for (v in randomFactors) if (v %in% names(data)) data[[v]] <- as.factor(data[[v]])
-    for (v in restrictedMarginalMeanTerms) if (v %in% names(data)) data[[v]] <- as.factor(data[[v]])
-    for (v in postHocTerms) if (v %in% names(data)) data[[v]] <- as.factor(data[[v]])
-    for (v in descriptivePlotHorizontalAxis) if (v %in% names(data)) data[[v]] <- as.factor(data[[v]])
-    for (v in descriptivePlotSeparateLines) if (v %in% names(data)) data[[v]] <- as.factor(data[[v]])
-    for (v in descriptivePlotSeparatePlot) if (v %in% names(data)) data[[v]] <- as.factor(data[[v]])
-    for (v in barPlotHorizontalAxis) if (v %in% names(data)) data[[v]] <- as.factor(data[[v]])
-    for (v in barPlotSeparatePlots) if (v %in% names(data)) data[[v]] <- as.factor(data[[v]])
-    for (v in rainCloudHorizontalAxis) if (v %in% names(data)) data[[v]] <- as.factor(data[[v]])
-    for (v in rainCloudSeparatePlots) if (v %in% names(data)) data[[v]] <- as.factor(data[[v]])
-    for (v in marginalMeanTerms) if (v %in% names(data)) data[[v]] <- as.factor(data[[v]])
-    for (v in simpleMainEffectFactor) if (v %in% names(data)) data[[v]] <- as.factor(data[[v]])
-    for (v in simpleMainEffectModeratorFactorOne) if (v %in% names(data)) data[[v]] <- as.factor(data[[v]])
-    for (v in simpleMainEffectModeratorFactorTwo) if (v %in% names(data)) data[[v]] <- as.factor(data[[v]])
     for (v in kruskalWallisFactors) if (v %in% names(data)) data[[v]] <- as.factor(data[[v]])
+    if (inherits(restrictedMarginalMeanTerms, "formula")) restrictedMarginalMeanTerms <- jmvcore::decomposeFormula(restrictedMarginalMeanTerms)
+    if (inherits(postHocTerms, "formula")) postHocTerms <- jmvcore::decomposeFormula(postHocTerms)
+    if (inherits(marginalMeanTerms, "formula")) marginalMeanTerms <- jmvcore::decomposeFormula(marginalMeanTerms)
+    if (inherits(modelTerms, "formula")) modelTerms <- jmvcore::decomposeFormula(modelTerms)
+    if (inherits(customContrastTerms, "formula")) customContrastTerms <- jmvcore::decomposeFormula(customContrastTerms)
 
     options <- enhancedAnovaOptions$new(
         dependent = dependent,
@@ -1498,7 +2551,27 @@ enhancedAnova <- function(
         residualsSavedToDataColumn = residualsSavedToDataColumn,
         residualsSavedToDataType = residualsSavedToDataType,
         predictionsSavedToData = predictionsSavedToData,
-        predictionsSavedToDataColumn = predictionsSavedToDataColumn)
+        predictionsSavedToDataColumn = predictionsSavedToDataColumn,
+        automaticModel = automaticModel,
+        modelTerms = modelTerms,
+        simpleEffectSizeEstimates = simpleEffectSizeEstimates,
+        simpleEffectSizePartialOmegaSquared = simpleEffectSizePartialOmegaSquared,
+        simpleEffectSizePartialEtaSquared = simpleEffectSizePartialEtaSquared,
+        simpleEffectSizeCi = simpleEffectSizeCi,
+        simpleEffectSizeCiLevel = simpleEffectSizeCiLevel,
+        simpleEffectsPostHoc = simpleEffectsPostHoc,
+        marginalMeansPairwise = marginalMeansPairwise,
+        residualPlot = residualPlot,
+        apaReport = apaReport,
+        showSyntax = showSyntax,
+        contrastSyntax = contrastSyntax,
+        contrastFactors = contrastFactors,
+        simpleMainEffectErrorTermPooled = simpleMainEffectErrorTermPooled,
+        restrictedModels = restrictedModels,
+        bootstrapSeed = bootstrapSeed,
+        showAbout = showAbout,
+        contrasts = contrasts,
+        customContrastTerms = customContrastTerms)
 
     analysis <- enhancedAnovaClass$new(
         options = options,

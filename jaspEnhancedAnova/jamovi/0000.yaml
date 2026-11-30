@@ -1,12 +1,12 @@
 ---
 title: JASP Enhanced ANOVA for jamovi
 name: jaspEnhancedAnova
-version: 0.1.0
+version: 0.2.0
 jms: '1.0'
 authors:
   - JASP Team; jamovi module adaptation contributors
 maintainer: jamovi module adaptation contributors <maintainer@example.org>
-date: '1970-01-01'
+date: '2026-11-30'
 type: R
 description: >-
   jamovi-native ANOVA module focused on the currently implemented classical
@@ -18,23 +18,22 @@ analyses:
     category: analyses
     menuGroup: JASP Enhanced ANOVA
     menuTitle: ANOVA
-    description: >
-      Classical ANOVA matching the JASP ANOVA analysis, including Type III SS,
-      corrections, contrasts, post hoc tests, plots, marginal means, simple
-      effects, nonparametric alternatives, order-restricted hypotheses, and
-      export.
+    description: >-
+      Classical factorial ANOVA with covariates, Type I/II/III sums of squares,
+      contrasts, post hoc tests, marginal means, simple effects, diagnostic and
+      descriptive plots, rank tests, and GORIC order restrictions.
   - title: JASP Enhanced Repeated Measures ANOVA
     name: enhancedRepeatedMeasuresAnova
     ns: jaspEnhancedAnova
     category: analyses
     menuGroup: JASP Enhanced ANOVA
     menuTitle: Repeated Measures ANOVA
-    description: >
-      Repeated Measures ANOVA matching the JASP RM ANOVA analysis, including
-      multi-factor within-subject designs, sphericity corrections, post hoc
-      tests, contrasts, plots, marginal means, simple effects, nonparametric
-      alternatives, order-restricted hypotheses, and Bayesian model comparison.
+    description: >-
+      Repeated-measures ANOVA with multiple within-subject factors,
+      between-subject factors, covariates, sphericity corrections, contrasts,
+      marginal means, simple effects, plots, Friedman follow-ups, and GORICA
+      order restrictions.
 usesNative: true
-minApp: 1.0.8
+minApp: 2.7.41
 
 ...

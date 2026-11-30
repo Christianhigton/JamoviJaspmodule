@@ -1,0 +1,14 @@
+{
+  "desktopVersion": "0.99.0",
+  "releaseManifest": "https://raw.githubusercontent.com/jasp-stats/jasp-desktop/v0.99.0/Modules/remote-bundles.json",
+  "moduleVersion": "0.96.6",
+  "bundleVersion": "0.96.6-release.803",
+  "bundleUrl": "https://github.com/jasp-stats-modules/jaspAnova/releases/download/0.96.6-release.803_R-4-5-2_Release/jaspAnova_0.96.6-release.803_Windows_x86-64_R-4-5-2.JASPModule",
+  "bundleSha256": "fab23dd92fa01c619c210fb2e01f59f46f12c52f20c3ab0265601d943859ad2c",
+  "moduleManifestContentId": "ad4cc04859c7dd54da1473f223ff587a25eda01812d2a2af19bab6f2b98d3f5d",
+  "referenceRVersion": "4.5.2",
+  "moduleSourceComparisonRevision": "a27bf284d5f6f9da4ed5c6385cd85cf150ba7479",
+  "targetJamoviVersion": "2.7.41",
+  "targetJamoviRVersion": "4.5.0",
+  "verifiedOn": "2026-11-30"
+}

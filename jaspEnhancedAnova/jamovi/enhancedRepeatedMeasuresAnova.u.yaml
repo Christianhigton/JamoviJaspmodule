@@ -4,575 +4,920 @@ jus: '2.0'
 stage: 0
 compilerMode: tame
 children:
-  - type: VariableSupplier
-    suggested:
-      - continuous
-      - nominal
-      - ordinal
-    persistentItems: false
-    children:
-      - type: TargetLayoutBox
-        label: Repeated Measures Cells
-        children:
-          - type: VariablesListBox
-            name: repeatedMeasuresCells
-            isTarget: true
-      - type: TargetLayoutBox
-        label: Between Subject Factors
-        children:
-          - type: VariablesListBox
-            name: betweenSubjectFactors
-            isTarget: true
-      - type: TargetLayoutBox
-        label: Covariates
-        children:
-          - type: VariablesListBox
-            name: covariates
-            isTarget: true
-  - type: CollapseBox
+- type: VariableSupplier
+  suggested:
+  - continuous
+  - nominal
+  - ordinal
+  persistentItems: false
+  children:
+  - type: RMAnovaFactorsBox
+    name: repeatedMeasuresFactors
     label: Repeated Measures Factors
-    collapsed: false
+    events:
+      change: ./design::updated
+  - type: TargetLayoutBox
+    label: Repeated Measures Cells
     children:
-      - type: Label
-        label: Factor name
-      - type: TextBox
-        name: rmFactorNames
-        format: string
-        label: Factor name
-      - type: TextBox
-        name: rmFactorLevels
-        format: string
-        label: Factor levels (comma-separated)
-      - type: TextBox
-        name: rmFactorSpec
-        format: string
-        label: Multi-factor spec (e.g., A:L1,L2;B:L1,L2,L3)
-  - type: CollapseBox
-    label: Display
-    collapsed: false
+    - type: ListBox
+      name: rmCells
+      height: large
+      template:
+        type: LayoutBox
+        targetArea: true
+        children:
+        - type: Label
+          format: string
+          valueKey:
+          - cell
+          stretchFactor: 1
+          horizontalAlignment: left
+        - type: VariablesListBox
+          maxItemCount: 1
+          isTarget: true
+          valueKey:
+          - measure
+          ghostText: Drag a measurement here
+          minWidth: 300
+          stretchFactor: 1
+        style: list
+      events:
+        change: ./design::updated
+      minWidth: 300
+    minWidth: 320
+    stretchFactor: 1
+  - type: TargetLayoutBox
+    label: Between Subject Factors
     children:
-      - type: CheckBox
-        name: descriptives
-        label: Descriptive statistics
-      - type: CheckBox
-        name: effectSizeEstimates
-        label: Estimates of effect size
-        children:
-          - type: LayoutBox
-            margin: large
-            children:
-              - type: CheckBox
-                name: effectSizeOmegaSquared
-                label: ω²
-              - type: CheckBox
-                name: effectSizePartialOmegaSquared
-                label: partial ω²
-              - type: CheckBox
-                name: effectSizeEtaSquared
-                label: η²
-              - type: CheckBox
-                name: effectSizePartialEtaSquared
-                label: partial η²
-              - type: CheckBox
-                name: effectSizeGeneralEtaSquared
-                label: general η²
-          - type: CheckBox
-            name: effectSizeCi
-            label: Confidence intervals
-            children:
-              - type: TextBox
-                name: effectSizeCiLevel
-                format: number
-                suffix: '%'
-                width: small
-      - type: CheckBox
-        name: vovkSellke
-        label: Vovk-Sellke maximum p-ratio
-  - type: CollapseBox
-    label: Model
-    collapsed: true
+    - type: VariablesListBox
+      name: betweenSubjectFactors
+      isTarget: true
+      events:
+        change: ./design::updated
+      minWidth: 300
+      stretchFactor: 1
+    minWidth: 320
+    stretchFactor: 1
+  - type: TargetLayoutBox
+    label: Covariates
     children:
-      - type: ComboBox
-        name: sumOfSquares
-        label: Sum of squares
-      - type: CheckBox
-        name: poolErrorTermFollowup
-        label: Pool error term for follow-up tests
-  - type: CollapseBox
-    label: Assumption Checks
-    collapsed: true
+    - type: VariablesListBox
+      name: covariates
+      isTarget: true
+      events:
+        change: ./design::updated
+      minWidth: 300
+      stretchFactor: 1
+    minWidth: 320
+    stretchFactor: 1
+  minWidth: 540
+  stretchFactor: 1
+- type: CollapseBox
+  label: Display
+  collapsed: false
+  children:
+  - type: CheckBox
+    name: descriptives
+    label: Descriptive statistics
+  - type: CheckBox
+    name: effectSizeEstimates
+    label: Estimates of effect size
     children:
+    - type: LayoutBox
+      margin: large
+      children:
       - type: CheckBox
-        name: sphericityTests
-        label: Sphericity tests
-      - type: LayoutBox
-        margin: large
-        children:
-          - type: Label
-            label: Sphericity corrections
-          - type: CheckBox
-            name: sphericityCorrectionNone
-            label: None
-          - type: CheckBox
-            name: sphericityCorrectionGreenhouseGeisser
-            label: Greenhouse-Geisser
-          - type: CheckBox
-            name: sphericityCorrectionHuynhFeldt
-            label: Huynh-Feldt
+        name: effectSizeOmegaSquared
+        label: ω²
       - type: CheckBox
-        name: homogeneityTests
-        label: Homogeneity tests
+        name: effectSizePartialOmegaSquared
+        label: partial ω²
       - type: CheckBox
-        name: qqPlot
-        label: Q-Q plot residuals
-        children:
-          - type: CheckBox
-            name: qqPlotCi
-            label: Confidence interval
-            children:
-              - type: TextBox
-                name: qqPlotCiLevel
-                format: number
-                suffix: '%'
-                width: small
-  - type: CollapseBox
-    label: Contrasts
-    collapsed: true
-    children:
-      - type: ComboBox
-        name: contrastType
-        label: Contrast type
+        name: effectSizeEtaSquared
+        label: η²
       - type: CheckBox
-        name: contrastCi
-        label: Confidence intervals
-        children:
-          - type: TextBox
-            name: contrastCiLevel
-            format: number
-            suffix: '%'
-            width: small
+        name: effectSizePartialEtaSquared
+        label: partial η²
       - type: CheckBox
-        name: contrastEffectSize
-        label: Effect size (Cohen's d)
-  - type: CollapseBox
-    label: Order Restricted Hypotheses
-    collapsed: true
-    children:
-      - type: TextBox
-        name: restrictedSyntax
-        label: Syntax (e.g., groupA > groupB > groupC)
-        format: string
-      - type: LayoutBox
-        margin: large
-        children:
-          - type: Label
-            label: Syntax settings
-          - type: CheckBox
-            name: restrictedInterceptInclusion
-            label: Include intercept
-          - type: CheckBox
-            name: restrictedAvailableCoefficients
-            label: Show available coefficients
-      - type: LayoutBox
-        margin: large
-        children:
-          - type: Label
-            label: Set for all models
-          - type: CheckBox
-            name: restrictedModelSummaryForAllModels
-            label: Model summary
-          - type: CheckBox
-            name: restrictedMarginalMeanForAllModels
-            label: Marginal means
-      - type: LayoutBox
-        margin: large
-        children:
-          - type: Label
-            label: Model comparison
-          - type: ComboBox
-            name: restrictedModelComparison
-            label: Add to comparison
-          - type: CheckBox
-            name: restrictedModelComparisonWeights
-            label: Add weight ratios
-            children:
-              - type: ComboBox
-                name: restrictedModelComparisonReference
-                label: Reference model
-          - type: CheckBox
-            name: restrictedModelComparisonMatrix
-            label: Relative weights matrix
-          - type: CheckBox
-            name: restrictedModelComparisonCoefficients
-            label: Compare model coefficients
-            children:
-              - type: CheckBox
-                name: restrictedModelComparisonCoefficientsHighlight
-                label: Highlight active restrictions
-      - type: LayoutBox
-        margin: large
-        children:
-          - type: Label
-            label: Uncertainty quantification
-          - type: CheckBox
-            name: restrictedBootstrap
-            label: Bootstrapping
-            children:
-              - type: TextBox
-                name: restrictedBootstrapSamples
-                format: number
-                label: Samples
-              - type: TextBox
-                name: restrictedBootstrapCiLevel
-                format: number
-                suffix: '%'
-                label: Confidence intervals
-  - type: CollapseBox
-    label: Post Hoc Tests
-    collapsed: true
-    children:
-      - type: VariableSupplier
-        suggested:
-          - nominal
-          - ordinal
-        persistentItems: false
-        children:
-          - type: TargetLayoutBox
-            label: Post Hoc Terms
-            children:
-              - type: VariablesListBox
-                name: postHocTerms
-                isTarget: true
-      - type: CheckBox
-        name: postHocEffectSize
-        label: Effect size
-      - type: CheckBox
-        name: poolErrorTermFollowup
-        label: Pool error term for follow-up tests
-      - type: CheckBox
-        name: postHocConditionalTable
-        label: Conditional comparisons for interactions
-      - type: LayoutBox
-        margin: large
-        children:
-          - type: Label
-            label: Correction
-          - type: CheckBox
-            name: postHocCorrectionHolm
-            label: Holm
-          - type: CheckBox
-            name: postHocCorrectionBonferroni
-            label: Bonferroni
-          - type: CheckBox
-            name: postHocCorrectionTukey
-            label: Tukey
-          - type: CheckBox
-            name: postHocCorrectionScheffe
-            label: Scheffé
-          - type: CheckBox
-            name: postHocCorrectionFdr
-            label: FDR (Benjamini-Hochberg)
-      - type: LayoutBox
-        margin: large
-        children:
-          - type: Label
-            label: Display
-          - type: CheckBox
-            name: postHocCi
-            label: Confidence intervals
-            children:
-              - type: TextBox
-                name: postHocCiLevel
-                format: number
-                suffix: '%'
-                width: small
-          - type: CheckBox
-            name: postHocSignificanceFlag
-            label: Flag significant comparisons
-          - type: CheckBox
-            name: postHocLetterTable
-            label: Letter-based grouping table
-            children:
-              - type: TextBox
-                name: postHocLetterAlpha
-                format: number
-                label: 'α-level:'
-  - type: VariableSupplier
-    persistentItems: false
+        name: effectSizeGeneralEtaSquared
+        label: general η²
+  - type: CheckBox
+    name: vovkSellke
+    label: Vovk-Sellke maximum p-ratio
+- type: CollapseBox
+  label: Model
+  collapsed: true
+  children:
+  - type: CheckBox
+    name: automaticModel
+    label: Full factorial model
+    events:
+      change: ./design::updated
+  - type: Supplier
+    name: withinModelSupplier
+    label: Repeated measures terms
+    format: term
+    persistentItems: true
     stretchFactor: 1
     children:
+    - type: TargetLayoutBox
+      label: Repeated measures terms
+      transferAction: interactions
+      children:
+      - type: ListBox
+        name: withinModelTerms
+        isTarget: true
+        height: normal
+        template:
+          type: TermLabel
+        minWidth: 300
+        stretchFactor: 1
+      minWidth: 320
+      stretchFactor: 1
+    events:
+      update: ./design::supplierUpdated
+    minWidth: 540
+  - type: Supplier
+    name: betweenModelSupplier
+    label: Between-subject terms
+    format: term
+    persistentItems: true
+    stretchFactor: 1
+    children:
+    - type: TargetLayoutBox
+      label: Between-subject terms
+      transferAction: interactions
+      children:
+      - type: ListBox
+        name: betweenModelTerms
+        isTarget: true
+        height: normal
+        template:
+          type: TermLabel
+        minWidth: 300
+        stretchFactor: 1
+      minWidth: 320
+      stretchFactor: 1
+    events:
+      update: ./design::supplierUpdated
+    minWidth: 540
+  - type: ComboBox
+    name: sumOfSquares
+    label: Sum of squares
+  - type: CheckBox
+    name: poolErrorTermFollowup
+    label: Pool error term for follow-up tests
+- type: CollapseBox
+  label: Assumption Checks
+  collapsed: true
+  children:
+  - type: CheckBox
+    name: sphericityTests
+    label: Sphericity tests
+  - type: LayoutBox
+    margin: large
+    children:
+    - type: Label
+      label: Sphericity corrections
+    - type: CheckBox
+      name: sphericityCorrectionNone
+      label: None
+    - type: CheckBox
+      name: sphericityCorrectionGreenhouseGeisser
+      label: Greenhouse-Geisser
+    - type: CheckBox
+      name: sphericityCorrectionHuynhFeldt
+      label: Huynh-Feldt
+  - type: CheckBox
+    name: homogeneityTests
+    label: Homogeneity tests
+  - type: CheckBox
+    name: qqPlot
+    label: Q-Q plot residuals
+    children:
+    - type: CheckBox
+      name: qqPlotCi
+      label: Confidence interval
+      children:
+      - type: TextBox
+        name: qqPlotCiLevel
+        format: number
+        suffix: '%'
+        width: small
+  - type: CheckBox
+    name: residualPlot
+    label: Residual plot
+- type: CollapseBox
+  label: Contrasts
+  collapsed: true
+  children:
+  - type: ListBox
+    name: contrasts
+    showColumnHeaders: true
+    height: normal
+    template:
+      type: LayoutBox
+      style: inline
+      children:
+      - type: VariableLabel
+        valueKey:
+        - factor
+      - type: ComboBox
+        name: type
+        valueKey:
+        - type
+      - type: TextBox
+        name: syntax
+        format: string
+        valueKey:
+        - syntax
+        label: Custom coefficients
+        width: largest
+  - type: CheckBox
+    name: contrastCi
+    label: Confidence intervals
+    children:
+    - type: TextBox
+      name: contrastCiLevel
+      format: number
+      suffix: '%'
+      width: small
+  - type: CheckBox
+    name: contrastEffectSize
+    label: Effect size (Cohen's d)
+  - type: TextBox
+    name: contrastSyntax
+    label: Custom coefficients (one row per contrast)
+    format: string
+    width: largest
+  - type: Supplier
+    name: customContrastTermsSupplier
+    label: Custom contrast model terms
+    format: term
+    persistentItems: true
+    events:
+      update: ./design::supplierUpdated
+    children:
+    - type: TargetLayoutBox
+      label: Custom contrast terms
+      transferAction: interactions
+      children:
+      - type: ListBox
+        name: customContrastTerms
+        isTarget: true
+        template:
+          type: TermLabel
+        minWidth: 300
+        stretchFactor: 1
+      minWidth: 320
+      stretchFactor: 1
+    minWidth: 540
+    stretchFactor: 1
+  - type: Label
+    label: Enter coefficient rows in the level order shown in the results. Separate coefficients with spaces and
+      rows with semicolons.
+- type: CollapseBox
+  label: Order Restricted Hypotheses
+  collapsed: true
+  children:
+  - type: ListBox
+    name: restrictedModels
+    addButton: Add hypothesis model
+    showColumnHeaders: true
+    template:
+      type: LayoutBox
+      children:
+      - type: TextBox
+        name: label
+        format: string
+        valueKey:
+        - label
+        label: Model name
+        width: largest
+      - type: TextBox
+        name: syntax
+        format: string
+        valueKey:
+        - syntax
+        label: Constraints
+        width: largest
+      - type: CheckBox
+        name: summary
+        valueKey:
+        - summary
+        label: Summary
+      - type: CheckBox
+        name: marginalMean
+        valueKey:
+        - marginalMean
+        label: Marginal means
+    events:
+      change: ./design::updated
+  - type: TextBox
+    name: restrictedSyntax
+    label: Syntax (e.g., groupA > groupB > groupC)
+    format: string
+    width: largest
+  - type: LayoutBox
+    margin: large
+    children:
+    - type: Label
+      label: Syntax settings
+    - type: CheckBox
+      name: restrictedInterceptInclusion
+      label: Include intercept
+    - type: CheckBox
+      name: restrictedAvailableCoefficients
+      label: Show available coefficients
+  - type: LayoutBox
+    margin: large
+    children:
+    - type: Label
+      label: Set for all models
+    - type: CheckBox
+      name: restrictedModelSummaryForAllModels
+      label: Model summary
+    - type: CheckBox
+      name: restrictedMarginalMeanForAllModels
+      label: Marginal means
+  - type: LayoutBox
+    margin: large
+    children:
+    - type: Label
+      label: Model comparison
+    - type: ComboBox
+      name: restrictedModelComparison
+      label: Add to comparison
+      events:
+        change: ./design::updated
+    - type: CheckBox
+      name: restrictedModelComparisonWeights
+      label: Add weight ratios
+      children:
+      - type: TextBox
+        name: restrictedModelComparisonReference
+        label: Reference model (model name, complement, or unconstrained)
+        format: string
+        width: largest
+    - type: CheckBox
+      name: restrictedModelComparisonMatrix
+      label: Relative weights matrix
+    - type: CheckBox
+      name: restrictedModelComparisonCoefficients
+      label: Compare model coefficients
+      children:
+      - type: CheckBox
+        name: restrictedModelComparisonCoefficientsHighlight
+        label: Highlight active restrictions
+  - type: LayoutBox
+    margin: large
+    children:
+    - type: Label
+      label: Uncertainty quantification
+    - type: CheckBox
+      name: restrictedBootstrap
+      label: Bootstrapping
+      children:
+      - type: TextBox
+        name: restrictedBootstrapSamples
+        format: number
+        label: Samples
+      - type: TextBox
+        name: restrictedBootstrapCiLevel
+        format: number
+        suffix: '%'
+        label: Confidence intervals
+  - type: LayoutBox
+    children:
+    - type: Supplier
+      name: restrictedMarginalMeanTermsSupplier
+      label: Model terms
+      format: term
+      persistentItems: true
+      stretchFactor: 1
+      children:
       - type: TargetLayoutBox
-        label: Restricted marginal mean terms
+        label: Model terms
+        transferAction: interactions
         children:
-          - type: VariablesListBox
-            name: restrictedMarginalMeanTerms
-            isTarget: true
+        - type: ListBox
+          name: restrictedMarginalMeanTerms
+          isTarget: true
+          height: normal
+          template:
+            type: TermLabel
+          minWidth: 300
+          stretchFactor: 1
+        minWidth: 320
+        stretchFactor: 1
+      events:
+        update: ./design::supplierUpdated
+      minWidth: 540
+  - type: LayoutBox
+    margin: large
+    children: []
+- type: CollapseBox
+  label: Post Hoc Tests
+  collapsed: true
+  children:
+  - type: Supplier
+    name: postHocTermsSupplier
+    label: Model terms
+    format: term
+    persistentItems: true
+    stretchFactor: 1
+    children:
+    - type: TargetLayoutBox
+      label: Model terms
+      transferAction: interactions
+      children:
+      - type: ListBox
+        name: postHocTerms
+        isTarget: true
+        height: normal
+        template:
+          type: TermLabel
+        minWidth: 300
+        stretchFactor: 1
+      minWidth: 320
+      stretchFactor: 1
+    events:
+      update: ./design::supplierUpdated
+    minWidth: 540
+  - type: CheckBox
+    name: postHocEffectSize
+    label: Effect size
+  - type: CheckBox
+    name: poolErrorTermFollowup2
+    label: Pool error term for follow-up tests
+    optionName: poolErrorTermFollowup
+  - type: CheckBox
+    name: postHocConditionalTable
+    label: Conditional comparisons for interactions
   - type: LayoutBox
     margin: large
     children:
-      - type: ComboBox
-        name: restrictedHeterogeneityCorrection
-  - type: CollapseBox
-    label: Descriptive Plots
-    collapsed: true
-    children:
-      - type: VariableSupplier
-        suggested:
-          - nominal
-          - ordinal
-        persistentItems: false
-        children:
-          - type: TargetLayoutBox
-            label: Horizontal Axis
-            children:
-              - type: VariablesListBox
-                name: descriptivePlotHorizontalAxis
-                maxItemCount: 1
-                isTarget: true
-          - type: TargetLayoutBox
-            label: Separate Lines
-            children:
-              - type: VariablesListBox
-                name: descriptivePlotSeparateLines
-                maxItemCount: 1
-                isTarget: true
-          - type: TargetLayoutBox
-            label: Separate Plots
-            children:
-              - type: VariablesListBox
-                name: descriptivePlotSeparatePlot
-                maxItemCount: 1
-                isTarget: true
-      - type: TextBox
-        name: descriptivePlotYAxisLabel
-        format: string
-        label: Label y-axis
-      - type: CheckBox
-        name: descriptivePlotErrorBarPooled
-        label: Average across unused RM factors
-      - type: LayoutBox
-        margin: large
-        children:
-          - type: Label
-            label: Display
-          - type: CheckBox
-            name: descriptivePlotErrorBar
-            label: Error bars
-            children:
-              - type: ComboBox
-                name: descriptivePlotErrorBarType
-                label: Error bar type
-              - type: TextBox
-                name: descriptivePlotCiLevel
-                format: number
-                suffix: '%'
-                width: small
-          - type: CheckBox
-            name: normalizeErrorBarsDescriptives
-            label: Normalize error bars
-  - type: CollapseBox
-    label: Bar Plots
-    collapsed: true
-    children:
-      - type: VariableSupplier
-        suggested:
-          - nominal
-          - ordinal
-        persistentItems: false
-        children:
-          - type: TargetLayoutBox
-            label: Horizontal Axis
-            children:
-              - type: VariablesListBox
-                name: barPlotHorizontalAxis
-                maxItemCount: 1
-                isTarget: true
-          - type: TargetLayoutBox
-            label: Separate Plots
-            children:
-              - type: VariablesListBox
-                name: barPlotSeparatePlots
-                maxItemCount: 1
-                isTarget: true
-      - type: TextBox
-        name: labelYAxisTwo
-        format: string
-        label: Label y-axis
-      - type: CheckBox
-        name: usePooledStandErrorCITwo
-        label: Average across unused RM factors
-      - type: CheckBox
-        name: normalizeErrorBarsBarplot
-        label: Normalize error bars
-      - type: LayoutBox
-        margin: large
-        children:
-          - type: Label
-            label: Display
-          - type: CheckBox
-            name: barPlotErrorBars
-            label: Error bars
-            children:
-              - type: ComboBox
-                name: barPlotErrorBarType
-                label: Error bar type
-              - type: TextBox
-                name: barPlotCiInterval
-                format: number
-                suffix: '%'
-                width: small
-          - type: CheckBox
-            name: barPlotHorizontalZeroFix
-            label: Fix horizontal axis to 0
-  - type: CollapseBox
-    label: Raincloud Plots
-    collapsed: true
-    children:
-      - type: VariableSupplier
-        suggested:
-          - nominal
-          - ordinal
-        persistentItems: false
-        children:
-          - type: TargetLayoutBox
-            label: Horizontal Axis
-            children:
-              - type: VariablesListBox
-                name: rainCloudHorizontalAxis
-                maxItemCount: 1
-                isTarget: true
-          - type: TargetLayoutBox
-            label: Separate Plots
-            children:
-              - type: VariablesListBox
-                name: rainCloudSeparatePlots
-                maxItemCount: 1
-                isTarget: true
-      - type: TextBox
-        name: rainCloudYAxisLabel
-        format: string
-        label: Label y-axis
-  - type: CollapseBox
-    label: Marginal Means
-    collapsed: true
-    children:
-      - type: VariableSupplier
-        suggested:
-          - nominal
-          - ordinal
-        persistentItems: false
-        children:
-          - type: TargetLayoutBox
-            label: Marginal Means Terms
-            children:
-              - type: VariablesListBox
-                name: marginalMeanTerms
-                isTarget: true
-      - type: CheckBox
-        name: marginalMeanBootstrap
-        label: From
-        children:
-          - type: TextBox
-            name: marginalMeanBootstrapSamples
-            format: number
-            label: bootstraps
-      - type: CheckBox
-        name: marginalMeanComparedToZero
-        label: Compare marginal means to 0
-      - type: ComboBox
-        name: marginalMeanCiCorrection
-        label: Confidence interval adjustment
-      - type: CheckBox
-        name: poolErrorTermFollowup
-        label: Pool error term for follow-up tests
-  - type: CollapseBox
-    label: Simple Main Effects
-    collapsed: true
-    children:
-      - type: VariableSupplier
-        suggested:
-          - nominal
-          - ordinal
-        persistentItems: false
-        children:
-          - type: TargetLayoutBox
-            label: Simple Effect Factor
-            children:
-              - type: VariablesListBox
-                name: simpleMainEffectFactor
-                maxItemCount: 1
-                isTarget: true
-          - type: TargetLayoutBox
-            label: Moderator Factor 1
-            children:
-              - type: VariablesListBox
-                name: simpleMainEffectModeratorFactorOne
-                maxItemCount: 1
-                isTarget: true
-          - type: TargetLayoutBox
-            label: Moderator Factor 2
-            children:
-              - type: VariablesListBox
-                name: simpleMainEffectModeratorFactorTwo
-                maxItemCount: 1
-                isTarget: true
-      - type: CheckBox
-        name: simpleMainEffectErrorTermPooled
-        label: Pool error terms
-  - type: CollapseBox
-    label: Nonparametrics
-    collapsed: true
-    children:
-      - type: VariableSupplier
-        suggested:
-          - nominal
-          - ordinal
-        persistentItems: false
-        children:
-          - type: TargetLayoutBox
-            label: RM Factor
-            children:
-              - type: VariablesListBox
-                name: friedmanWithinFactor
-                maxItemCount: 1
-                isTarget: true
-          - type: TargetLayoutBox
-            label: Optional Grouping Factor
-            children:
-              - type: VariablesListBox
-                name: friedmanBetweenFactor
-                maxItemCount: 1
-                isTarget: true
-      - type: CheckBox
-        name: conoverTest
-        label: Conover's post hoc tests
-  - type: CollapseBox
-    label: Export
-    collapsed: true
-    children:
-      - type: CheckBox
-        name: residualsSavedToData
-        label: Append residuals to data
-        children:
-          - type: TextBox
-            name: residualsSavedToDataColumn
-            format: string
-            label: Column name
-          - type: ComboBox
-            name: residualsSavedToDataType
-            label: Residuals type
-      - type: CheckBox
-        name: predictionsSavedToData
-        label: Append predictions to data
-        children:
-          - type: TextBox
-            name: predictionsSavedToDataColumn
-            format: string
-            label: Column name
+    - type: Label
+      label: Correction
+    - type: CheckBox
+      name: postHocCorrectionHolm
+      label: Holm
+    - type: CheckBox
+      name: postHocCorrectionBonferroni
+      label: Bonferroni
+    - type: CheckBox
+      name: postHocCorrectionTukey
+      label: Tukey
+    - type: CheckBox
+      name: postHocCorrectionScheffe
+      label: Scheffé
+    - type: CheckBox
+      name: postHocCorrectionFdr
+      label: FDR (Benjamini-Hochberg)
   - type: LayoutBox
     margin: large
     children:
-      - type: Output
-        name: residsOV
-      - type: Output
-        name: predictOV
+    - type: Label
+      label: Display
+    - type: CheckBox
+      name: postHocCi
+      label: Confidence intervals
+      children:
+      - type: TextBox
+        name: postHocCiLevel
+        format: number
+        suffix: '%'
+        width: small
+    - type: CheckBox
+      name: postHocSignificanceFlag
+      label: Flag significant comparisons
+    - type: CheckBox
+      name: postHocLetterTable
+      label: Letter-based grouping table
+      children:
+      - type: TextBox
+        name: postHocLetterAlpha
+        format: number
+        label: 'α-level:'
+- type: CollapseBox
+  label: Descriptive Plots
+  collapsed: true
+  children:
+  - type: Supplier
+    persistentItems: true
+    children:
+    - type: TargetLayoutBox
+      label: Horizontal Axis
+      children:
+      - type: ListBox
+        name: descriptivePlotHorizontalAxis
+        maxItemCount: 1
+        isTarget: true
+        template:
+          type: VariableLabel
+        format: variable
+        minWidth: 300
+        stretchFactor: 1
+      minWidth: 320
+      stretchFactor: 1
+    - type: TargetLayoutBox
+      label: Separate Lines
+      children:
+      - type: ListBox
+        name: descriptivePlotSeparateLines
+        maxItemCount: 1
+        isTarget: true
+        template:
+          type: VariableLabel
+        format: variable
+        minWidth: 300
+        stretchFactor: 1
+      minWidth: 320
+      stretchFactor: 1
+    - type: TargetLayoutBox
+      label: Separate Plots
+      children:
+      - type: ListBox
+        name: descriptivePlotSeparatePlot
+        maxItemCount: 1
+        isTarget: true
+        template:
+          type: VariableLabel
+        format: variable
+        minWidth: 300
+        stretchFactor: 1
+      minWidth: 320
+      stretchFactor: 1
+    name: factorSupplier2
+    events:
+      update: ./design::supplierUpdated
+    format: variable
+    minWidth: 540
+    stretchFactor: 1
+  - type: TextBox
+    name: descriptivePlotYAxisLabel
+    format: string
+    label: Label y-axis
+    width: largest
+  - type: CheckBox
+    name: descriptivePlotErrorBarPooled
+    label: Average across unused RM factors
+  - type: LayoutBox
+    margin: large
+    children:
+    - type: Label
+      label: Display
+    - type: CheckBox
+      name: descriptivePlotErrorBar
+      label: Error bars
+      children:
+      - type: ComboBox
+        name: descriptivePlotErrorBarType
+        label: Error bar type
+      - type: TextBox
+        name: descriptivePlotCiLevel
+        format: number
+        suffix: '%'
+        width: small
+    - type: CheckBox
+      name: normalizeErrorBarsDescriptives
+      label: Normalize error bars
+- type: CollapseBox
+  label: Bar Plots
+  collapsed: true
+  children:
+  - type: Supplier
+    persistentItems: true
+    children:
+    - type: TargetLayoutBox
+      label: Horizontal Axis
+      children:
+      - type: ListBox
+        name: barPlotHorizontalAxis
+        maxItemCount: 1
+        isTarget: true
+        template:
+          type: VariableLabel
+        format: variable
+        minWidth: 300
+        stretchFactor: 1
+      minWidth: 320
+      stretchFactor: 1
+    - type: TargetLayoutBox
+      label: Separate Plots
+      children:
+      - type: ListBox
+        name: barPlotSeparatePlots
+        maxItemCount: 1
+        isTarget: true
+        template:
+          type: VariableLabel
+        format: variable
+        minWidth: 300
+        stretchFactor: 1
+      minWidth: 320
+      stretchFactor: 1
+    name: factorSupplier3
+    events:
+      update: ./design::supplierUpdated
+    format: variable
+    minWidth: 540
+    stretchFactor: 1
+  - type: TextBox
+    name: labelYAxisTwo
+    format: string
+    label: Label y-axis
+    width: largest
+  - type: CheckBox
+    name: usePooledStandErrorCITwo
+    label: Average across unused RM factors
+  - type: CheckBox
+    name: normalizeErrorBarsBarplot
+    label: Normalize error bars
+  - type: LayoutBox
+    margin: large
+    children:
+    - type: Label
+      label: Display
+    - type: CheckBox
+      name: barPlotErrorBars
+      label: Error bars
+      children:
+      - type: ComboBox
+        name: barPlotErrorBarType
+        label: Error bar type
+      - type: TextBox
+        name: barPlotCiInterval
+        format: number
+        suffix: '%'
+        width: small
+    - type: CheckBox
+      name: barPlotHorizontalZeroFix
+      label: Start the value axis at zero
+- type: CollapseBox
+  label: Raincloud Plots
+  collapsed: true
+  children:
+  - type: Supplier
+    persistentItems: true
+    children:
+    - type: TargetLayoutBox
+      label: Horizontal Axis
+      children:
+      - type: ListBox
+        name: rainCloudHorizontalAxis
+        maxItemCount: 1
+        isTarget: true
+        template:
+          type: VariableLabel
+        format: variable
+        minWidth: 300
+        stretchFactor: 1
+      minWidth: 320
+      stretchFactor: 1
+    - type: TargetLayoutBox
+      label: Separate Plots
+      children:
+      - type: ListBox
+        name: rainCloudSeparatePlots
+        maxItemCount: 1
+        isTarget: true
+        template:
+          type: VariableLabel
+        format: variable
+        minWidth: 300
+        stretchFactor: 1
+      minWidth: 320
+      stretchFactor: 1
+    name: factorSupplier4
+    events:
+      update: ./design::supplierUpdated
+    format: variable
+    minWidth: 540
+    stretchFactor: 1
+  - type: TextBox
+    name: rainCloudYAxisLabel
+    format: string
+    label: Label y-axis
+    width: largest
+- type: CollapseBox
+  label: Marginal Means
+  collapsed: true
+  children:
+  - type: Supplier
+    name: marginalMeanTermsSupplier
+    label: Model terms
+    format: term
+    persistentItems: true
+    stretchFactor: 1
+    children:
+    - type: TargetLayoutBox
+      label: Model terms
+      transferAction: interactions
+      children:
+      - type: ListBox
+        name: marginalMeanTerms
+        isTarget: true
+        height: normal
+        template:
+          type: TermLabel
+        minWidth: 300
+        stretchFactor: 1
+      minWidth: 320
+      stretchFactor: 1
+    events:
+      update: ./design::supplierUpdated
+    minWidth: 540
+  - type: CheckBox
+    name: marginalMeanBootstrap
+    label: From
+    children:
+    - type: TextBox
+      name: marginalMeanBootstrapSamples
+      format: number
+      label: bootstraps
+  - type: CheckBox
+    name: marginalMeanComparedToZero
+    label: Compare marginal means to 0
+  - type: ComboBox
+    name: marginalMeanCiCorrection
+    label: Confidence interval adjustment
+    enable: (!marginalMeanBootstrap)
+  - type: CheckBox
+    name: poolErrorTermFollowup3
+    label: Pool error term for follow-up tests
+    optionName: poolErrorTermFollowup
+  - type: CheckBox
+    name: marginalMeansPairwise
+    label: Pairwise comparisons
+  - type: TextBox
+    name: effectSizeCiLevel
+    format: number
+    label: Confidence level (%)
+- type: CollapseBox
+  label: Simple Main Effects
+  collapsed: true
+  children:
+  - type: Supplier
+    persistentItems: true
+    children:
+    - type: TargetLayoutBox
+      label: Simple Effect Factor
+      children:
+      - type: ListBox
+        name: simpleMainEffectFactor
+        maxItemCount: 1
+        isTarget: true
+        template:
+          type: VariableLabel
+        format: variable
+        minWidth: 300
+        stretchFactor: 1
+      minWidth: 320
+      stretchFactor: 1
+    - type: TargetLayoutBox
+      label: Moderator Factor 1
+      children:
+      - type: ListBox
+        name: simpleMainEffectModeratorFactorOne
+        maxItemCount: 1
+        isTarget: true
+        template:
+          type: VariableLabel
+        format: variable
+        minWidth: 300
+        stretchFactor: 1
+      minWidth: 320
+      stretchFactor: 1
+    - type: TargetLayoutBox
+      label: Moderator Factor 2
+      children:
+      - type: ListBox
+        name: simpleMainEffectModeratorFactorTwo
+        maxItemCount: 1
+        isTarget: true
+        template:
+          type: VariableLabel
+        format: variable
+        minWidth: 300
+        stretchFactor: 1
+      minWidth: 320
+      stretchFactor: 1
+    name: factorSupplier5
+    events:
+      update: ./design::supplierUpdated
+    format: variable
+    minWidth: 540
+    stretchFactor: 1
+  - type: CheckBox
+    name: simpleMainEffectErrorTermPooled
+    label: Pool error terms
+  - type: CheckBox
+    name: simpleEffectSizeEstimates
+    label: Effect size estimates
+    children:
+    - type: CheckBox
+      name: simpleEffectSizePartialOmegaSquared
+      label: Partial omega squared
+    - type: CheckBox
+      name: simpleEffectSizePartialEtaSquared
+      label: Partial eta squared
+  - type: CheckBox
+    name: simpleEffectsPostHoc
+    label: Pairwise comparisons
+- type: CollapseBox
+  label: Nonparametrics
+  collapsed: true
+  children:
+  - type: Supplier
+    persistentItems: true
+    children:
+    - type: TargetLayoutBox
+      label: RM Factor
+      children:
+      - type: ListBox
+        name: friedmanWithinFactor
+        maxItemCount: 1
+        isTarget: true
+        template:
+          type: VariableLabel
+        format: variable
+        minWidth: 300
+        stretchFactor: 1
+      minWidth: 320
+      stretchFactor: 1
+    - type: TargetLayoutBox
+      label: Optional Grouping Factor
+      children:
+      - type: ListBox
+        name: friedmanBetweenFactor
+        maxItemCount: 1
+        isTarget: true
+        template:
+          type: VariableLabel
+        format: variable
+        minWidth: 300
+        stretchFactor: 1
+      minWidth: 320
+      stretchFactor: 1
+    name: factorSupplier6
+    events:
+      update: ./design::supplierUpdated
+    format: variable
+    minWidth: 540
+    stretchFactor: 1
+  - type: CheckBox
+    name: conoverTest
+    label: Conover's post hoc tests
+  - type: CheckBox
+    name: friedmanAverage
+    label: Average across unused RM factors
+- type: CollapseBox
+  label: Saved Columns
+  collapsed: true
+  children:
+  - type: Output
+    name: residsOV
+    children:
+    - type: TextBox
+      name: residualsSavedToDataColumn
+      format: string
+      label: Column name
+      width: largest
+    - type: ComboBox
+      name: residualsSavedToDataType
+      label: Residuals type
+  - type: Output
+    name: predictOV
+    children:
+    - type: TextBox
+      name: predictionsSavedToDataColumn
+      format: string
+      label: Column name
+      width: largest
+- type: LayoutBox
+  margin: large
+  children: []
+- type: LayoutBox
+  margin: large
+  children: []
+- type: CollapseBox
+  label: Reporting
+  collapsed: true
+  children:
+  - type: CheckBox
+    name: apaReport
+    label: APA report
+  - type: CheckBox
+    name: showSyntax
+    label: Reproducible R syntax
+  - type: TextBox
+    name: bootstrapSeed
+    format: number
+    label: Random seed
+  - type: CheckBox
+    name: showAbout
+    label: About and citations
+events:
+  loaded: ./design::loaded
+  updated: ./design::updated

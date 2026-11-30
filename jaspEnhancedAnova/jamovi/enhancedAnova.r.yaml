@@ -1,63 +1,830 @@
----
 name: enhancedAnova
 title: JASP Enhanced ANOVA
 jrs: '1.1'
 items:
-    - { name: status, title: Implementation Status, type: Html }
-    - { name: modelSummary, title: Model Summary, type: Html }
-    - { name: descriptivesSection, title: Descriptive Statistics, type: Html, visible: (descriptives) }
-    - { name: effectSizesSection, title: Effect Sizes, type: Html }
-    - { name: assumptionsSection, title: Assumption Checks and Diagnostics, type: Html }
-    - { name: contrasts, title: Contrasts, type: Html }
-    - { name: orderRestrictions, title: Bayesian and Order Restricted Hypotheses, type: Html }
-    - { name: postHocSection, title: Post Hoc Tests, type: Html }
-    - { name: marginalMeansSection, title: Estimated Marginal Means, type: Html }
-    - { name: simpleEffectsSection, title: Simple Main Effects, type: Html }
-    - { name: nonparametric, title: Nonparametric Alternatives, type: Html }
-    - { name: plots, title: Plots, type: Html }
-    - name: qqPlot
-      title: Q-Q Plot of Residuals
-      type: Image
-      visible: (qqPlot)
-      width: 520
-      height: 420
-      renderFun: .qqPlot
-    - name: residualPlot
-      title: Residual Plot
-      type: Image
-      width: 520
-      height: 420
-      renderFun: .residualPlot
-    - name: raincloudPlot
-      title: Raincloud Plot
-      type: Image
-      width: 640
-      height: 440
-      renderFun: .raincloudPlot
-    - { name: savedColumns, title: Saved Dataset Columns, type: Html }
-    - name: residsOV
-      title: Residuals
-      type: Output
-      varTitle: Residuals
-      varDescription: Residuals from JASP Enhanced ANOVA
-      measureType: continuous
-      clearWith:
-        - dependent
-        - fixedFactors
-        - covariates
-    - name: predictOV
-      title: Predicted values
-      type: Output
-      varTitle: Predicted values
-      varDescription: Predicted values from JASP Enhanced ANOVA
-      measureType: continuous
-      clearWith:
-        - dependent
-        - fixedFactors
-        - covariates
-    - { name: apa, title: APA Reporting, type: Html }
-    - { name: teaching, title: Teaching Mode, type: Html }
-    - { name: publication, title: Publication Mode, type: Html }
-    - { name: reproducibility, title: Reproducibility, type: Html }
-    - { name: about, title: About and Citation, type: Html }
-...
+- name: status
+  title: Analysis
+  type: Html
+- name: modelSummary
+  title: ANOVA
+  type: Table
+  visible: true
+  columns:
+  - name: term
+    title: Term
+    type: text
+  - name: correction
+    title: Correction
+    type: text
+  - name: ss
+    title: Sum of Squares
+    type: number
+  - name: df
+    title: df
+    type: number
+  - name: ms
+    title: Mean Square
+    type: number
+  - name: dfError
+    title: df error
+    type: number
+  - name: F
+    title: F
+    type: number
+  - name: p
+    title: p
+    type: number
+    format: zto,pvalue
+  - name: maxpr
+    title: VS-MPR
+    type: number
+    visible: (vovkSellke)
+- name: descriptivesSection
+  title: Descriptive Statistics
+  type: Table
+  visible: (descriptives)
+  columns:
+  - name: term
+    title: Cell
+    type: text
+  - name: n
+    title: N
+    type: integer
+  - name: mean
+    title: Mean
+    type: number
+  - name: sd
+    title: SD
+    type: number
+  - name: se
+    title: SE
+    type: number
+  - name: lower
+    title: Lower CI
+    type: number
+  - name: upper
+    title: Upper CI
+    type: number
+- name: effectSizesSection
+  title: Effect Sizes
+  type: Table
+  visible: (effectSizeEstimates)
+  columns:
+  - name: term
+    title: Term
+    type: text
+  - name: effect
+    title: Effect size
+    type: text
+  - name: estimate
+    title: Estimate
+    type: number
+  - name: lower
+    title: Lower CI
+    type: number
+    visible: (effectSizeCi)
+  - name: upper
+    title: Upper CI
+    type: number
+    visible: (effectSizeCi)
+- name: assumptionsSection
+  title: Assumption Checks
+  type: Table
+  visible: true
+  columns:
+  - name: test
+    title: Test
+    type: text
+  - name: term
+    title: Term
+    type: text
+  - name: statistic
+    title: Statistic
+    type: number
+  - name: df
+    title: df
+    type: number
+  - name: p
+    title: p
+    type: number
+    format: zto,pvalue
+  - name: gg
+    title: GG epsilon
+    type: number
+  - name: hf
+    title: HF epsilon
+    type: number
+- name: contrastOrder
+  title: Custom Contrast Level Order
+  type: Table
+  columns:
+  - name: term
+    title: Term
+    type: text
+  - name: index
+    title: Coefficient index
+    type: integer
+  - name: level
+    title: Level
+    type: text
+- name: contrasts
+  title: Contrasts
+  type: Table
+  visible: true
+  columns:
+  - name: term
+    title: Term / Stratum
+    type: text
+  - name: comparison
+    title: Comparison
+    type: text
+  - name: adjustment
+    title: Adjustment
+    type: text
+  - name: estimate
+    title: Difference
+    type: number
+  - name: se
+    title: SE
+    type: number
+  - name: df
+    title: df
+    type: number
+  - name: t
+    title: t
+    type: number
+  - name: p
+    title: p
+    type: number
+    format: zto,pvalue
+  - name: lower
+    title: Lower CI
+    type: number
+    visible: (contrastCi)
+  - name: upper
+    title: Upper CI
+    type: number
+    visible: (contrastCi)
+  - name: d
+    title: Cohen's d
+    type: number
+    visible: (contrastEffectSize)
+  - name: flag
+    title: Significance
+    type: text
+    visible: (postHocSignificanceFlag)
+  - name: dLower
+    title: d lower CI
+    type: number
+    visible: (contrastEffectSize && contrastCi)
+  - name: dUpper
+    title: d upper CI
+    type: number
+    visible: (contrastEffectSize && contrastCi)
+- name: orderRestrictions
+  title: Order Restricted Hypotheses
+  type: Html
+- name: postHocSection
+  title: Post Hoc Tests
+  type: Table
+  visible: true
+  columns:
+  - name: term
+    title: Term / Stratum
+    type: text
+  - name: comparison
+    title: Comparison
+    type: text
+  - name: adjustment
+    title: Adjustment
+    type: text
+  - name: estimate
+    title: Difference
+    type: number
+  - name: se
+    title: SE
+    type: number
+  - name: df
+    title: df
+    type: number
+  - name: t
+    title: t
+    type: number
+  - name: p
+    title: p
+    type: number
+    format: zto,pvalue
+  - name: lower
+    title: Lower CI
+    type: number
+    visible: (postHocCi || postHocTypeStandardBootstrap)
+  - name: upper
+    title: Upper CI
+    type: number
+    visible: (postHocCi || postHocTypeStandardBootstrap)
+  - name: d
+    title: Cohen's d
+    type: number
+    visible: (postHocTypeStandardEffectSize)
+  - name: flag
+    title: Significance
+    type: text
+    visible: (postHocSignificanceFlag)
+  - name: dLower
+    title: d lower CI
+    type: number
+    visible: (postHocTypeStandardEffectSize && postHocCi)
+  - name: dUpper
+    title: d upper CI
+    type: number
+    visible: (postHocTypeStandardEffectSize && postHocCi)
+  - name: bias
+    title: Bootstrap bias
+    type: number
+    visible: (postHocTypeStandardBootstrap)
+- name: postHocGroups
+  title: Post Hoc Letter Groups
+  type: Table
+  columns:
+  - name: term
+    title: Term
+    type: text
+  - name: level
+    title: Level
+    type: text
+  - name: mean
+    title: Marginal mean
+    type: number
+  - name: group
+    title: Group
+    type: text
+  - name: adjustment
+    title: Adjustment
+    type: text
+- name: marginalMeansSection
+  title: Estimated Marginal Means
+  type: Table
+  visible: true
+  columns:
+  - name: term
+    title: Term
+    type: text
+  - name: level
+    title: Level
+    type: text
+  - name: mean
+    title: Marginal mean
+    type: number
+  - name: se
+    title: SE
+    type: number
+  - name: df
+    title: df
+    type: number
+  - name: lower
+    title: Lower CI
+    type: number
+  - name: upper
+    title: Upper CI
+    type: number
+  - name: t
+    title: t
+    type: number
+  - name: p
+    title: p
+    type: number
+    format: zto,pvalue
+  - name: bias
+    title: Bootstrap bias
+    type: number
+    visible: (marginalMeanBootstrap)
+- name: marginalComparisons
+  title: Marginal Means Comparisons
+  type: Table
+  visible: true
+  columns:
+  - name: term
+    title: Term / Stratum
+    type: text
+  - name: comparison
+    title: Comparison
+    type: text
+  - name: adjustment
+    title: Adjustment
+    type: text
+  - name: estimate
+    title: Difference
+    type: number
+  - name: se
+    title: SE
+    type: number
+  - name: df
+    title: df
+    type: number
+  - name: t
+    title: t
+    type: number
+  - name: p
+    title: p
+    type: number
+    format: zto,pvalue
+  - name: lower
+    title: Lower CI
+    type: number
+  - name: upper
+    title: Upper CI
+    type: number
+  - name: d
+    title: Cohen's d
+    type: number
+    visible: (postHocTypeStandardEffectSize)
+  - name: flag
+    title: Significance
+    type: text
+    visible: (postHocSignificanceFlag)
+  - name: dLower
+    title: d lower CI
+    type: number
+    visible: (postHocTypeStandardEffectSize && postHocCi)
+  - name: dUpper
+    title: d upper CI
+    type: number
+    visible: (postHocTypeStandardEffectSize && postHocCi)
+- name: simpleEffectsSection
+  title: Simple Main Effects
+  type: Table
+  visible: true
+  columns:
+  - name: stratum
+    title: Moderator levels
+    type: text
+  - name: term
+    title: Term
+    type: text
+  - name: correction
+    title: Correction
+    type: text
+  - name: ss
+    title: Sum of Squares
+    type: number
+  - name: df
+    title: df
+    type: number
+  - name: ms
+    title: Mean Square
+    type: number
+  - name: dfError
+    title: df error
+    type: number
+  - name: F
+    title: F
+    type: number
+  - name: p
+    title: p
+    type: number
+    format: zto,pvalue
+  - name: eta
+    title: Partial eta squared
+    type: number
+    visible: (simpleEffectSizeEstimates && simpleEffectSizePartialEtaSquared)
+  - name: omega
+    title: Partial omega squared
+    type: number
+    visible: (simpleEffectSizeEstimates && simpleEffectSizePartialOmegaSquared)
+  - name: etaLower
+    title: Eta lower CI
+    type: number
+    visible: (simpleEffectSizeCi)
+  - name: etaUpper
+    title: Eta upper CI
+    type: number
+    visible: (simpleEffectSizeCi)
+  - name: omegaLower
+    title: Omega lower CI
+    type: number
+    visible: (simpleEffectSizeCi)
+  - name: omegaUpper
+    title: Omega upper CI
+    type: number
+    visible: (simpleEffectSizeCi)
+- name: simpleComparisons
+  title: Simple Effects Comparisons
+  type: Table
+  visible: true
+  columns:
+  - name: term
+    title: Term / Stratum
+    type: text
+  - name: comparison
+    title: Comparison
+    type: text
+  - name: adjustment
+    title: Adjustment
+    type: text
+  - name: estimate
+    title: Difference
+    type: number
+  - name: se
+    title: SE
+    type: number
+  - name: df
+    title: df
+    type: number
+  - name: t
+    title: t
+    type: number
+  - name: p
+    title: p
+    type: number
+    format: zto,pvalue
+  - name: lower
+    title: Lower CI
+    type: number
+    visible: (postHocCi)
+  - name: upper
+    title: Upper CI
+    type: number
+    visible: (postHocCi)
+  - name: d
+    title: Cohen's d
+    type: number
+    visible: (postHocTypeStandardEffectSize)
+  - name: flag
+    title: Significance
+    type: text
+    visible: (postHocSignificanceFlag)
+  - name: dLower
+    title: d lower CI
+    type: number
+    visible: (postHocTypeStandardEffectSize && postHocCi)
+  - name: dUpper
+    title: d upper CI
+    type: number
+    visible: (postHocTypeStandardEffectSize && postHocCi)
+- name: nonparametric
+  title: Nonparametric Tests
+  type: Table
+  visible: true
+  columns:
+  - name: term
+    title: Factor / Group
+    type: text
+  - name: test
+    title: Test
+    type: text
+  - name: statistic
+    title: Statistic
+    type: number
+  - name: df
+    title: df
+    type: number
+  - name: p
+    title: p
+    type: number
+    format: zto,pvalue
+  - name: epsilon
+    title: Epsilon squared
+    type: number
+  - name: eta
+    title: Eta squared / Kendall W
+    type: number
+  - name: epsilonLower
+    title: Epsilon lower CI
+    type: number
+    visible: (kruskalEffectSizeEstimates && kruskalEpsilon)
+  - name: epsilonUpper
+    title: Epsilon upper CI
+    type: number
+    visible: (kruskalEffectSizeEstimates && kruskalEpsilon)
+  - name: etaLower
+    title: Eta lower CI
+    type: number
+    visible: (kruskalEffectSizeEstimates && kruskalEta)
+  - name: etaUpper
+    title: Eta upper CI
+    type: number
+    visible: (kruskalEffectSizeEstimates && kruskalEta)
+- name: nonparametricComparisons
+  title: Nonparametric Comparisons
+  type: Table
+  visible: true
+  columns:
+  - name: term
+    title: Factor / Group
+    type: text
+  - name: comparison
+    title: Comparison
+    type: text
+  - name: test
+    title: Test
+    type: text
+  - name: statistic
+    title: z / t
+    type: number
+  - name: df
+    title: df
+    type: number
+  - name: rankA
+    title: Rank I
+    type: number
+  - name: rankB
+    title: Rank J
+    type: number
+  - name: rb
+    title: Rank-biserial r
+    type: number
+  - name: p
+    title: p
+    type: number
+    format: zto,pvalue
+  - name: pBonf
+    title: p Bonferroni
+    type: number
+    format: zto,pvalue
+  - name: pHolm
+    title: p Holm
+    type: number
+    format: zto,pvalue
+- name: qqPlot
+  title: Q-Q Plot of Residuals
+  type: Image
+  renderFun: .qqPlot
+  width: 640
+  height: 440
+  visible: (qqPlot)
+- name: residualPlot
+  title: Residual Plot
+  type: Image
+  renderFun: .residualPlot
+  width: 640
+  height: 440
+  visible: (residualPlot)
+- name: descriptivePlot
+  title: Descriptive Plot
+  type: Image
+  renderFun: .descriptivePlot
+  width: 640
+  height: 440
+  visible: true
+- name: barPlot
+  title: Bar Plot
+  type: Image
+  renderFun: .barPlot
+  width: 640
+  height: 440
+  visible: true
+- name: raincloudPlot
+  title: Raincloud Plot
+  type: Image
+  renderFun: .raincloudPlot
+  width: 640
+  height: 440
+  visible: true
+- name: savedColumns
+  title: Saved Columns
+  type: Html
+- name: apa
+  title: APA Report
+  type: Html
+  visible: (apaReport)
+- name: reproducibility
+  title: Reproducible R Syntax
+  type: Html
+  visible: (showSyntax)
+- name: about
+  title: About and Citation
+  type: Html
+- name: residsOV
+  title: Residuals
+  type: Output
+  varTitle: Residuals
+  measureType: continuous
+  clearWith:
+  - dependent
+  - fixedFactors
+  - randomFactors
+  - covariates
+  - wlsWeights
+  - descriptives
+  - effectSizeEstimates
+  - effectSizeOmegaSquared
+  - effectSizePartialOmegaSquared
+  - effectSizeEtaSquared
+  - effectSizePartialEtaSquared
+  - effectSizeCi
+  - effectSizeCiLevel
+  - vovkSellke
+  - sumOfSquares
+  - homogeneityTests
+  - homogeneityCorrectionNone
+  - homogeneityCorrectionBrown
+  - homogeneityCorrectionWelch
+  - qqPlot
+  - qqPlotCi
+  - qqPlotCiLevel
+  - contrastType
+  - contrastCi
+  - contrastCiLevel
+  - contrastEffectSize
+  - restrictedSyntax
+  - restrictedInterceptInclusion
+  - restrictedAvailableCoefficients
+  - restrictedModelSummaryForAllModels
+  - restrictedMarginalMeanForAllModels
+  - restrictedInformedHypothesisTestForAllModels
+  - restrictedModelComparison
+  - restrictedModelComparisonWeights
+  - restrictedModelComparisonReference
+  - restrictedModelComparisonMatrix
+  - restrictedModelComparisonCoefficients
+  - restrictedModelComparisonCoefficientsHighlight
+  - restrictedHeterogeneityCorrection
+  - restrictedBootstrap
+  - restrictedBootstrapSamples
+  - restrictedBootstrapCiLevel
+  - restrictedMarginalMeanTerms
+  - postHocTerms
+  - postHocTypeStandard
+  - postHocTypeStandardBootstrap
+  - postHocTypeStandardBootstrapSamples
+  - postHocTypeStandardEffectSize
+  - postHocConditionalTable
+  - postHocTypeGames
+  - postHocTypeDunnet
+  - postHocCorrectionTukey
+  - postHocCorrectionScheffe
+  - postHocCorrectionBonferroni
+  - postHocCorrectionHolm
+  - postHocCorrectionSidak
+  - postHocCorrectionFdr
+  - postHocCi
+  - postHocCiLevel
+  - postHocSignificanceFlag
+  - postHocLetterTable
+  - postHocLetterAlpha
+  - descriptivePlotHorizontalAxis
+  - descriptivePlotSeparateLines
+  - descriptivePlotSeparatePlot
+  - descriptivePlotErrorBar
+  - descriptivePlotErrorBarType
+  - descriptivePlotCiLevel
+  - barPlotHorizontalAxis
+  - barPlotSeparatePlots
+  - barPlotErrorBars
+  - barPlotErrorBarType
+  - barPlotCiInterval
+  - barPlotHorizontalZeroFix
+  - rainCloudHorizontalAxis
+  - rainCloudSeparatePlots
+  - rainCloudHorizontalDisplay
+  - marginalMeanTerms
+  - marginalMeanBootstrap
+  - marginalMeanBootstrapSamples
+  - marginalMeanComparedToZero
+  - marginalMeanCiCorrection
+  - simpleMainEffectFactor
+  - simpleMainEffectModeratorFactorOne
+  - simpleMainEffectModeratorFactorTwo
+  - kruskalWallisFactors
+  - kruskalEffectSizeEstimates
+  - kruskalEpsilon
+  - kruskalEta
+  - kruskalCiLevel
+  - postHocTypeDunn
+  - residualsSavedToData
+  - residualsSavedToDataColumn
+  - residualsSavedToDataType
+  - predictionsSavedToData
+  - predictionsSavedToDataColumn
+  - automaticModel
+  - modelTerms
+  - simpleEffectSizeEstimates
+  - simpleEffectSizePartialOmegaSquared
+  - simpleEffectSizePartialEtaSquared
+  - simpleEffectSizeCi
+  - simpleEffectSizeCiLevel
+  - simpleEffectsPostHoc
+  - marginalMeansPairwise
+  - residualPlot
+  - apaReport
+  - showSyntax
+  - contrastSyntax
+  - contrastFactors
+  - simpleMainEffectErrorTermPooled
+- name: predictOV
+  title: Predicted values
+  type: Output
+  varTitle: Predicted values
+  measureType: continuous
+  clearWith:
+  - dependent
+  - fixedFactors
+  - randomFactors
+  - covariates
+  - wlsWeights
+  - descriptives
+  - effectSizeEstimates
+  - effectSizeOmegaSquared
+  - effectSizePartialOmegaSquared
+  - effectSizeEtaSquared
+  - effectSizePartialEtaSquared
+  - effectSizeCi
+  - effectSizeCiLevel
+  - vovkSellke
+  - sumOfSquares
+  - homogeneityTests
+  - homogeneityCorrectionNone
+  - homogeneityCorrectionBrown
+  - homogeneityCorrectionWelch
+  - qqPlot
+  - qqPlotCi
+  - qqPlotCiLevel
+  - contrastType
+  - contrastCi
+  - contrastCiLevel
+  - contrastEffectSize
+  - restrictedSyntax
+  - restrictedInterceptInclusion
+  - restrictedAvailableCoefficients
+  - restrictedModelSummaryForAllModels
+  - restrictedMarginalMeanForAllModels
+  - restrictedInformedHypothesisTestForAllModels
+  - restrictedModelComparison
+  - restrictedModelComparisonWeights
+  - restrictedModelComparisonReference
+  - restrictedModelComparisonMatrix
+  - restrictedModelComparisonCoefficients
+  - restrictedModelComparisonCoefficientsHighlight
+  - restrictedHeterogeneityCorrection
+  - restrictedBootstrap
+  - restrictedBootstrapSamples
+  - restrictedBootstrapCiLevel
+  - restrictedMarginalMeanTerms
+  - postHocTerms
+  - postHocTypeStandard
+  - postHocTypeStandardBootstrap
+  - postHocTypeStandardBootstrapSamples
+  - postHocTypeStandardEffectSize
+  - postHocConditionalTable
+  - postHocTypeGames
+  - postHocTypeDunnet
+  - postHocCorrectionTukey
+  - postHocCorrectionScheffe
+  - postHocCorrectionBonferroni
+  - postHocCorrectionHolm
+  - postHocCorrectionSidak
+  - postHocCorrectionFdr
+  - postHocCi
+  - postHocCiLevel
+  - postHocSignificanceFlag
+  - postHocLetterTable
+  - postHocLetterAlpha
+  - descriptivePlotHorizontalAxis
+  - descriptivePlotSeparateLines
+  - descriptivePlotSeparatePlot
+  - descriptivePlotErrorBar
+  - descriptivePlotErrorBarType
+  - descriptivePlotCiLevel
+  - barPlotHorizontalAxis
+  - barPlotSeparatePlots
+  - barPlotErrorBars
+  - barPlotErrorBarType
+  - barPlotCiInterval
+  - barPlotHorizontalZeroFix
+  - rainCloudHorizontalAxis
+  - rainCloudSeparatePlots
+  - rainCloudHorizontalDisplay
+  - marginalMeanTerms
+  - marginalMeanBootstrap
+  - marginalMeanBootstrapSamples
+  - marginalMeanComparedToZero
+  - marginalMeanCiCorrection
+  - simpleMainEffectFactor
+  - simpleMainEffectModeratorFactorOne
+  - simpleMainEffectModeratorFactorTwo
+  - kruskalWallisFactors
+  - kruskalEffectSizeEstimates
+  - kruskalEpsilon
+  - kruskalEta
+  - kruskalCiLevel
+  - postHocTypeDunn
+  - residualsSavedToData
+  - residualsSavedToDataColumn
+  - residualsSavedToDataType
+  - predictionsSavedToData
+  - predictionsSavedToDataColumn
+  - automaticModel
+  - modelTerms
+  - simpleEffectSizeEstimates
+  - simpleEffectSizePartialOmegaSquared
+  - simpleEffectSizePartialEtaSquared
+  - simpleEffectSizeCi
+  - simpleEffectSizeCiLevel
+  - simpleEffectsPostHoc
+  - marginalMeansPairwise
+  - residualPlot
+  - apaReport
+  - showSyntax
+  - contrastSyntax
+  - contrastFactors
+  - simpleMainEffectErrorTermPooled

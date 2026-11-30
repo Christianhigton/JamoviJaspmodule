@@ -91,27 +91,18 @@
       </div>
       <div class="card">
         <h3>JASP Enhanced Repeated Measures ANOVA</h3>
-        <p>Wide-format repeated-measures ANOVA using selected cells as one within-subject factor, with repeated-measures contrasts, plots, post hoc tests, Friedman fallback, and subject-level output columns.</p>
+        <p>Multiple within-subject factors with a dynamic cell grid, between-subject factors, covariates, contrasts, simple effects, plots, post hoc tests, Friedman follow-ups, and subject-level output columns.</p>
       </div>
     </div>
 
     <h2>Install</h2>
     <p>Build artifact:</p>
-    <pre><code>jaspEnhancedAnova_0.1.0.jmo</code></pre>
-    <p>For local manual install on this machine:</p>
-    <pre><code>unzip -q jaspEnhancedAnova_0.1.0.jmo -d /private/tmp/jaspEnhancedAnova-install
-ditto /private/tmp/jaspEnhancedAnova-install/jaspEnhancedAnova \
-  "$HOME/Library/Application Support/jamovi/modules/jaspEnhancedAnova"</code></pre>
-    <p>Fully quit and reopen jamovi after installing.</p>
+    <pre><code>jaspEnhancedAnova_0.2.0.jmo</code></pre>
+    <p>In jamovi, choose Modules → Manage installed → Install a module and select the file. Restart jamovi if an older version was loaded. The current artifact targets Windows x64, jamovi 2.7.41.</p>
 
     <h2>Build</h2>
-    <pre><code>cd jaspEnhancedAnova
-'/Library/Frameworks/R.framework/Versions/4.4-arm64/Resources/library/node/node-darwin/bin/node' \
-  '/Library/Frameworks/R.framework/Versions/4.4-arm64/Resources/library/jmvtools/node_modules/jamovi-compiler/index.js' \
-  --build '.' \
-  --home '/Applications/jamovi.app' \
-  --assume-app-version '2.7.0' \
-  --jmo '../jaspEnhancedAnova_0.1.0.jmo'</code></pre>
+    <pre><code>python scripts/build.py</code></pre>
+    <p>See DEPLOYMENT.md for dependencies, runtime settings, tests, and isolated GUI acceptance. The feature inventory documents verification limits against the JASP 0.99.0 reference.</p>
 
     <h2>Attribution</h2>
     <p>This module adapts functionality from open-source JASP analyses while providing a jamovi-native user experience.</p>

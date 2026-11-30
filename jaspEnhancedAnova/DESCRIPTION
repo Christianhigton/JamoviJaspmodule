@@ -1,14 +1,17 @@
 Package: jaspEnhancedAnova
 Type: Package
 Title: JASP Enhanced ANOVA for jamovi
-Version: 0.1.0
+Version: 0.2.0
 Author: JASP Team; jamovi module adaptation contributors
 Maintainer: jamovi module adaptation contributors <maintainer@example.org>
-Description: jamovi-native ANOVA module scaffold for adapting the open-source
-    JASP ANOVA analyses while preserving JASP analytical functionality,
-    options, outputs, diagnostics, plots, Bayesian workflows, and attribution.
+Description: Native jamovi interfaces for classical factorial and repeated
+    measures ANOVA, contrasts, simple effects, marginal means, diagnostics,
+    nonparametric follow-ups, and order-restricted hypotheses, verified against
+    numerical reference cases from the open-source JASP ANOVA module.
 License: GPL (>= 2)
 Encoding: UTF-8
 LazyData: true
-Imports: jmvcore (>= 0.8.5), R6
-Suggests: car, emmeans, effectsize, multcomp, rstatix, afex
+Imports: jmvcore (>= 2.4.0), R6, car, afex, emmeans, effectsize, ggplot2,
+    multcomp, multcompView, PMCMRplus, sandwich, restriktor, rlang, boot
+Suggests: testthat (>= 3.0.0), yaml
+Config/testthat/edition: 3
