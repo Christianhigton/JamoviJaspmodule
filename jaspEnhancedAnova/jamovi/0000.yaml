@@ -1,7 +1,7 @@
 ---
 title: JASP Enhanced ANOVA for jamovi
 name: jaspEnhancedAnova
-version: 0.2.0
+version: 0.3.0
 jms: '1.0'
 authors:
   - JASP Team; jamovi module adaptation contributors
@@ -33,6 +33,15 @@ analyses:
       between-subject factors, covariates, sphericity corrections, contrasts,
       marginal means, simple effects, plots, Friedman follow-ups, and GORICA
       order restrictions.
+  - title: JASP Enhanced ANCOVA
+    name: enhancedAncova
+    ns: jaspEnhancedAnova
+    category: analyses
+    menuGroup: JASP Enhanced ANOVA
+    menuTitle: ANCOVA
+    description: >-
+      Classical ANCOVA with covariates, model terms, adjusted means, simple
+      effects, contrasts, diagnostic plots, and order restrictions.
 usesNative: true
 minApp: 2.7.41
 

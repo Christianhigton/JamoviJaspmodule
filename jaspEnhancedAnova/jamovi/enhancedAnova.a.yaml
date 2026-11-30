@@ -2,7 +2,7 @@ name: enhancedAnova
 title: JASP Enhanced ANOVA
 menuGroup: JASP Enhanced ANOVA
 menuTitle: ANOVA
-version: 0.2.0
+version: 0.3.0
 jas: '1.2'
 description:
   main: Classical factorial ANOVA with covariates, Type I/II/III sums of squares, contrasts, post hoc tests, marginal

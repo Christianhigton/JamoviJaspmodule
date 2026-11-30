@@ -18,7 +18,7 @@ for package in deps.iterdir():
 env = os.environ.copy()
 env['LC_ALL'] = 'English_United Kingdom.utf8'
 env['LANG'] = 'English_United Kingdom.utf8'
-mode=['--build',str(source),'--jmo',str(root/'jaspEnhancedAnova_0.2.0.jmo')]
+mode=['--build',str(source),'--jmo',str(root/'jaspEnhancedAnova_0.3.0.jmo')]
 if '--test-install' in sys.argv:
     destination=root/'build/gui-profile/AppData/Roaming/jamovi/modules'
     destination.mkdir(parents=True,exist_ok=True)
@@ -26,7 +26,7 @@ if '--test-install' in sys.argv:
 subprocess.run([str(node),str(compiler),*mode,'--home',str(home),
     '--assume-app-version','2.7.41','--skip-deps'],
     cwd=root,env=env,check=True)
-for name in ['enhancedAnova','enhancedRepeatedMeasuresAnova']:
+for name in ['enhancedAnova','enhancedRepeatedMeasuresAnova','enhancedAncova']:
     compiled=(source/'build/js'/f'{name}.src.js').read_text(encoding='utf8')
     if 'execute: function(ui) { }' in compiled:
         raise RuntimeError(f'{name}: a GUI event compiled to an empty handler')

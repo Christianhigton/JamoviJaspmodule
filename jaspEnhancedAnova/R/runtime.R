@@ -18,11 +18,12 @@
         default
     })
 }
-.je_run <- function(self,repeated=FALSE) {
+.je_run <- function(self,repeated=FALSE,ancova=FALSE) {
     o<-.je_option_values(self$options)
     tables<-c('modelSummary','descriptivesSection','effectSizesSection','assumptionsSection','contrasts','postHocSection',
         'marginalMeansSection','marginalComparisons','simpleEffectsSection','simpleComparisons','nonparametric','nonparametricComparisons','postHocGroups','contrastOrder')
     for (n in tables) .je_fill(self$results[[n]],data.frame())
+    if(ancova) .je_fill(self$results$covariateChecks,data.frame())
     for (n in c('qqPlot','residualPlot','descriptivePlot','barPlot','raincloudPlot')) {
         self$results[[n]]$setState(NULL);self$results[[n]]$setVisible(FALSE)
     }
@@ -30,17 +31,30 @@
     self$results$about$setContent(.je_about_html('https://github.com/jasp-stats/jaspAnova'))
     self$results$about$setVisible(isTRUE(o$showAbout))
     if(repeated) self$results$design$setContent('')
-    model<-tryCatch(.je_prepare(self$data,o,repeated),error=function(e)e)
+    model<-tryCatch({
+        syntaxOptions<-o
+        if(ancova) o<-.je_ancova_options(o)
+        model<-.je_prepare(self$data,o,repeated)
+        model$ancova<-ancova
+        model$syntaxOptions<-syntaxOptions
+        model
+    },error=function(e)e)
     if(inherits(model,'error')) {
         self$results$status$setContent(paste0('<p>',.je_escape(conditionMessage(model)),'</p>'))
         self$results$status$setVisible(TRUE)
         return(invisible(NULL))
     }
     notes<-new.env(parent=emptyenv());notes$messages<-character()
+    if(ancova) {
+        .je_fill(self$results$covariateChecks,.je_feature('Covariate checks',.je_covariate_checks(model),notes))
+        self$results$covariateChecks$setNote('slopes','Slope homogeneity jointly tests factor-by-covariate interactions against the additive ANCOVA model. Independence checks use observed covariates and are not a condition for randomized assignment.')
+    }
     .je_fill(self$results$modelSummary,.je_feature('ANOVA',.je_omnibus(model),notes))
     self$results$modelSummary$setNote('model',paste('Type',c('I','II','III')[model$ssType],'sums of squares.',length(model$rows),'complete subjects;',model$omitted,'omitted. Adapted from JASP; cite jamovi and JASP.'))
     if(model$repeated && length(model$covs)) self$results$modelSummary$setNote('covariates',
         'Covariates are not automatically centered. RM main effects involving covariates are evaluated at zero; marginal means use the covariate means.')
+    else if(ancova && length(model$covs)) self$results$modelSummary$setNote('covariates',
+        'Adjusted means use covariate means. Covariates are not automatically centered; main effects in models with covariate interactions are evaluated at zero.')
     else self$results$modelSummary$setNote('covariates',NULL)
     if(isTRUE(o$descriptives)) .je_fill(self$results$descriptivesSection,.je_descriptive(model))
     .je_fill(self$results$effectSizesSection,.je_feature('Effect sizes',.je_effects(model),notes))
@@ -122,9 +136,13 @@
         ' Uncorrected tests; consult the ANOVA table for selected variance or sphericity corrections.</p>')
 }
 .je_syntax <- function(model) {
-    o<-model$options;o$data<-NULL;o$residsOV<-NULL;o$predictOV<-NULL
+    o<-if(isTRUE(model$ancova) && !is.null(model$syntaxOptions)) model$syntaxOptions else model$options
+    o$data<-NULL;o$residsOV<-NULL;o$predictOV<-NULL
+    name<-if(isTRUE(model$ancova)) 'enhancedAncova' else if(model$repeated) 'enhancedRepeatedMeasuresAnova' else 'enhancedAnova'
+    entrypoint<-get0(name,mode='function',inherits=TRUE)
+    if(!is.null(entrypoint)) o<-o[intersect(names(o),names(formals(entrypoint)))]
+    else o<-Filter(function(value)!is.function(value),o)
     text<-capture.output(dput(o))
-    name<-if(model$repeated) 'enhancedRepeatedMeasuresAnova' else 'enhancedAnova'
     paste0('<pre>',.je_escape(paste0('analysis_options <- ',paste(text,collapse='\n'),'\n',
         'do.call(jaspEnhancedAnova::',name,', c(list(data = data), analysis_options))')),'</pre>')
 }

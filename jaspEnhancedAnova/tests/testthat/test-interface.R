@@ -1,5 +1,5 @@
 testthat::test_that('GUI resource names are unique and bound options exist', {
-    for(stem in c('enhancedAnova','enhancedRepeatedMeasuresAnova')) {
+    for(stem in c('enhancedAnova','enhancedRepeatedMeasuresAnova','enhancedAncova')) {
         read<-function(suffix) yaml::yaml.load(paste(readLines(file.path(module_root,'jamovi',paste0(stem,suffix)),encoding='UTF-8'),collapse='\n'))
         a<-read('.a.yaml');u<-read('.u.yaml')
         options<-vapply(a$options,`[[`,character(1),'name');seen<-character()

@@ -74,13 +74,13 @@
   <header>
     <div class="hero">
       <h1>JASP Enhanced ANOVA for jamovi</h1>
-      <p>A focused jamovi module exposing two active analyses: Classical ANOVA and Repeated Measures ANOVA.</p>
+      <p>A native jamovi module for Classical ANOVA, Repeated Measures ANOVA, and ANCOVA.</p>
     </div>
   </header>
   <main>
     <section class="notice">
       <strong>Development build.</strong>
-      This project is currently scoped to two working analyses. Other JASP ANOVA-family analyses are retained in the repository under <code>jaspEnhancedAnova/disabled/</code> and can be re-enabled later.
+      This build includes ANOVA, Repeated Measures ANOVA, and ANCOVA. Other analysis families remain outside this branch.
     </section>
 
     <h2>Active Analyses</h2>
@@ -95,9 +95,13 @@
       </div>
     </div>
 
+    <div class="card">
+      <h3>JASP Enhanced ANCOVA</h3>
+      <p>Multiple covariates, WLS, adjusted means, simple effects, covariate interaction models, regression-slope checks, and adjusted covariate plots, using the same wider native interface.</p>
+    </div>
     <h2>Install</h2>
     <p>Build artifact:</p>
-    <pre><code>jaspEnhancedAnova_0.2.0.jmo</code></pre>
+    <pre><code>jaspEnhancedAnova_0.3.0.jmo</code></pre>
     <p>In jamovi, choose Modules → Manage installed → Install a module and select the file. Restart jamovi if an older version was loaded. The current artifact targets Windows x64, jamovi 2.7.41.</p>
 
     <h2>Build</h2>

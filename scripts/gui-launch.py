@@ -33,7 +33,7 @@ if not appdata.resolve().is_relative_to(profile.resolve()):
     raise RuntimeError('Test profile did not resolve inside the workspace: '+str(appdata))
 modules=appdata/'modules';modules.mkdir(parents=True,exist_ok=True)
 if '--installed' not in sys.argv:
-    with zipfile.ZipFile(root/'jaspEnhancedAnova_0.2.0.jmo') as archive:
+    with zipfile.ZipFile(root/'jaspEnhancedAnova_0.3.0.jmo') as archive:
         archive.extractall(modules)
 log=(root/'build/gui-launch.log').open('w',encoding='utf8')
 args=[str(home/'bin/jamovi.exe'),'--remote-debugging-port=9222',
@@ -43,6 +43,11 @@ if '--data' in sys.argv:
     if not data.exists():
         subprocess.run([str(home/'Frameworks/R/bin/Rscript.exe'),str(root/'scripts/gui-data.R')],cwd=root,check=True)
     args.append(str(data))
+if '--file' in sys.argv:
+    saved=Path(sys.argv[sys.argv.index('--file')+1]).resolve()
+    if not saved.is_relative_to(root.resolve()) or not saved.is_file():
+        raise RuntimeError('The saved test file must exist inside the workspace.')
+    args.append(str(saved))
 process=subprocess.Popen(args,env=env,cwd=home/'bin',stdout=log,stderr=log,
     creationflags=subprocess.CREATE_NO_WINDOW)
 (root/'build/gui-process.txt').write_text(str(process.pid))

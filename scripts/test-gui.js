@@ -33,3 +33,12 @@ assert.deepEqual(view.postHocTerms.value(), [['Time']]);
 assert.deepEqual(handlers.designHelpers.grid([{label:'A',levels:['a','b']},{label:'B',levels:['c','d']}]),
     [['a','c'],['a','d'],['b','c'],['b','d']]);
 console.log('GUI design initialization, cell identity, factor removal, and multifactor ordering passed.');
+const ancova = Object.fromEntries(Object.entries({fixedFactors:['Group','Context'],covariates:['Age'],automaticModel:true,
+    modelTerms:'Group, Age, Group:Age',modelTermsStructured:null,modelSupplier:[],descriptiveCovariateSupplier:[],
+    descriptivePlotHorizontalAxis:'Age'}).map(([name,value])=>[name,control(value)]));
+handlers.loaded.call(context,ancova);
+assert.equal(ancova.modelTerms.value(),'');assert.equal(ancova.automaticModel.value(),false);
+assert.deepEqual(ancova.modelTermsStructured.value(),[['Group'],['Age'],['Group','Age']]);
+assert.equal(ancova.descriptivePlotHorizontalAxis.value(),'Age');
+assert.equal(ancova.descriptiveCovariateSupplier.value().length,3);
+console.log('ANCOVA legacy migration, manual terms, and covariate plot supplier passed.');

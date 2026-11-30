@@ -18,3 +18,7 @@ stopifnot(grepl('list\\(',a$reproducibility$content))
 o<-rm_options();o$postHocTerms<-list('Time');o$marginalMeanTerms<-list('Time');o$contrastType<-'repeated'
 o$simpleMainEffectFactor<-'Time';o$simpleMainEffectModeratorFactorOne<-'Group'
 b<-run(TRUE,o)
+c<-enhancedAncova(data=fixture(),dependent='Outcome',fixedFactors=c('Group','Context'),covariates='Age',
+    slopeHomogeneity=TRUE,showSyntax=TRUE,simpleMainEffectFactor='Group',simpleMainEffectModeratorFactorOne='Context')
+stopifnot(!nzchar(c$status$content),length(c$simpleEffectsSection$getRows())==2L,grepl('enhancedAncova',c$reproducibility$content))
+cat('ANCOVA completed with covariate checks and simple effects.\n')

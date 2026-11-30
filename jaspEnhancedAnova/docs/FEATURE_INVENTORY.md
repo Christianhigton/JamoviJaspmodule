@@ -1,6 +1,6 @@
 # Feature inventory and verification
 
-Scope: the two enabled classical ANOVA analyses in version 0.2.0. Reference desktop: **JASP 0.99.0**, Windows ANOVA bundle **0.96.6-release.803**. Exact provenance is in [jasp-reference.json](jasp-reference.json). The interface uses native jamovi controls and tables.
+Scope: the classical ANOVA and repeated-measures analyses, plus the dedicated ANCOVA entry in version 0.3.0. Reference desktop: **JASP 0.99.0**, Windows ANOVA bundle **0.96.6-release.803**. Exact provenance is in [jasp-reference.json](jasp-reference.json). The interface uses native jamovi controls and tables.
 
 “Implemented” describes working code and exposed controls. “Golden” means selected numerical cases were checked against independent upstream results; it does not certify all option combinations.
 
@@ -45,7 +45,7 @@ Scope: the two enabled classical ANOVA analyses in version 0.2.0. Reference desk
 
 ## Limits and alternatives
 
-- This release covers the two classical analyses. Covariate functionality is available within them. Separate ANCOVA, MANOVA, Bayesian analyses, regression, and arbitrary nested repeated designs are outside this release.
+- This release covers ANOVA, repeated-measures ANOVA, and the dedicated ANCOVA entry. MANOVA/MANCOVA, Bayesian analyses, regression, and arbitrary nested repeated designs are outside this branch; separate upstream MANCOVA work is preserved on main.
 - Custom contrasts use explicit numeric rows rather than JASP's QML grammar. An ordering table identifies each coefficient's cell.
 - Styling and export use jamovi facilities. There are no placeholder Word/PDF, teaching-mode, clipboard, leverage, Cook's-distance, or Mahalanobis controls. Use jamovi's results copy/export and dedicated diagnostic analyses where needed.
 - Rank tests use observed outcomes without adjustment for other factors, covariates, or WLS weights; the results state this.
@@ -55,3 +55,15 @@ Scope: the two enabled classical ANOVA analyses in version 0.2.0. Reference desk
 ## Reproducible checks
 
 `scripts/test.R` writes assertions and runtime versions to `build/acceptance`. `scripts/test-gui.js` checks design initialization, cell identity during reorder, stale selections, and multifactor ordering. `scripts/gui-check.py` checks the isolated running jamovi UI and captures screenshots. See [DEPLOYMENT.md](../../DEPLOYMENT.md).
+
+## Dedicated ANCOVA in 0.3.0
+
+ANCOVA shares the tested regular-model features in the table above: multiple covariates, factors, positive WLS weights, SS I/II/III, custom models including factor–covariate interactions, adjusted means, contrasts, post hoc tests, categorical simple effects with one/two moderators, bootstrap intervals, GORIC restrictions, plots, and dataset outputs. Covariates remain in simple-effect models. Adjusted means use covariate means; main effects with covariate interactions are evaluated at zero unless users center their covariates.
+
+The native GUI uses the same assignment widths as ANOVA. A continuous covariate can be the descriptive plot's horizontal axis, with categorical lines/panels. This is explicitly an adjusted model trend with confidence/SE bands, averaging unused factor levels equally. Bar/raincloud plots retain categorical axes.
+
+The opt-in regression-slope homogeneity diagnostic jointly compares the additive factorial ANCOVA model against all individual factor-by-covariate interactions. It uses the same complete cases and WLS weights. Factor–covariate independence tests use observed covariates. These are supplemental diagnostics; neither automatically changes the chosen model. Welch/Brown–Forsythe controls and experimental random-factor controls are hidden for ANCOVA, following the stable JASP workflow.
+
+The existing enhancedAncova entrypoint and comma-separated modelTerms strings remain accepted; colon-separated interactions are supported. New modelTermsStructured terms and automaticModel provide the native model builder. Valid legacy terms migrate on opening. Unsupported legacy syntax is diagnosed and must be cleared/rebuilt rather than being treated as a full model. Random-factor selections are explicitly rejected, not treated as fixed factors.
+
+Independent golden fixtures execute the pinned JASP bundle's .anovaModel function on balanced/unbalanced two-covariate data, with/without WLS and all three SS types. They also check adjusted means. Type I follows that release's model-term ordering, including its multiple-covariate ordering behavior.

@@ -2,7 +2,7 @@ name: enhancedRepeatedMeasuresAnova
 title: JASP Enhanced Repeated Measures ANOVA
 menuGroup: JASP Enhanced ANOVA
 menuTitle: Repeated Measures ANOVA
-version: 0.2.0
+version: 0.3.0
 jas: '1.2'
 description:
   main: Repeated-measures ANOVA with multiple within-subject factors, between-subject factors, covariates, sphericity

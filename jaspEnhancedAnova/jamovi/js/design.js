@@ -77,7 +77,8 @@ function syncDesign(ui) {
                 'descriptivePlotHorizontalAxis', 'descriptivePlotSeparateLines', 'descriptivePlotSeparatePlot',
                 'barPlotHorizontalAxis', 'barPlotSeparatePlots', 'rainCloudHorizontalAxis', 'rainCloudSeparatePlots',
                 'friedmanWithinFactor', 'friedmanBetweenFactor']) {
-                if (ui[name] && ui[name].value() && !allowed.has(ui[name].value())) set(ui[name], '');
+                const covariateAxis = name === 'descriptivePlotHorizontalAxis' && ui.modelTermsStructured && covariates.includes(ui[name]?.value());
+                if (ui[name] && ui[name].value() && !allowed.has(ui[name].value()) && !covariateAxis) set(ui[name], '');
             }
             for (const name of ['postHocTerms', 'marginalMeanTerms', 'restrictedMarginalMeanTerms', 'customContrastTerms']) {
                 if (ui[name] && ui[name].value())
@@ -93,6 +94,8 @@ function syncDesign(ui) {
             const allTerms = combinations(factors);
             const names = ['contrastSupplier', ...Array.from({ length: 20 }, (_, i) => `factorSupplier${i + 1}`)];
             for (const name of names) if (ui[name]) set(ui[name], factorItems);
+            if (ui.descriptiveCovariateSupplier)
+                set(ui.descriptiveCovariateSupplier, utils.valuesToItems(factors.concat(covariates), FormatDef.variable));
             for (const name of ['postHocTermsSupplier', 'marginalMeanTermsSupplier', 'restrictedMarginalMeanTermsSupplier', 'customContrastTermsSupplier'])
                 if (ui[name]) set(ui[name], utils.valuesToItems(allTerms, FormatDef.term));
             if (repeated) {
@@ -104,7 +107,20 @@ function syncDesign(ui) {
                 }
             } else {
                 set(ui.modelSupplier, utils.valuesToItems(between.concat(covariates), FormatDef.variable));
-                if (ui.automaticModel.value()) set(ui.modelTerms, betweenTerms);
+                const target = ui.modelTermsStructured || ui.modelTerms;
+                if (ui.modelTermsStructured && ui.modelTerms.value()) {
+                    const known = new Set(between.concat(covariates));
+                    const legacy = ui.modelTerms.value().split(/[,;\n\r]+/).map(term =>
+                        term.trim().split(':').map(value => value.trim().replace(/`/g, '')));
+                    if (legacy.every(term => term.length && term.every(value => known.has(value)))) {
+                        if (!(target.value() || []).length) {
+                            set(target, legacy);
+                            set(ui.automaticModel, false);
+                        }
+                        set(ui.modelTerms, '');
+                    }
+                }
+                if (ui.automaticModel.value()) set(target, betweenTerms);
             }
         } finally { this._syncingDesign = false; }
 }

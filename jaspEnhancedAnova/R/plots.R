@@ -52,6 +52,8 @@
     fs<-c(x,line,facet);fs<-fs[nzchar(fs)]
     if(anyDuplicated(fs)) stop('Use different factors for the horizontal axis, lines, and panels.',call.=FALSE)
     ids<-.je_encode(fs,model)
+    if(name=='descriptivePlot' && isTRUE(model$ancova) && ids[1] %in% model$covs)
+        return(.je_covariate_plot(model,ids,x,line,facet))
     if(!all(ids %in% c(model$factors,model$within))) stop('Plot assignments must be factors from the current design.',call.=FALSE)
     d<-.je_observations(model)
     # JASP distinguishes averaging unused RM cells from concatenating them for
@@ -132,8 +134,12 @@
     } else {
         p<-if(is.null(state$line)) ggplot2::ggplot(d,ggplot2::aes(x=.data[[state$x]],y=.data[['.mean']],group=1)) else
             ggplot2::ggplot(d,ggplot2::aes(x=.data[[state$x]],y=.data[['.mean']],colour=.data[[state$line]],group=.data[[state$line]]))
-        p<-p+ggplot2::geom_line(linewidth=.6)+ggplot2::geom_point(size=2.5)
-        if(state$error) p<-p+ggplot2::geom_errorbar(ggplot2::aes(ymin=.lower,ymax=.upper),width=.1)
+        p<-p+ggplot2::geom_line(linewidth=.6)
+        if(!isTRUE(state$trend)) p<-p+ggplot2::geom_point(size=2.5)
+        if(state$error) {
+            if(isTRUE(state$trend)) p<-p+ggplot2::geom_ribbon(ggplot2::aes(ymin=.lower,ymax=.upper),alpha=.15,colour=NA)
+            else p<-p+ggplot2::geom_errorbar(ggplot2::aes(ymin=.lower,ymax=.upper),width=.1)
+        }
     }
     if(!is.null(state$facet)) p<-p+ggplot2::facet_wrap(stats::reformulate(state$facet),labeller='label_both')
     p+ggplot2::labs(x=state$xLabel,y=state$yLabel,colour=state$lineLabel)+

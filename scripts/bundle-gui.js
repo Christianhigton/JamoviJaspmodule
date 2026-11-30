@@ -4,7 +4,7 @@ const fs = require('fs');
 const compiler = process.env.JAMOVI_COMPILER || 'C:/Users/fhigton/AppData/Local/R/win-library/4.3/jmvtools/node_modules/jamovi-compiler/index.js';
 const browserify = require(path.join(path.dirname(compiler), 'node_modules/browserify'));
 const yaml = require(path.join(path.dirname(compiler), 'node_modules/js-yaml'));
-Promise.all(['enhancedAnova', 'enhancedRepeatedMeasuresAnova'].map(name => new Promise((resolve, reject) => {
+Promise.all(['enhancedAnova', 'enhancedRepeatedMeasuresAnova', 'enhancedAncova'].map(name => new Promise((resolve, reject) => {
     const target = path.join(__dirname, '../build/gui-profile/AppData/Roaming/jamovi/modules/jaspEnhancedAnova/ui', name + '.js');
     const stream = fs.createWriteStream(target);
     browserify(path.join(__dirname, '../jaspEnhancedAnova/build/js', name + '.src.js'), { standalone: 'module' })
