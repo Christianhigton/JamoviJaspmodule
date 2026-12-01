@@ -68,6 +68,7 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
             postHocSignificanceFlag = FALSE,
             postHocLetterTable = FALSE,
             postHocLetterAlpha = 0.05,
+            descriptivePlotRmAxis = FALSE,
             descriptivePlotHorizontalAxis = NULL,
             descriptivePlotSeparateLines = NULL,
             descriptivePlotSeparatePlot = NULL,
@@ -77,6 +78,7 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
             descriptivePlotYAxisLabel = "",
             descriptivePlotErrorBarPooled = FALSE,
             normalizeErrorBarsDescriptives = TRUE,
+            barPlotRmAxis = FALSE,
             barPlotHorizontalAxis = NULL,
             barPlotSeparatePlots = NULL,
             barPlotErrorBars = TRUE,
@@ -86,6 +88,7 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
             labelYAxisTwo = "",
             usePooledStandErrorCITwo = FALSE,
             normalizeErrorBarsBarplot = TRUE,
+            rainCloudRmAxis = FALSE,
             rainCloudHorizontalAxis = NULL,
             rainCloudSeparatePlots = NULL,
             rainCloudYAxisLabel = "",
@@ -427,6 +430,10 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
                 min=0,
                 max=1,
                 default=0.05)
+            private$..descriptivePlotRmAxis <- jmvcore::OptionBool$new(
+                "descriptivePlotRmAxis",
+                descriptivePlotRmAxis,
+                default=FALSE)
             private$..descriptivePlotHorizontalAxis <- jmvcore::OptionVariable$new(
                 "descriptivePlotHorizontalAxis",
                 descriptivePlotHorizontalAxis,
@@ -483,6 +490,10 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
                 "normalizeErrorBarsDescriptives",
                 normalizeErrorBarsDescriptives,
                 default=TRUE)
+            private$..barPlotRmAxis <- jmvcore::OptionBool$new(
+                "barPlotRmAxis",
+                barPlotRmAxis,
+                default=FALSE)
             private$..barPlotHorizontalAxis <- jmvcore::OptionVariable$new(
                 "barPlotHorizontalAxis",
                 barPlotHorizontalAxis,
@@ -534,6 +545,10 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
                 "normalizeErrorBarsBarplot",
                 normalizeErrorBarsBarplot,
                 default=TRUE)
+            private$..rainCloudRmAxis <- jmvcore::OptionBool$new(
+                "rainCloudRmAxis",
+                rainCloudRmAxis,
+                default=FALSE)
             private$..rainCloudHorizontalAxis <- jmvcore::OptionVariable$new(
                 "rainCloudHorizontalAxis",
                 rainCloudHorizontalAxis,
@@ -735,6 +750,7 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
             self$.addOption(private$..postHocSignificanceFlag)
             self$.addOption(private$..postHocLetterTable)
             self$.addOption(private$..postHocLetterAlpha)
+            self$.addOption(private$..descriptivePlotRmAxis)
             self$.addOption(private$..descriptivePlotHorizontalAxis)
             self$.addOption(private$..descriptivePlotSeparateLines)
             self$.addOption(private$..descriptivePlotSeparatePlot)
@@ -744,6 +760,7 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
             self$.addOption(private$..descriptivePlotYAxisLabel)
             self$.addOption(private$..descriptivePlotErrorBarPooled)
             self$.addOption(private$..normalizeErrorBarsDescriptives)
+            self$.addOption(private$..barPlotRmAxis)
             self$.addOption(private$..barPlotHorizontalAxis)
             self$.addOption(private$..barPlotSeparatePlots)
             self$.addOption(private$..barPlotErrorBars)
@@ -753,6 +770,7 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
             self$.addOption(private$..labelYAxisTwo)
             self$.addOption(private$..usePooledStandErrorCITwo)
             self$.addOption(private$..normalizeErrorBarsBarplot)
+            self$.addOption(private$..rainCloudRmAxis)
             self$.addOption(private$..rainCloudHorizontalAxis)
             self$.addOption(private$..rainCloudSeparatePlots)
             self$.addOption(private$..rainCloudYAxisLabel)
@@ -840,6 +858,7 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
         postHocSignificanceFlag = function() private$..postHocSignificanceFlag$value,
         postHocLetterTable = function() private$..postHocLetterTable$value,
         postHocLetterAlpha = function() private$..postHocLetterAlpha$value,
+        descriptivePlotRmAxis = function() private$..descriptivePlotRmAxis$value,
         descriptivePlotHorizontalAxis = function() private$..descriptivePlotHorizontalAxis$value,
         descriptivePlotSeparateLines = function() private$..descriptivePlotSeparateLines$value,
         descriptivePlotSeparatePlot = function() private$..descriptivePlotSeparatePlot$value,
@@ -849,6 +868,7 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
         descriptivePlotYAxisLabel = function() private$..descriptivePlotYAxisLabel$value,
         descriptivePlotErrorBarPooled = function() private$..descriptivePlotErrorBarPooled$value,
         normalizeErrorBarsDescriptives = function() private$..normalizeErrorBarsDescriptives$value,
+        barPlotRmAxis = function() private$..barPlotRmAxis$value,
         barPlotHorizontalAxis = function() private$..barPlotHorizontalAxis$value,
         barPlotSeparatePlots = function() private$..barPlotSeparatePlots$value,
         barPlotErrorBars = function() private$..barPlotErrorBars$value,
@@ -858,6 +878,7 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
         labelYAxisTwo = function() private$..labelYAxisTwo$value,
         usePooledStandErrorCITwo = function() private$..usePooledStandErrorCITwo$value,
         normalizeErrorBarsBarplot = function() private$..normalizeErrorBarsBarplot$value,
+        rainCloudRmAxis = function() private$..rainCloudRmAxis$value,
         rainCloudHorizontalAxis = function() private$..rainCloudHorizontalAxis$value,
         rainCloudSeparatePlots = function() private$..rainCloudSeparatePlots$value,
         rainCloudYAxisLabel = function() private$..rainCloudYAxisLabel$value,
@@ -944,6 +965,7 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
         ..postHocSignificanceFlag = NA,
         ..postHocLetterTable = NA,
         ..postHocLetterAlpha = NA,
+        ..descriptivePlotRmAxis = NA,
         ..descriptivePlotHorizontalAxis = NA,
         ..descriptivePlotSeparateLines = NA,
         ..descriptivePlotSeparatePlot = NA,
@@ -953,6 +975,7 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
         ..descriptivePlotYAxisLabel = NA,
         ..descriptivePlotErrorBarPooled = NA,
         ..normalizeErrorBarsDescriptives = NA,
+        ..barPlotRmAxis = NA,
         ..barPlotHorizontalAxis = NA,
         ..barPlotSeparatePlots = NA,
         ..barPlotErrorBars = NA,
@@ -962,6 +985,7 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
         ..labelYAxisTwo = NA,
         ..usePooledStandErrorCITwo = NA,
         ..normalizeErrorBarsBarplot = NA,
+        ..rainCloudRmAxis = NA,
         ..rainCloudHorizontalAxis = NA,
         ..rainCloudSeparatePlots = NA,
         ..rainCloudYAxisLabel = NA,
@@ -1006,6 +1030,8 @@ enhancedRepeatedMeasuresAnovaResults <- if (requireNamespace("jmvcore", quietly=
         plots = function() private$.items[["plots"]],
         qqPlot = function() private$.items[["qqPlot"]],
         residualPlot = function() private$.items[["residualPlot"]],
+        descriptivePlot = function() private$.items[["descriptivePlot"]],
+        barPlot = function() private$.items[["barPlot"]],
         raincloudPlot = function() private$.items[["raincloudPlot"]],
         savedColumns = function() private$.items[["savedColumns"]],
         residsOV = function() private$.items[["residsOV"]],
@@ -1030,51 +1056,116 @@ enhancedRepeatedMeasuresAnovaResults <- if (requireNamespace("jmvcore", quietly=
                 options=options,
                 name="design",
                 title="Repeated Measures Design"))
-            self$add(jmvcore::Html$new(
-                options=options,
-                name="modelSummary",
-                title="Model Summary"))
-            self$add(jmvcore::Html$new(
-                options=options,
-                name="descriptivesSection",
-                title="Descriptive Statistics",
-                visible="(descriptives)"))
-            self$add(jmvcore::Html$new(
-                options=options,
-                name="effectSizesSection",
-                title="Effect Sizes"))
-            self$add(jmvcore::Html$new(
-                options=options,
-                name="assumptionsSection",
-                title="Assumption Checks"))
-            self$add(jmvcore::Html$new(
-                options=options,
-                name="contrasts",
-                title="Repeated Measures Contrasts"))
-            self$add(jmvcore::Html$new(
-                options=options,
-                name="orderRestrictions",
-                title="Bayesian and Order Restricted Hypotheses"))
-            self$add(jmvcore::Html$new(
-                options=options,
-                name="postHocSection",
-                title="Post Hoc Tests"))
-            self$add(jmvcore::Html$new(
-                options=options,
-                name="marginalMeansSection",
-                title="Estimated Marginal Means"))
-            self$add(jmvcore::Html$new(
-                options=options,
-                name="simpleEffectsSection",
-                title="Simple Main Effects"))
-            self$add(jmvcore::Html$new(
-                options=options,
-                name="nonparametric",
-                title="Nonparametric Repeated Measures"))
-            self$add(jmvcore::Html$new(
-                options=options,
-                name="plots",
-                title="Plots"))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="modelSummary",
+                            title="Model Summary")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="descriptivesSection",
+                            title="Descriptive Statistics")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="effectSizesSection",
+                            title="Effect Sizes")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="assumptionsSection",
+                            title="Assumption Checks")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="contrasts",
+                            title="Repeated Measures Contrasts")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="orderRestrictions",
+                            title="Bayesian and Order Restricted Hypotheses")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="postHocSection",
+                            title="Post Hoc Tests")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="marginalMeansSection",
+                            title="Estimated Marginal Means")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="simpleEffectsSection",
+                            title="Simple Main Effects")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="nonparametric",
+                            title="Nonparametric Repeated Measures")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="plots",
+                            title="Plots")}))$new(options=options))
             self$add(jmvcore::Image$new(
                 options=options,
                 name="qqPlot",
@@ -1087,13 +1178,31 @@ enhancedRepeatedMeasuresAnovaResults <- if (requireNamespace("jmvcore", quietly=
                 options=options,
                 name="residualPlot",
                 title="Residual Plot",
+                visible=FALSE,
                 width=520,
                 height=420,
                 renderFun=".residualPlot"))
             self$add(jmvcore::Image$new(
                 options=options,
+                name="descriptivePlot",
+                title="Descriptive Plot",
+                visible=FALSE,
+                width=560,
+                height=420,
+                renderFun=".descriptivePlot"))
+            self$add(jmvcore::Image$new(
+                options=options,
+                name="barPlot",
+                title="Bar Plot",
+                visible=FALSE,
+                width=560,
+                height=420,
+                renderFun=".barPlot"))
+            self$add(jmvcore::Image$new(
+                options=options,
                 name="raincloudPlot",
                 title="Raincloud Plot",
+                visible=FALSE,
                 width=640,
                 height=440,
                 renderFun=".raincloudPlot"))
@@ -1152,7 +1261,7 @@ enhancedRepeatedMeasuresAnovaBase <- if (requireNamespace("jmvcore", quietly=TRU
             super$initialize(
                 package = "jaspEnhancedAnova",
                 name = "enhancedRepeatedMeasuresAnova",
-                version = c(0,1,4),
+                version = c(0,3,0),
                 options = options,
                 results = enhancedRepeatedMeasuresAnovaResults$new(options=options),
                 data = data,
@@ -1235,6 +1344,7 @@ enhancedRepeatedMeasuresAnovaBase <- if (requireNamespace("jmvcore", quietly=TRU
 #' @param postHocSignificanceFlag .
 #' @param postHocLetterTable .
 #' @param postHocLetterAlpha .
+#' @param descriptivePlotRmAxis .
 #' @param descriptivePlotHorizontalAxis .
 #' @param descriptivePlotSeparateLines .
 #' @param descriptivePlotSeparatePlot .
@@ -1244,6 +1354,7 @@ enhancedRepeatedMeasuresAnovaBase <- if (requireNamespace("jmvcore", quietly=TRU
 #' @param descriptivePlotYAxisLabel .
 #' @param descriptivePlotErrorBarPooled .
 #' @param normalizeErrorBarsDescriptives .
+#' @param barPlotRmAxis .
 #' @param barPlotHorizontalAxis .
 #' @param barPlotSeparatePlots .
 #' @param barPlotErrorBars .
@@ -1253,6 +1364,7 @@ enhancedRepeatedMeasuresAnovaBase <- if (requireNamespace("jmvcore", quietly=TRU
 #' @param labelYAxisTwo .
 #' @param usePooledStandErrorCITwo .
 #' @param normalizeErrorBarsBarplot .
+#' @param rainCloudRmAxis .
 #' @param rainCloudHorizontalAxis .
 #' @param rainCloudSeparatePlots .
 #' @param rainCloudYAxisLabel .
@@ -1278,19 +1390,10 @@ enhancedRepeatedMeasuresAnovaBase <- if (requireNamespace("jmvcore", quietly=TRU
 #' \tabular{llllll}{
 #'   \code{results$status} \tab \tab \tab \tab \tab a html \cr
 #'   \code{results$design} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$modelSummary} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$descriptivesSection} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$effectSizesSection} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$assumptionsSection} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$contrasts} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$orderRestrictions} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$postHocSection} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$marginalMeansSection} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$simpleEffectsSection} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$nonparametric} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$plots} \tab \tab \tab \tab \tab a html \cr
 #'   \code{results$qqPlot} \tab \tab \tab \tab \tab an image \cr
 #'   \code{results$residualPlot} \tab \tab \tab \tab \tab an image \cr
+#'   \code{results$descriptivePlot} \tab \tab \tab \tab \tab an image \cr
+#'   \code{results$barPlot} \tab \tab \tab \tab \tab an image \cr
 #'   \code{results$raincloudPlot} \tab \tab \tab \tab \tab an image \cr
 #'   \code{results$savedColumns} \tab \tab \tab \tab \tab a html \cr
 #'   \code{results$residsOV} \tab \tab \tab \tab \tab an output \cr
@@ -1367,6 +1470,7 @@ enhancedRepeatedMeasuresAnova <- function(
     postHocSignificanceFlag = FALSE,
     postHocLetterTable = FALSE,
     postHocLetterAlpha = 0.05,
+    descriptivePlotRmAxis = FALSE,
     descriptivePlotHorizontalAxis = NULL,
     descriptivePlotSeparateLines = NULL,
     descriptivePlotSeparatePlot = NULL,
@@ -1376,6 +1480,7 @@ enhancedRepeatedMeasuresAnova <- function(
     descriptivePlotYAxisLabel = "",
     descriptivePlotErrorBarPooled = FALSE,
     normalizeErrorBarsDescriptives = TRUE,
+    barPlotRmAxis = FALSE,
     barPlotHorizontalAxis = NULL,
     barPlotSeparatePlots = NULL,
     barPlotErrorBars = TRUE,
@@ -1385,6 +1490,7 @@ enhancedRepeatedMeasuresAnova <- function(
     labelYAxisTwo = "",
     usePooledStandErrorCITwo = FALSE,
     normalizeErrorBarsBarplot = TRUE,
+    rainCloudRmAxis = FALSE,
     rainCloudHorizontalAxis = NULL,
     rainCloudSeparatePlots = NULL,
     rainCloudYAxisLabel = "",
@@ -1530,6 +1636,7 @@ enhancedRepeatedMeasuresAnova <- function(
         postHocSignificanceFlag = postHocSignificanceFlag,
         postHocLetterTable = postHocLetterTable,
         postHocLetterAlpha = postHocLetterAlpha,
+        descriptivePlotRmAxis = descriptivePlotRmAxis,
         descriptivePlotHorizontalAxis = descriptivePlotHorizontalAxis,
         descriptivePlotSeparateLines = descriptivePlotSeparateLines,
         descriptivePlotSeparatePlot = descriptivePlotSeparatePlot,
@@ -1539,6 +1646,7 @@ enhancedRepeatedMeasuresAnova <- function(
         descriptivePlotYAxisLabel = descriptivePlotYAxisLabel,
         descriptivePlotErrorBarPooled = descriptivePlotErrorBarPooled,
         normalizeErrorBarsDescriptives = normalizeErrorBarsDescriptives,
+        barPlotRmAxis = barPlotRmAxis,
         barPlotHorizontalAxis = barPlotHorizontalAxis,
         barPlotSeparatePlots = barPlotSeparatePlots,
         barPlotErrorBars = barPlotErrorBars,
@@ -1548,6 +1656,7 @@ enhancedRepeatedMeasuresAnova <- function(
         labelYAxisTwo = labelYAxisTwo,
         usePooledStandErrorCITwo = usePooledStandErrorCITwo,
         normalizeErrorBarsBarplot = normalizeErrorBarsBarplot,
+        rainCloudRmAxis = rainCloudRmAxis,
         rainCloudHorizontalAxis = rainCloudHorizontalAxis,
         rainCloudSeparatePlots = rainCloudSeparatePlots,
         rainCloudYAxisLabel = rainCloudYAxisLabel,

@@ -200,28 +200,56 @@ enhancedManovaResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cl
                 options=options,
                 name="status",
                 title="Implementation Status"))
-            self$add(jmvcore::Html$new(
-                options=options,
-                name="modelSummary",
-                title="Model Summary"))
-            self$add(jmvcore::Html$new(
-                options=options,
-                name="multivariateTests",
-                title="Multivariate Tests"))
-            self$add(jmvcore::Html$new(
-                options=options,
-                name="univariateTables",
-                title="Univariate Follow-up Tables",
-                visible="(anovaTables)"))
-            self$add(jmvcore::Html$new(
-                options=options,
-                name="descriptivesSection",
-                title="Descriptive Statistics",
-                visible="(descriptives)"))
-            self$add(jmvcore::Html$new(
-                options=options,
-                name="assumptionsSection",
-                title="Assumption Checks"))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="modelSummary",
+                            title="Model Summary")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="multivariateTests",
+                            title="Multivariate Tests")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="univariateTables",
+                            title="Univariate Follow-up Tables")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="descriptivesSection",
+                            title="Descriptive Statistics")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="assumptionsSection",
+                            title="Assumption Checks")}))$new(options=options))
             self$add(jmvcore::Html$new(
                 options=options,
                 name="apa",
@@ -244,7 +272,7 @@ enhancedManovaBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class
             super$initialize(
                 package = "jaspEnhancedAnova",
                 name = "enhancedManova",
-                version = c(0,1,4),
+                version = c(0,3,0),
                 options = options,
                 results = enhancedManovaResults$new(options=options),
                 data = data,
@@ -285,11 +313,6 @@ enhancedManovaBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class
 #' @return A results object containing:
 #' \tabular{llllll}{
 #'   \code{results$status} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$modelSummary} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$multivariateTests} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$univariateTables} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$descriptivesSection} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$assumptionsSection} \tab \tab \tab \tab \tab a html \cr
 #'   \code{results$apa} \tab \tab \tab \tab \tab a html \cr
 #'   \code{results$reproducibility} \tab \tab \tab \tab \tab a html \cr
 #'   \code{results$about} \tab \tab \tab \tab \tab a html \cr

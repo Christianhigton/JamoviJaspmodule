@@ -78,23 +78,21 @@ enhancedManovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
                 "; <code>mvnormtest</code> (multivariate normality) - ", if (requireNamespace("mvnormtest", quietly = TRUE)) "installed" else "<strong>missing; residual Shapiro fallback used</strong>",
                 ".</p>"
             ))
-            self$results$modelSummary$setContent(.je_manova_model_html(formula, nrow(dat), deps, all_factors, covs))
-            self$results$multivariateTests$setContent(.je_manova_tests_html(tests))
-            self$results$univariateTables$setContent(univ)
-            self$results$descriptivesSection$setContent(desc)
-            self$results$assumptionsSection$setContent(assumptions)
-            self$results$apa$setContent(apa)
+            .je_fill(self$results$modelSummary, .je_manova_model_html(formula, nrow(dat), deps, all_factors, covs))
+            .je_fill(self$results$multivariateTests, .je_manova_tests_html(tests))
+            .je_fill(self$results$univariateTables, univ)
+            .je_fill(self$results$descriptivesSection, desc)
+            .je_fill(self$results$assumptionsSection, assumptions)
+            .je_fill(self$results$apa, apa)
             self$results$reproducibility$setContent(.je_repro_html(formula, self$options))
         },
 
         .setPending = function(reason) {
-            self$results$modelSummary$setContent(paste0("<p>", .je_escape(reason), "</p>"))
-            self$results$multivariateTests$setContent(paste0("<p>", .je_escape(reason), "</p>"))
-            self$results$univariateTables$setContent(paste0("<p>", .je_escape(reason), "</p>"))
-            self$results$descriptivesSection$setContent(paste0("<p>", .je_escape(reason), "</p>"))
-            self$results$assumptionsSection$setContent(paste0("<p>", .je_escape(reason), "</p>"))
-            self$results$apa$setContent(paste0("<p>", .je_escape(reason), "</p>"))
-            self$results$reproducibility$setContent(paste0("<p>", .je_escape(reason), "</p>"))
+            for (nm in c("modelSummary", "univariateTables", "descriptivesSection",
+                         "assumptionsSection", "apa", "reproducibility"))
+                self$results[[nm]]$setVisible(FALSE)
+            .je_fill(self$results$multivariateTests, .je_table(.je_blank_row(
+                c("Test", "Term"), c("Df", "Statistic", "approx F", "num Df", "den Df", "p"))))
         }
     )
 )
@@ -145,15 +143,15 @@ enhancedManovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
             Test = test,
             Term = df$Term,
             Df = df$Df,
-            Statistic = if (!is.na(value_col)) .je_fmt(df[[value_col]]) else NA,
-            `approx F` = .je_fmt(df$`approx F`),
-            `num Df` = .je_fmt(df$`num Df`),
-            `den Df` = .je_fmt(df$`den Df`),
-            p = .je_p(df$`Pr(>F)`),
+            Statistic = if (!is.na(value_col)) .je_num(df[[value_col]]) else NA,
+            `approx F` = .je_num(df$`approx F`),
+            `num Df` = .je_num(df$`num Df`),
+            `den Df` = .je_num(df$`den Df`),
+            p = .je_num(df$`Pr(>F)`),
             check.names = FALSE
         )
         if (isTRUE(options$vovkSellke))
-            out$`VS-MPR` <- .je_fmt(.je_vovk_sellke(df$`Pr(>F)`))
+            out$`VS-MPR` <- .je_num(.je_vovk_sellke(df$`Pr(>F)`))
         rows[[length(rows) + 1]] <- out
     }
 
@@ -163,12 +161,12 @@ enhancedManovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
 .je_manova_tests_html <- function(tests) {
     if (nrow(tests) == 0)
         return("<p>No multivariate tests could be calculated.</p>")
-    .je_table_html(tests)
+    .je_table(tests)
 }
 
 .je_manova_univariate <- function(fit, options, dat, deps, ss = "III") {
     if (!isTRUE(options$anovaTables))
-        return("<p>Enable univariate ANOVA tables to show per-dependent-variable follow-up tests.</p>")
+        return(NULL)
 
     rhs     <- stats::formula(fit)[[3]]
     factors <- names(dat)[vapply(dat, is.factor, logical(1))]
@@ -178,12 +176,12 @@ enhancedManovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
         form <- stats::as.formula(call("~", as.name(dv), rhs))
         res  <- .je_fit_and_anova(form, dat, factors, NULL, ss)
         if (is.null(res$aov_tab)) next
-        chunks <- c(chunks, paste0(
+        chunks <- .je_c(chunks, .je_c(
             "<h4>Response ", .je_escape(dv), " (Type ", res$ss_type, " SS)</h4>",
-            .je_table_html(data.frame(
+            .je_table(data.frame(
                 Term = res$aov_tab$Term, Df = res$aov_tab$Df,
-                `Sum Sq` = .je_fmt(res$aov_tab$`Sum Sq`), `Mean Sq` = .je_fmt(res$aov_tab$`Mean Sq`),
-                `F value` = .je_fmt(res$aov_tab$`F value`), `Pr(>F)` = .je_p(res$aov_tab$`Pr(>F)`),
+                `Sum Sq` = .je_num(res$aov_tab$`Sum Sq`), `Mean Sq` = .je_num(res$aov_tab$`Mean Sq`),
+                `F value` = .je_num(res$aov_tab$`F value`), `Pr(>F)` = .je_num(res$aov_tab$`Pr(>F)`),
                 check.names = FALSE
             ))
         ))
@@ -191,12 +189,12 @@ enhancedManovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
     if (length(chunks) == 0)
         return("<p>Univariate follow-up tables could not be calculated.</p>")
 
-    paste(chunks, collapse = "")
+    .je_c(chunks)
 }
 
 .je_manova_descriptives <- function(dat, deps, factors, options) {
     if (!isTRUE(options$descriptives))
-        return("<p>Enable descriptive statistics to show dependent-variable summaries.</p>")
+        return(NULL)
 
     rows <- list()
     group <- if (length(factors) > 0) interaction(dat[, factors, drop = FALSE], drop = TRUE, sep = " x ") else factor("Overall")
@@ -208,32 +206,28 @@ enhancedManovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
                 Dependent = dv,
                 Group = g,
                 N = length(x),
-                Mean = .je_fmt(mean(x)),
-                SD = .je_fmt(stats::sd(x)),
+                Mean = .je_num(mean(x)),
+                SD = .je_num(stats::sd(x)),
                 check.names = FALSE
             )
         }
     }
 
-    .je_table_html(do.call(rbind, rows))
+    .je_table(do.call(rbind, rows))
 }
 
 .je_manova_assumptions <- function(dat, deps, factors, fit, options) {
     chunks <- character()
 
     if (isTRUE(options$boxMTest)) {
-        chunks <- c(chunks, .je_box_m_html(dat, deps, factors))
-    } else {
-        chunks <- c(chunks, "<p>Enable Box's M test to assess covariance homogeneity.</p>")
+        chunks <- .je_c(chunks, .je_box_m_html(dat, deps, factors))
     }
 
     if (isTRUE(options$shapiroTest)) {
-        chunks <- c(chunks, .je_multivariate_normality_html(fit, deps))
-    } else {
-        chunks <- c(chunks, "<p>Enable multivariate Shapiro-Wilk test to assess residual normality.</p>")
+        chunks <- .je_c(chunks, .je_multivariate_normality_html(fit, deps))
     }
 
-    paste(chunks, collapse = "")
+    .je_c(chunks)
 }
 
 .je_box_m_html <- function(dat, deps, factors) {
@@ -249,12 +243,12 @@ enhancedManovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
         if (!is.null(bt)) {
             out <- data.frame(
                 Test = "Box's M",
-                Statistic = .je_fmt(unname(bt$statistic)),
-                df = .je_fmt(unname(bt$parameter)),
-                p = .je_p(bt$p.value),
+                Statistic = .je_num(unname(bt$statistic)),
+                df = .je_num(unname(bt$parameter)),
+                p = .je_num(bt$p.value),
                 check.names = FALSE
             )
-            return(paste0("<h4>Covariance homogeneity</h4>", .je_table_html(out)))
+            return(.je_c("<h4>Covariance homogeneity</h4>", .je_table(out)))
         }
     }
 
@@ -264,12 +258,12 @@ enhancedManovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
 
     out <- data.frame(
         Test = "Box's M (fallback)",
-        Statistic = .je_fmt(res$statistic),
-        df = .je_fmt(res$df),
-        p = .je_p(res$p),
+        Statistic = .je_num(res$statistic),
+        df = .je_num(res$df),
+        p = .je_num(res$p),
         check.names = FALSE
     )
-    paste0("<h4>Covariance homogeneity</h4>", .je_table_html(out))
+    .je_c("<h4>Covariance homogeneity</h4>", .je_table(out))
 }
 
 .je_box_m_fallback <- function(y, group) {
@@ -307,11 +301,11 @@ enhancedManovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
         if (!is.null(mt)) {
             out <- data.frame(
                 Test = "Multivariate Shapiro-Wilk",
-                W = .je_fmt(unname(mt$statistic)),
-                p = .je_p(mt$p.value),
+                W = .je_num(unname(mt$statistic)),
+                p = .je_num(mt$p.value),
                 check.names = FALSE
             )
-            return(paste0("<h4>Residual normality</h4>", .je_table_html(out)))
+            return(.je_c("<h4>Residual normality</h4>", .je_table(out)))
         }
     }
 
@@ -322,17 +316,17 @@ enhancedManovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
         sh <- stats::shapiro.test(x)
         rows[[length(rows) + 1]] <- data.frame(
             Dependent = deps[i],
-            W = .je_fmt(unname(sh$statistic)),
-            p = .je_p(sh$p.value),
+            W = .je_num(unname(sh$statistic)),
+            p = .je_num(sh$p.value),
             check.names = FALSE
         )
     }
     if (length(rows) == 0)
         return("<p>Residual Shapiro-Wilk checks skipped (n outside 3-5000).</p>")
-    paste0(
+    .je_c(
         "<h4>Residual normality</h4>",
         "<p><em>Install <code>mvnormtest</code> for a multivariate Shapiro-Wilk test. Per-dependent-variable residual checks are shown below.</em></p>",
-        .je_table_html(do.call(rbind, rows))
+        .je_table(do.call(rbind, rows))
     )
 }
 
@@ -340,7 +334,7 @@ enhancedManovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
     data.frame(
         Item = c("Formula", "Complete cases", "Dependent variables", "Factors", "Covariates"),
         Value = c(
-            paste(deparse(formula), collapse = " "),
+            .je_unquote(paste(deparse(formula), collapse = " ")),
             n,
             paste(deps, collapse = ", "),
             if (length(factors) > 0) paste(factors, collapse = ", ") else "None",
@@ -348,7 +342,7 @@ enhancedManovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
         ),
         check.names = FALSE
     ) |>
-        .je_table_html()
+        .je_table()
 }
 
 .je_manova_apa <- function(tests, deps, factors, covs) {
@@ -362,8 +356,8 @@ enhancedManovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
         if (length(factors) > 0) paste0(", factor(s) ", .je_escape(paste(factors, collapse = ", "))) else "",
         if (length(covs) > 0) paste0(", and covariate(s) ", .je_escape(paste(covs, collapse = ", "))) else "",
         ". The first reported multivariate test was ", .je_escape(first$Test),
-        " for ", .je_escape(first$Term), ", F(", .je_escape(first$`num Df`),
-        ", ", .je_escape(first$`den Df`), ") = ", .je_escape(first$`approx F`),
-        ", p ", if (startsWith(first$p, "<")) "" else "= ", .je_escape(first$p), ".</p>"
+        " for ", .je_escape(first$Term), ", F(", .je_fmt(first$`num Df`),
+        ", ", .je_fmt(first$`den Df`), ") = ", .je_fmt(first$`approx F`),
+        ", p ", .je_p_stat(first$p), ".</p>"
     )
 }

@@ -58,7 +58,7 @@ enhancedAncovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
             desc_tab    <- .je_descriptives(dat, dep, all_factors, self$options)
             assumptions <- .je_ancova_assumptions(dat, dep, all_factors, covs, fit, self$options)
             posthoc     <- .je_posthoc(dat, dep, all_factors, fit, self$options)
-            kruskal     <- if (length(.je_chr_vec(self$options$kruskalWallisFactors)) > 0) .je_kruskal(dat, dep, all_factors, self$options) else "<p>Assign factors to the Kruskal-Wallis Test box to enable nonparametric analysis.</p>"
+            kruskal     <- if (length(.je_chr_vec(self$options$kruskalWallisFactors)) > 0) .je_kruskal(dat, dep, all_factors, self$options) else NULL
             marginal    <- .je_marginal_means(dat, dep, all_factors, covs, fit, self$options)
             simple      <- .je_simple_effects(dat, dep, all_factors, fit, self$options)
             contrast    <- .je_contrasts(dat, dep, all_factors, fit, self$options)
@@ -78,32 +78,31 @@ enhancedAncovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
                 .je_ss_note(.je_ss_type(self$options), ss_type)
             ))
 
-            self$results$modelSummary$setContent(
+            .je_fill(self$results$modelSummary,
                 .je_model_html(aov_tab, formula, n, weights, ss_type, NULL, self$options)
             )
-            self$results$descriptivesSection$setContent(.je_table_html(desc_tab))
-            self$results$effectSizesSection$setContent(.je_table_html(effect_tab))
-            self$results$assumptionsSection$setContent(assumptions)
-            self$results$contrasts$setContent(contrast)
-            self$results$orderRestrictions$setContent(
-                .je_order_restricted_full(dat, dep, all_factors, covs, fit, aov_tab, self$options)
+            .je_fill(self$results$descriptivesSection, if (isTRUE(self$options$descriptives)) .je_table(desc_tab))
+            .je_fill(self$results$effectSizesSection,
+                     .je_c(if (isTRUE(self$options$effectSizeEstimates)) .je_table(effect_tab), bootstrap))
+            .je_fill(self$results$assumptionsSection, assumptions)
+            .je_fill(self$results$contrasts, contrast)
+            .je_fill(self$results$orderRestrictions,
+                .je_order_restricted_full(dat, dep, all_factors, covs, self$options)
             )
-            self$results$postHocSection$setContent(posthoc)
-            self$results$marginalMeansSection$setContent(marginal)
-            self$results$simpleEffectsSection$setContent(simple)
-            self$results$nonparametric$setContent(kruskal)
-            self$results$plots$setContent(.je_plot_status(dat, dep, all_factors, self$options))
-            self$results$savedColumns$setContent(.je_saved_columns_html(self$options))
-            self$results$apa$setContent(paste0(apa, bootstrap))
-            self$results$teaching$setContent(.je_teaching_html(effect_tab, assumptions))
-            self$results$publication$setContent(.je_publication_html(self$options))
+            .je_fill(self$results$postHocSection, posthoc)
+            .je_fill(self$results$marginalMeansSection, marginal)
+            .je_fill(self$results$simpleEffectsSection, simple)
+            .je_fill(self$results$nonparametric, kruskal)
+            .je_setup_plots(self$results, dat, dep, all_factors, self$options)
+            .je_fill(self$results$savedColumns, .je_saved_columns_html(self$options))
+            .je_fill(self$results$apa, apa)
+            self$results$teaching$setContent(.je_teaching_html())
+            .je_fill(self$results$publication, .je_publication_html(self$options))
             self$results$reproducibility$setContent(.je_repro_html(formula, self$options))
 
             private$.plotState <- list(data = dat, dep = dep, factors = all_factors, fit = fit)
             if (isTRUE(self$options$qqPlot))
                 self$results$qqPlot$setState(private$.plotState)
-            if (!is.null(.je_chr(self$options$rainCloudHorizontalAxis)))
-                self$results$raincloudPlot$setState(private$.plotState)
 
             private$.populateOutputs(fit, row_nums)
         },
@@ -157,20 +156,15 @@ enhancedAncovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
         },
 
         .raincloudPlot = function(image, ggtheme, theme, ...) {
-            if (is.null(image$state) || !requireNamespace("ggplot2", quietly = TRUE)) return(FALSE)
-            dat     <- image$state$data
-            dep     <- image$state$dep
-            factors <- image$state$factors
-            if (length(factors) == 0) return(FALSE)
-            x <- factors[1]
-            dat[[x]] <- as.factor(dat[[x]])
-            ggplot2::ggplot(dat, ggplot2::aes(x = .data[[x]], y = .data[[dep]], fill = .data[[x]])) +
-                ggplot2::geom_violin(trim = FALSE, alpha = 0.35, colour = NA) +
-                ggplot2::geom_boxplot(width = 0.16, outlier.shape = NA, alpha = 0.65) +
-                ggplot2::geom_jitter(width = 0.08, alpha = 0.55, size = 1.6) +
-                ggplot2::labs(x = x, y = dep) +
-                ggplot2::guides(fill = "none") +
-                ggtheme
+            .je_draw_raincloud(image$state, ggtheme, theme)
+        },
+
+        .descriptivePlot = function(image, ggtheme, theme, ...) {
+            .je_draw_means(image$state, "line", ggtheme, theme)
+        },
+
+        .barPlot = function(image, ggtheme, theme, ...) {
+            .je_draw_means(image$state, "bar", ggtheme, theme)
         }
     )
 )
@@ -206,14 +200,14 @@ enhancedAncovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
                 Covariate = cov,
                 Term = int$Term,
                 df = int$Df,
-                F = .je_fmt(int$`F value`),
-                p = .je_p(int$`Pr(>F)`),
+                F = .je_num(int$`F value`),
+                p = .je_num(int$`Pr(>F)`),
                 check.names = FALSE
             )
-            chunks <- c(chunks, paste0("<h4>Factor-covariate independence: ", .je_escape(cov), "</h4>", .je_table_html(res)))
+            chunks <- .je_c(chunks, .je_c("<h4>Factor-covariate independence: ", .je_escape(cov), "</h4>", .je_table(res)))
         }
         if (length(chunks) > 0)
-            out <- paste0(out, paste(chunks, collapse = ""))
+            out <- .je_c(out, .je_c(chunks))
     }
 
     out

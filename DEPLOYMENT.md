@@ -33,7 +33,7 @@ cd /Users/christianhigton/JamoviJaspmodule/jaspEnhancedAnova
   --build '.' \
   --home '/Applications/jamovi.app' \
   --assume-app-version '2.7.0' \
-  --jmo '/Users/christianhigton/JamoviJaspmodule/jaspEnhancedAnova_0.1.4.jmo'
+  --jmo '/Users/christianhigton/JamoviJaspmodule/jaspEnhancedAnova_0.3.0.jmo'
 ```
 
 ## Manual Local Install
@@ -43,7 +43,7 @@ The jamovi binary on this machine does not accept `--install`, so install by unp
 ```sh
 cd /Users/christianhigton/JamoviJaspmodule
 rm -rf /private/tmp/jaspEnhancedAnova-install
-unzip -q jaspEnhancedAnova_0.1.4.jmo -d /private/tmp/jaspEnhancedAnova-install
+unzip -q jaspEnhancedAnova_0.3.0.jmo -d /private/tmp/jaspEnhancedAnova-install
 ditto /private/tmp/jaspEnhancedAnova-install/jaspEnhancedAnova \
   "/Users/christianhigton/Library/Application Support/jamovi/modules/jaspEnhancedAnova"
 ```

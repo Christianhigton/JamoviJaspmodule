@@ -97,6 +97,6 @@ test_that("marginal means and simple effects run", {
     r <- enhancedAnova(data = warpbreaks, dependent = "breaks", fixedFactors = c("wool", "tension"),
                        marginalMeanTerms = "tension", marginalMeanComparedToZero = TRUE,
                        simpleMainEffectFactor = "tension", simpleMainEffectModeratorFactorOne = "wool")
-    expect_true(grepl("Comparisons to zero", r$marginalMeansSection$content, fixed = TRUE))
-    expect_true(grepl("tension", r$simpleEffectsSection$content, fixed = TRUE))
+    expect_true(grepl("Comparisons to zero", section(r$marginalMeansSection), fixed = TRUE))
+    expect_true(grepl("tension", section(r$simpleEffectsSection), fixed = TRUE))
 })

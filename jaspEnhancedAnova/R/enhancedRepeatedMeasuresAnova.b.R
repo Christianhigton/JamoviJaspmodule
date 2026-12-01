@@ -4,6 +4,13 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
     inherit = enhancedRepeatedMeasuresAnovaBase,
     private = list(
         .plotState = NULL,
+        .init = function() {
+            for (p in c("descriptivePlot", "barPlot", "rainCloud")) {
+                on <- isTRUE(self$options[[paste0(p, "RmAxis")]]) ||
+                    !is.null(.je_chr(self$options[[paste0(p, "HorizontalAxis")]]))
+                self$results[[if (p == "rainCloud") "raincloudPlot" else p]]$setVisible(on)
+            }
+        },
         .run = function() {
             self$results$about$setContent(.je_about_html("https://github.com/jasp-stats/jaspAnova"))
 
@@ -91,7 +98,7 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
             assumptions  <- .je_rm_assumptions_full(long, rm_fit, sphericity_list, self$options)
 
             # Contrasts
-            contrasts_html <- .je_rm_contrasts(long, rm_levels, rm_fit$lm_fit, self$options)
+            contrasts_html <- .je_rm_contrasts(rm_fit, between, self$options)
 
             # Post hoc
             posthoc_html <- .je_rm_posthoc(long, rm_fit, between, cells, factor_list, rm_levels, self$options)
@@ -135,25 +142,25 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
                 .je_rm_design_html(cells, factor_list, between, covs,
                                    within_model_terms, between_model_terms)
             )
-            self$results$modelSummary$setContent(
+            .je_fill(self$results$modelSummary,
                 .je_rm_model_html(rm_summary, sphericity_list, self$options)
             )
-            self$results$descriptivesSection$setContent(.je_table_html(desc_tab))
-            self$results$effectSizesSection$setContent(.je_table_html(effect_tab))
-            self$results$assumptionsSection$setContent(assumptions)
-            self$results$contrasts$setContent(contrasts_html)
-            self$results$orderRestrictions$setContent(
-                .je_rm_order_restricted_full(long, rm_fit, factor_list, between, self$options)
+            .je_fill(self$results$descriptivesSection, if (isTRUE(self$options$descriptives)) .je_table(desc_tab))
+            .je_fill(self$results$effectSizesSection, if (isTRUE(self$options$effectSizeEstimates)) .je_table(effect_tab))
+            .je_fill(self$results$assumptionsSection, assumptions)
+            .je_fill(self$results$contrasts, contrasts_html)
+            .je_fill(self$results$orderRestrictions,
+                .je_rm_order_restricted_full(rm_fit, between, covs, self$options)
             )
-            self$results$postHocSection$setContent(posthoc_html)
-            self$results$marginalMeansSection$setContent(marginal_html)
-            self$results$simpleEffectsSection$setContent(simple_html)
-            self$results$nonparametric$setContent(nonpar_html)
-            self$results$plots$setContent(.je_rm_plot_status(long, self$options))
-            self$results$savedColumns$setContent(.je_rm_saved_columns_html(self$options))
-            self$results$apa$setContent(apa_html)
+            .je_fill(self$results$postHocSection, posthoc_html)
+            .je_fill(self$results$marginalMeansSection, marginal_html)
+            .je_fill(self$results$simpleEffectsSection, simple_html)
+            .je_fill(self$results$nonparametric, nonpar_html)
+            .je_rm_setup_plots(self$results, rm_fit, between, self$options)
+            .je_fill(self$results$savedColumns, .je_rm_saved_columns_html(self$options))
+            .je_fill(self$results$apa, apa_html)
             self$results$teaching$setContent(.je_rm_teaching_html(self$options))
-            self$results$publication$setContent(.je_publication_html(self$options))
+            .je_fill(self$results$publication, .je_publication_html(self$options))
             self$results$reproducibility$setContent(
                 .je_rm_repro_html(cells, factor_list, between, covs,
                                   within_model_terms, between_model_terms)
@@ -162,8 +169,6 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
             private$.plotState <- list(long = long, lm_fit = rm_fit$lm_fit)
             if (isTRUE(self$options$qqPlot))
                 self$results$qqPlot$setState(private$.plotState)
-            if (nzchar(as.character(self$options$rainCloudHorizontalAxis %||% "")))
-                self$results$raincloudPlot$setState(private$.plotState)
 
             private$.populateOutputs(rm_fit$lm_fit, long, row_nums)
         },
@@ -222,15 +227,15 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
         },
 
         .raincloudPlot = function(image, ggtheme, theme, ...) {
-            if (is.null(image$state) || !requireNamespace("ggplot2", quietly = TRUE)) return(FALSE)
-            long <- image$state$long
-            ggplot2::ggplot(long, ggplot2::aes(x = Within, y = Value, fill = Within)) +
-                ggplot2::geom_violin(trim = FALSE, alpha = 0.35, colour = NA) +
-                ggplot2::geom_boxplot(width = 0.16, outlier.shape = NA, alpha = 0.65) +
-                ggplot2::geom_jitter(width = 0.08, alpha = 0.55, size = 1.6) +
-                ggplot2::labs(x = "Repeated Measures Level", y = "Value") +
-                ggplot2::guides(fill = "none") +
-                ggtheme
+            .je_draw_raincloud(image$state, ggtheme, theme)
+        },
+
+        .descriptivePlot = function(image, ggtheme, theme, ...) {
+            .je_draw_means(image$state, "line", ggtheme, theme)
+        },
+
+        .barPlot = function(image, ggtheme, theme, ...) {
+            .je_draw_means(image$state, "bar", ggtheme, theme)
         }
     )
 )
@@ -667,22 +672,22 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
     out <- data.frame(Term = non_resid$Term, Stratum = non_resid$Stratum, stringsAsFactors = FALSE)
 
     if (isTRUE(options$effectSizeEtaSquared))
-        out$`eta squared` <- .je_fmt(ss / ss_total)
+        out$`eta squared` <- .je_num(ss / ss_total)
 
     if (isTRUE(options$effectSizePartialEtaSquared))
-        out$`partial eta squared` <- .je_fmt(ss / (ss + ss_e))
+        out$`partial eta squared` <- .je_num(ss / (ss + ss_e))
 
     # Omega squared for repeated measures (Olejnik & Algina, 2003), as in effectsize
     num <- ss - non_resid$Df * ms_e
     if (isTRUE(options$effectSizeOmegaSquared))
-        out$`omega squared` <- .je_fmt(pmax(0, num / (ss_total + ms_s)))
+        out$`omega squared` <- .je_num(pmax(0, num / (ss_total + ms_s)))
 
     if (isTRUE(options$effectSizePartialOmegaSquared))
-        out$`partial omega squared` <- .je_fmt(pmax(0,
+        out$`partial omega squared` <- .je_num(pmax(0,
             num / (ss + ifelse(within, ss_e, 0) + ss_s + ms_s)))
 
     if (isTRUE(options$effectSizeGeneralEtaSquared))
-        out$`generalized eta squared` <- .je_fmt(ss / (ss + sum(resid$`Sum Sq`)))
+        out$`generalized eta squared` <- .je_num(ss / (ss + sum(resid$`Sum Sq`)))
 
     out
 }
@@ -702,9 +707,9 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
         ci <- stats::qt(1 - alpha / 2, df = max(1, length(x) - 1)) * se
         data.frame(
             Group = g, N = length(x),
-            Mean = .je_fmt(mean(x)), SD = .je_fmt(stats::sd(x)),
-            SE = .je_fmt(se),
-            `CI lower` = .je_fmt(mean(x) - ci), `CI upper` = .je_fmt(mean(x) + ci),
+            Mean = .je_num(mean(x)), SD = .je_num(stats::sd(x)),
+            SE = .je_num(se),
+            `CI lower` = .je_num(mean(x) - ci), `CI upper` = .je_num(mean(x) + ci),
             check.names = FALSE
         )
     }))
@@ -715,17 +720,7 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
 .je_rm_assumptions_full <- function(long, rm_fit, sphericity_list, options) {
     out <- character()
 
-    # Residual normality
-    if (!is.null(rm_fit$lm_fit)) {
-        res <- stats::residuals(rm_fit$lm_fit)
-        if (length(res) >= 3 && length(res) <= 5000) {
-            sh  <- stats::shapiro.test(res)
-            out <- c(out, paste0(
-                "<p>Residual normality (Shapiro-Wilk): W = ", .je_fmt(unname(sh$statistic)),
-                ", p ", .je_p_stat(sh$p.value), ".</p>"
-            ))
-        }
-    }
+    if (!is.null(rm_fit$lm_fit)) out <- .je_normality(stats::residuals(rm_fit$lm_fit))
 
     # Sphericity — one block per effect
     corr <- if (isTRUE(options$sphericityCorrectionGreenhouseGeisser)) "greenhouseGeisser"
@@ -740,26 +735,33 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
         for (e in sphericity_list) {
             sph <- e$sphericity
             if (is.null(sph)) {
-                out <- c(out, paste0("<p>Sphericity (", .je_escape(e$effect),
+                out <- .je_c(out, paste0("<p>Sphericity (", .je_escape(e$effect),
                                      "): not applicable (≤ 2 levels).</p>"))
                 next
             }
             tested <- TRUE
-            out <- c(out, paste0(
-                "<p>Mauchly's test (", .je_escape(e$effect), "): W = ",
-                .je_fmt(sph$W), ", χ²(", sph$df, ") = ", .je_fmt(sph$chi_sq),
-                ", p ", .je_p_stat(sph$p), ".</p>",
-                "<p>GG ε = ", .je_fmt(sph$gg_eps),
-                "; HF ε = ", .je_fmt(sph$hf_eps), ".</p>"
-            ))
         }
+        if (isTRUE(options$sphericityTests))
+            out <- .je_c(out, .je_rm_sphericity_table(sphericity_list))
         if (tested)
-            out <- c(out, paste0("<p>Active correction: <strong>", corr_label, "</strong>.</p>"))
+            out <- .je_c(out, paste0("<p>Active correction: <strong>", corr_label, "</strong>.</p>"))
     } else {
-        out <- c(out, "<p>Sphericity not tested.</p>")
+        out <- .je_c(out, "<p>Sphericity not tested.</p>")
     }
 
-    paste(out, collapse = "")
+    .je_c(out)
+}
+
+.je_rm_sphericity_table <- function(sphericity_list) {
+    rows <- lapply(sphericity_list, function(e) {
+        s <- e$sphericity
+        if (is.null(s)) return(NULL)
+        data.frame(Effect = e$effect, W = .je_num(s$W), `chi-sq` = .je_num(s$chi_sq), df = .je_num(s$df),
+                   p = .je_num(s$p), `GG-eps` = s$gg_eps, `HF-eps` = s$hf_eps, check.names = FALSE)
+    })
+    rows <- rows[!vapply(rows, is.null, logical(1))]
+    if (length(rows) == 0) return(NULL)
+    .je_c("<h4>Mauchly's Test of Sphericity</h4>", .je_table(do.call(rbind, rows)))
 }
 
 # ── Model summary HTML ────────────────────────────────────────────────────────
@@ -769,17 +771,17 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
     display <- data.frame(
         Term      = corr_summary$Term,
         Stratum   = corr_summary$Stratum,
-        df        = .je_fmt(corr_summary$Df),
-        `Sum Sq`  = .je_fmt(corr_summary$`Sum Sq`),
-        `Mean Sq` = .je_fmt(corr_summary$`Mean Sq`),
-        F         = .je_fmt(corr_summary$F),
-        p         = .je_p(corr_summary$p),
+        df        = .je_num(corr_summary$Df),
+        `Sum Sq`  = .je_num(corr_summary$`Sum Sq`),
+        `Mean Sq` = .je_num(corr_summary$`Mean Sq`),
+        F         = .je_num(corr_summary$F),
+        p         = .je_num(corr_summary$p),
         check.names = FALSE
     )
 
     if (isTRUE(options$vovkSellke)) {
         vs <- .je_vovk_sellke(corr_summary$p)
-        display$`VS-MPR` <- ifelse(is.na(vs), "", .je_fmt(vs))
+        display$`VS-MPR` <- .je_num(vs)
     }
 
     corr_label <- if (isTRUE(options$sphericityCorrectionGreenhouseGeisser))
@@ -788,104 +790,8 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
         " (Huynh-Feldt corrected df)"
     else ""
 
-    # Sphericity table
-    sph_html <- if (length(sphericity_list) > 0) {
-        sph_rows <- lapply(sphericity_list, function(e) {
-            s <- e$sphericity
-            if (is.null(s)) return(NULL)
-            data.frame(
-                Effect  = e$effect,
-                W       = .je_fmt(s$W),
-                `chi-sq`= .je_fmt(s$chi_sq),
-                df      = .je_fmt(s$df),
-                p       = .je_p(s$p),
-                `GG-eps`= .je_fmt(s$gg_eps),
-                `HF-eps`= .je_fmt(s$hf_eps),
-                check.names = FALSE
-            )
-        })
-        sph_rows <- sph_rows[!vapply(sph_rows, is.null, logical(1))]
-        if (length(sph_rows) > 0)
-            paste0("<h4>Mauchly's Test of Sphericity</h4>",
-                   .je_table_html(do.call(rbind, sph_rows)))
-        else ""
-    } else ""
-
-    paste0("<p>Repeated-measures ANOVA summary, Type ", attr(rm_summary, "ss_type"), " Sum of Squares", corr_label, ".</p>",
-           .je_table_html(display), sph_html)
-}
-
-# ── Contrasts ─────────────────────────────────────────────────────────────────
-
-.je_rm_contrasts <- function(long, rm_levels, lm_fit, options) {
-    requested <- options$contrastType != "none" ||
-        isTRUE(.je_rm_option(options, "rmCustomContrasts", FALSE))
-    if (!requested) return("<p>No repeated-measures contrasts are enabled.</p>")
-
-    n    <- length(rm_levels)
-    mats <- list()
-    ct   <- as.character(options$contrastType %||% "none")
-
-    if (ct == "helmert")    mats$Helmert    <- stats::contr.helmert(n)
-    if (ct == "polynomial") mats$Polynomial <- stats::contr.poly(n)
-    if (ct == "deviation")  mats$Deviation  <- stats::contr.sum(n)
-    if (ct %in% c("difference", "repeated")) mats$Difference <- .je_contr_diff(n)
-    if (ct == "simple") {
-        mat <- matrix(0, nrow = n, ncol = n - 1)
-        for (i in seq_len(n - 1)) { mat[i, i] <- 1; mat[n, i] <- -1 }
-        mats$Simple <- mat
-    }
-
-    if (isTRUE(.je_rm_option(options, "rmCustomContrasts", FALSE))) {
-        custom <- .je_parse_custom_contrasts(.je_rm_option(options, "rmContrastSyntax", ""), n)
-        if (nrow(custom) > 0) mats$Custom <- t(custom)
-    }
-
-    if (length(mats) == 0)
-        return(paste0("<p>Enter contrast weights (", n, " values per line matching: ",
-                      .je_escape(paste(rm_levels, collapse = ", ")), ").</p>"))
-
-    means <- tapply(long$Value, long$Within, mean)
-    html  <- character()
-
-    for (name in names(mats)) {
-        mat     <- mats[[name]]
-        display <- as.data.frame(mat)
-        names(display) <- paste0("C", seq_len(ncol(display)))
-        display$Level  <- rm_levels
-        html <- c(html, paste0("<h4>", .je_escape(name), " contrast matrix</h4>",
-                               .je_table_html(display[, c("Level", setdiff(names(display), "Level")), drop = FALSE])))
-
-        # t-tests on linear combination of within-subject means
-        # Reshape to wide for paired t-tests
-        wide_val <- stats::reshape(long[, c("Subject", "Within", "Value")],
-                                   idvar = "Subject", timevar = "Within", direction = "wide")
-        val_cols <- paste0("Value.", rm_levels)
-        val_cols <- val_cols[val_cols %in% names(wide_val)]
-        if (length(val_cols) == n) {
-            tests <- lapply(seq_len(ncol(mat)), function(i) {
-                w    <- mat[, i]
-                vals <- as.numeric(as.matrix(wide_val[, val_cols, drop = FALSE]) %*% w)
-                tt   <- tryCatch(stats::t.test(vals, mu = 0), error = function(e) NULL)
-                if (is.null(tt)) return(NULL)
-                est <- sum(w * means[rm_levels])
-                data.frame(
-                    Contrast = paste0("C", i),
-                    Weights  = paste(.je_fmt(w), collapse = ", "),
-                    Estimate = .je_fmt(est),
-                    t        = .je_fmt(unname(tt$statistic)),
-                    df       = .je_fmt(unname(tt$parameter)),
-                    p        = .je_p(tt$p.value),
-                    check.names = FALSE
-                )
-            })
-            tests <- tests[!vapply(tests, is.null, logical(1))]
-            if (length(tests) > 0)
-                html <- c(html, paste0("<h4>", .je_escape(name), " contrast tests</h4>",
-                                       .je_table_html(do.call(rbind, tests))))
-        }
-    }
-    paste(html, collapse = "")
+    .je_c("<p>Repeated-measures ANOVA summary, Type ", attr(rm_summary, "ss_type"), " Sum of Squares", corr_label, ".</p>",
+           .je_table(display))
 }
 
 # Marginal means from the multivariate fit. Cells run with the last factor
@@ -906,7 +812,7 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
     between_terms <- .je_chr_vec(options$postHocTerms)
     between_terms <- between_terms[between_terms %in% between]
     if (length(rm_terms) == 0 && length(between_terms) == 0)
-        return("<p>Post hoc tests are disabled.</p>")
+        return(NULL)
     chunks  <- character()
     has_emm <- requireNamespace("emmeans", quietly = TRUE) && !is.null(rm_fit$mlm_fit)
 
@@ -929,13 +835,13 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
                                error = function(e) NULL)
                 if (!is.null(pw)) {
                     out <- .je_rm_pw_table(pw, options)
-                    chunks <- c(chunks, paste0(
+                    chunks <- .je_c(chunks, .je_c(
                         "<h4>Within-subject pairwise comparisons - ", .je_escape(term_label),
                         " (", .je_escape(adj), ")</h4>",
-                        .je_table_html(out)
+                        .je_table(out)
                     ))
                     if (isTRUE(options$postHocEffectSize))
-                        chunks <- c(chunks, .je_rm_posthoc_d(pw, long))
+                        chunks <- .je_c(chunks, .je_rm_posthoc_d(pw, long))
                 }
             }
         } else {
@@ -947,10 +853,10 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
                 error = function(e) NULL
             )
             if (!is.null(pw))
-                chunks <- c(chunks, paste0(
+                chunks <- .je_c(chunks, .je_c(
                     "<h4>Paired pairwise t-tests - ", .je_escape(term_label),
                     " (", .je_escape(adj), ") - install emmeans for full output</h4>",
-                    .je_pairwise_html(pw$p.value)
+                    .je_pairwise(pw$p.value)
                 ))
         }
     }
@@ -966,9 +872,9 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
             )
             if (!is.null(pw)) {
                 out <- .je_rm_pw_table(pw, options)
-                chunks <- c(chunks, paste0(
+                chunks <- .je_c(chunks, .je_c(
                     "<h4>Between-subjects: ", .je_escape(f), " (", .je_escape(adj), ")</h4>",
-                    .je_table_html(out)
+                    .je_table(out)
                 ))
             }
         }
@@ -989,10 +895,10 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
                 )
                 if (!is.null(pw)) {
                     out <- .je_rm_pw_table_by(pw, f, options)
-                    chunks <- c(chunks, paste0(
+                    chunks <- .je_c(chunks, .je_c(
                         "<h4>Within-subject comparisons by ", .je_escape(f),
                         " (", .je_escape(adj), ")</h4>",
-                        .je_table_html(out)
+                        .je_table(out)
                     ))
                 }
             }
@@ -1009,10 +915,10 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
                 )
                 if (!is.null(pw)) {
                     out <- .je_rm_pw_table_by(pw, factor_names, options)
-                    chunks <- c(chunks, paste0(
+                    chunks <- .je_c(chunks, .je_c(
                         "<h4>Between-subject comparisons (", .je_escape(f),
                         ") by Within-level (", .je_escape(adj), ")</h4>",
-                        .je_table_html(out)
+                        .je_table(out)
                     ))
                 }
             }
@@ -1020,24 +926,24 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
     }
 
     if (length(chunks) == 0) return("<p>No post hoc output could be calculated.</p>")
-    paste(chunks, collapse = "")
+    .je_c(chunks)
 }
 
 # Helper: format an emmeans pairwise contrast data frame into a display table
 .je_rm_pw_table <- function(pw, options) {
     out <- data.frame(
         Comparison = as.character(pw$contrast),
-        Estimate   = .je_fmt(pw$estimate),
-        SE         = .je_fmt(pw$SE),
-        df         = .je_fmt(pw$df),
-        t          = .je_fmt(pw$t.ratio),
-        p          = .je_p(pw$p.value),
+        Estimate   = .je_num(pw$estimate),
+        SE         = .je_num(pw$SE),
+        df         = .je_num(pw$df),
+        t          = .je_num(pw$t.ratio),
+        p          = .je_num(pw$p.value),
         check.names = FALSE
     )
     if (isTRUE(options$postHocSignificanceFlag))
         out$sig <- ifelse(!is.na(pw$p.value) & pw$p.value < .05, "*", "")
     if (isTRUE(options$vovkSellke))
-        out$`VS-MPR` <- .je_fmt(.je_vovk_sellke(pw$p.value))
+        out$`VS-MPR` <- .je_num(.je_vovk_sellke(pw$p.value))
     out
 }
 
@@ -1047,17 +953,17 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
     out <- data.frame(
         By         = by_vals,
         Comparison = as.character(pw$contrast),
-        Estimate   = .je_fmt(pw$estimate),
-        SE         = .je_fmt(pw$SE),
-        df         = .je_fmt(pw$df),
-        t          = .je_fmt(pw$t.ratio),
-        p          = .je_p(pw$p.value),
+        Estimate   = .je_num(pw$estimate),
+        SE         = .je_num(pw$SE),
+        df         = .je_num(pw$df),
+        t          = .je_num(pw$t.ratio),
+        p          = .je_num(pw$p.value),
         check.names = FALSE
     )
     if (isTRUE(options$postHocSignificanceFlag))
         out$sig <- ifelse(!is.na(pw$p.value) & pw$p.value < .05, "*", "")
     if (isTRUE(options$vovkSellke))
-        out$`VS-MPR` <- .je_fmt(.je_vovk_sellke(pw$p.value))
+        out$`VS-MPR` <- .je_num(.je_vovk_sellke(pw$p.value))
     out
 }
 
@@ -1078,12 +984,12 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
         diffs <- wide_v[[c1]] - wide_v[[c2]]
         d <- mean(diffs, na.rm = TRUE) / stats::sd(diffs, na.rm = TRUE)
         data.frame(Comparison = as.character(pw$contrast[i]),
-                   `Cohen's d` = .je_fmt(d), check.names = FALSE)
+                   `Cohen's d` = .je_num(d), check.names = FALSE)
     })
     rows <- rows[!vapply(rows, is.null, logical(1))]
     if (length(rows) == 0) return("")
-    paste0("<h4>Within-subject effect sizes (Cohen's d<sub>z</sub>)</h4>",
-           .je_table_html(do.call(rbind, rows)))
+    .je_c("<h4>Within-subject effect sizes (Cohen's d<sub>z</sub>)</h4>",
+           .je_table(do.call(rbind, rows)))
 }
 
 # ── Marginal means ────────────────────────────────────────────────────────────
@@ -1096,7 +1002,7 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
     between_terms <- .je_chr_vec(options$marginalMeanTerms)
     between_terms <- between_terms[between_terms %in% between]
     terms <- unique(c(rm_terms, between_terms))
-    if (length(terms) == 0) return("<p>Estimated marginal means are disabled.</p>")
+    if (length(terms) == 0) return(NULL)
 
     chunks <- character()
 
@@ -1113,16 +1019,16 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
             } else seq_len(nrow(em_df))
             out <- data.frame(
                 Level = as.character(level_text),
-                EMM   = .je_fmt(em_df$emmean),
-                SE    = .je_fmt(em_df$SE),
-                df    = .je_fmt(em_df$df),
-                Lower = .je_fmt(em_df$lower.CL),
-                Upper = .je_fmt(em_df$upper.CL),
+                EMM   = .je_num(em_df$emmean),
+                SE    = .je_num(em_df$SE),
+                df    = .je_num(em_df$df),
+                Lower = .je_num(em_df$lower.CL),
+                Upper = .je_num(em_df$upper.CL),
                 check.names = FALSE
             )
-            html <- paste0("<h4>", .je_escape(.je_rm_term_label(term)),
+            html <- .je_c("<h4>", .je_escape(.je_rm_term_label(term)),
                            "</h4><p>Estimated marginal means via <code>emmeans</code>.</p>",
-                           .je_table_html(out))
+                           .je_table(out))
 
             if (length(strsplit(term, ":", fixed = TRUE)[[1]]) == 1) {
                 adj <- .je_adjust_method(options$marginalMeanCiCorrection)
@@ -1133,41 +1039,41 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
                 if (!is.null(pw)) {
                     pw_out <- data.frame(
                         Comparison = as.character(pw$contrast),
-                        Estimate   = .je_fmt(pw$estimate),
-                        SE         = .je_fmt(pw$SE),
-                        t          = .je_fmt(pw$t.ratio),
-                        p          = .je_p(pw$p.value),
+                        Estimate   = .je_num(pw$estimate),
+                        SE         = .je_num(pw$SE),
+                        t          = .je_num(pw$t.ratio),
+                        p          = .je_num(pw$p.value),
                         check.names = FALSE
                     )
-                    html <- paste0(html, "<h4>Pairwise comparisons (", .je_escape(adj), ")</h4>",
-                                   .je_table_html(pw_out))
+                    html <- .je_c(html, "<h4>Pairwise comparisons (", .je_escape(adj), ")</h4>",
+                                   .je_table(pw_out))
                 }
             }
             if (isTRUE(options$marginalMeanComparedToZero)) {
                 cz <- as.data.frame(emmeans::test(emm, null = 0, adjust = "none"))
-                html <- paste0(html, "<h4>Comparisons to zero</h4>", .je_table_html(data.frame(
-                    Level = as.character(level_text), Estimate = .je_fmt(cz$emmean),
-                    SE = .je_fmt(cz$SE), df = .je_fmt(cz$df), t = .je_fmt(cz$t.ratio),
-                    p = .je_p(cz$p.value), check.names = FALSE
+                html <- .je_c(html, "<h4>Comparisons to zero</h4>", .je_table(data.frame(
+                    Level = as.character(level_text), Estimate = .je_num(cz$emmean),
+                    SE = .je_num(cz$SE), df = .je_num(cz$df), t = .je_num(cz$t.ratio),
+                    p = .je_num(cz$p.value), check.names = FALSE
                 )))
             }
-            chunks <- c(chunks, html)
+            chunks <- .je_c(chunks, html)
         }
         }
         if (length(chunks))
-            return(paste(chunks, collapse = ""))
+            return(.je_c(chunks))
     }
 
     # Fallback: observed means per within-level
     desc <- .je_rm_descriptives_full(long, character(), options)
-    paste0("<p><em>Estimated marginal means could not be calculated; these are observed cell means, not adjusted for covariates.</em></p>",
-           .je_table_html(desc))
+    .je_c("<p><em>Estimated marginal means could not be calculated; these are observed cell means, not adjusted for covariates.</em></p>",
+           .je_table(desc))
 }
 
 # ── Simple effects ────────────────────────────────────────────────────────────
 
 .je_rm_simple_effects <- function(long, between, options) {
-    if (!nzchar(as.character(options$simpleMainEffectFactor %||% ""))) return("<p>Simple effects analysis is disabled.</p>")
+    if (!nzchar(as.character(options$simpleMainEffectFactor %||% ""))) return(NULL)
     if (length(between) == 0)
         return("<p>Simple main effects require a between-subject moderator in this build.</p>")
     mod <- between[1]
@@ -1182,30 +1088,30 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
         tab$Term <- trimws(rownames(tab))
         rownames(tab) <- NULL
         display <- data.frame(
-            Term = tab$Term, df = .je_fmt(tab$Df),
-            `Sum Sq` = .je_fmt(tab$`Sum Sq`), `Mean Sq` = .je_fmt(tab$`Mean Sq`),
-            F = .je_fmt(tab$`F value`), p = .je_p(tab$`Pr(>F)`),
+            Term = tab$Term, df = .je_num(tab$Df),
+            `Sum Sq` = .je_num(tab$`Sum Sq`), `Mean Sq` = .je_num(tab$`Mean Sq`),
+            F = .je_num(tab$`F value`), p = .je_num(tab$`Pr(>F)`),
             check.names = FALSE
         )
-        paste0("<h4>", .je_escape(mod), " = ", .je_escape(level), "</h4>",
-               .je_table_html(display))
+        .je_c("<h4>", .je_escape(mod), " = ", .je_escape(level), "</h4>",
+               .je_table(display))
     })
-    paste(pieces, collapse = "")
+    do.call(.je_c, pieces)
 }
 
 # ── Nonparametric ─────────────────────────────────────────────────────────────
 
 .je_rm_nonparametric <- function(wide, cells, long, options) {
-    if (!nzchar(as.character(options$friedmanWithinFactor %||% ""))) return("<p>Friedman analysis is disabled.</p>")
+    if (!nzchar(as.character(options$friedmanWithinFactor %||% ""))) return(NULL)
     mat <- as.matrix(wide[, cells, drop = FALSE])
     ft  <- tryCatch(stats::friedman.test(mat), error = function(e) NULL)
     if (is.null(ft)) return("<p>Friedman test could not be run.</p>")
-    html <- paste0(
-        "<p>Friedman χ²(", ft$parameter, ") = ", .je_fmt(unname(ft$statistic)),
-        ", p ", .je_p_stat(ft$p.value), ".</p>"
-    )
+    html <- .je_c("<h4>Friedman Test</h4>", .je_table(data.frame(
+        Test = "Friedman", `χ²` = unname(ft$statistic), df = unname(ft$parameter), p = ft$p.value,
+        check.names = FALSE
+    )))
     if (isTRUE(options$conoverTest)) {
-        html <- paste0(html, "<p>Conover post hoc tests require the <code>NSM3</code> or <code>rstatix</code> package — not yet ported.</p>")
+        html <- .je_c(html, "<p>Conover post hoc tests require the <code>NSM3</code> or <code>rstatix</code> package — not yet ported.</p>")
     }
     html
 }
@@ -1296,80 +1202,6 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
            "</pre>")
 }
 
-.je_rm_order_restricted_full <- function(long, rm_fit, factor_list, between, options) {
-    syntax <- .je_rm_option(options, "orderRestrictedSyntax",
-                            .je_rm_option(options, "restrictedSyntax", ""))
-    has_syntax <- isTRUE(nzchar(trimws(as.character(syntax %||% ""))))
-    any_active <- isTRUE(.je_rm_option(options, "orderRestricted", FALSE)) ||
-                  isTRUE(.je_rm_option(options, "modelComparison", FALSE))  ||
-                  isTRUE(.je_rm_option(options, "informedHypothesisTests", FALSE)) ||
-                  has_syntax
-    if (!any_active)
-        return("<p>Bayesian / order-restricted hypothesis testing is disabled.</p>")
-
-    chunks <- character()
-
-    # Order-restricted inference via bain (uses the lm() fit)
-    if ((isTRUE(.je_rm_option(options, "orderRestricted", FALSE)) ||
-         isTRUE(.je_rm_option(options, "informedHypothesisTests", FALSE)) ||
-         has_syntax) &&
-        !is.null(rm_fit$lm_fit)) {
-        h_raw <- trimws(as.character(syntax))
-        if (nzchar(h_raw)) {
-            chunks <- c(chunks, .je_bain_analysis(rm_fit$lm_fit, options))
-        } else {
-            chunks <- c(chunks, paste0(
-                "<p><strong>Order-restricted inference (bain):</strong> enter hypothesis ",
-                "constraints in the syntax field.</p>"
-            ))
-        }
-    }
-
-    # Bayesian repeated-measures ANOVA via BayesFactor (uses whichRandom = Subject)
-    if (isTRUE(.je_rm_option(options, "modelComparison", FALSE)))
-        chunks <- c(chunks, .je_bayesian_rm_anova(long, factor_list, between, options))
-
-    paste(chunks, collapse = "")
-}
-
-.je_bayesian_rm_anova <- function(long, factor_list, between, options) {
-    if (!requireNamespace("BayesFactor", quietly = TRUE))
-        return(paste0(
-            "<p><strong>BayesFactor not installed.</strong> ",
-            "Install with <code>install.packages('BayesFactor')</code>.</p>"
-        ))
-
-    factor_names <- vapply(factor_list, function(f) f$name, character(1))
-    rhs_terms    <- c(factor_names, between, "Subject")
-    formula      <- .je_formula("Value", rhs_terms)
-
-    bf_result <- tryCatch(
-        BayesFactor::anovaBF(
-            formula       = formula,
-            data          = long,
-            whichRandom   = "Subject",
-            whichModels   = "withmain",
-            progress      = FALSE
-        ),
-        error = function(e) e
-    )
-
-    if (inherits(bf_result, "error"))
-        return(paste0("<p>BayesFactor::anovaBF failed: <em>",
-                      .je_escape(bf_result$message), "</em></p>"))
-
-    .je_bayesian_anova_html(bf_result, "Value")
-}
-
-.je_rm_plot_status <- function(long, options) {
-    enabled <- c(
-        if (isTRUE(options$qqPlot)) "Q-Q residual plot",
-        if (nzchar(as.character(options$rainCloudHorizontalAxis %||% ""))) "raincloud plot"
-    )
-    if (length(enabled) == 0) return("<p>No plot options are enabled.</p>")
-    paste0("<p>Rendered: ", .je_escape(paste(enabled, collapse = ", ")), ".</p>")
-}
-
 .je_rm_saved_columns_html <- function(options) {
     requested <- c(
         if (isTRUE(options$residualsSavedToData) && identical(as.character(options$residualsSavedToDataType %||% "raw"), "raw"))      "mean raw residuals",
@@ -1377,7 +1209,7 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
         if (isTRUE(options$residualsSavedToData) && identical(as.character(options$residualsSavedToDataType), "standard"))  "mean standardized residuals",
         if (isTRUE(options$predictionsSavedToData))                                             "mean predicted values"
     )
-    if (length(requested) == 0) return("<p>No dataset output columns requested.</p>")
+    if (length(requested) == 0) return(NULL)
     paste0("<p>Output columns (subject-level means): ",
            .je_escape(paste(requested, collapse = ", ")), ".</p>")
 }
@@ -1413,11 +1245,6 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
 }
 
 .je_rm_set_pending_outputs <- function(self, reason) {
-    html <- paste0("<p>", .je_escape(reason), "</p>")
-    for (nm in c("design", "modelSummary", "descriptivesSection", "effectSizesSection",
-                 "assumptionsSection", "contrasts", "orderRestrictions",
-                 "postHocSection", "marginalMeansSection", "simpleEffectsSection",
-                 "nonparametric", "plots", "savedColumns", "apa", "teaching",
-                 "publication", "reproducibility"))
-        self$results[[nm]]$setContent(html)
+    self$results$design$setVisible(FALSE)
+    .je_set_pending_outputs(self, reason)
 }

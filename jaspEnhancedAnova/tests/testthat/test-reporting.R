@@ -5,9 +5,6 @@ p_tab <- data.frame(
 )
 
 test_that("small p-values are escaped exactly once", {
-    html <- .je_table_html(data.frame(p = .je_p(c(.0001, .02))))
-    expect_true(grepl("<td>&lt; .001</td>", html, fixed = TRUE))
-    expect_false(grepl("&amp;lt;", html, fixed = TRUE))
     expect_identical(.je_p_stat(c(.0001, .02)), c("&lt; .001", "= .020"))
 })
 

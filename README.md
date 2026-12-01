@@ -12,7 +12,7 @@ Current active project:
 
 Generated module artifact:
 
-- `jaspEnhancedAnova_0.1.4.jmo`
+- `jaspEnhancedAnova_0.3.0.jmo`
 
 The regression scaffold is present but not part of the current active deployment.
 

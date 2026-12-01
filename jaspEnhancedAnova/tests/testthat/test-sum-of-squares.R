@@ -63,6 +63,6 @@ test_that("factor names with spaces or the letter x work", {
     d$sex <- d$g
     r <- enhancedRepeatedMeasuresAnova(d, repeatedMeasuresCells = c("y", "y2", "y3"), betweenSubjectFactors = "sex",
                                        rmFactorNames = "RM Factor 1", betweenModelTerms = "sex", sumOfSquares = "type1")
-    expect_true(grepl("RM Factor 1:sex", r$modelSummary$content, fixed = TRUE))
+    expect_true(grepl("RM Factor 1 ✻ sex", section(r$modelSummary), fixed = TRUE))
     expect_identical(unname(.je_rm_split_term("sex x time", c("sex", "time"))), c("sex", "time"))
 })

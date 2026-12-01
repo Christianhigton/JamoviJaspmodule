@@ -14,8 +14,8 @@ make <- function(nm) {
     d$y <- d$y + as.integer(d$g) + d$x
     stats::setNames(d, nm)
 }
-cells <- function(r, section) {
-    h <- r[[section]]$content
+cells <- function(r, name) {
+    h <- section(r[[name]])
     x <- regmatches(h, gregexpr("<td>[^<]*</td>", h))[[1]]
     grep("^<td>[-0-9.]+</td>$", x, value = TRUE)
 }
@@ -45,10 +45,10 @@ for (set in names(awkward)) local({
 
 test_that("labels show real names without backticks", {
     r <- runs$anova(make(awkward$spaces), awkward$spaces)
-    expect_true(grepl("<td>my group</td>", r$modelSummary$content, fixed = TRUE))
+    expect_true(grepl("<td>my group</td>", section(r$modelSummary), fixed = TRUE))
     expect_true(grepl("main effect of my group", r$apa$content, fixed = TRUE))
     b <- runs$anova(make(awkward$regex), awkward$regex)
-    expect_true(grepl("g (1 - g (2", b$postHocSection$content, fixed = TRUE))
+    expect_true(grepl("g (1 - g (2", section(b$postHocSection), fixed = TRUE))
 })
 
 test_that("a typed hypothesis does not crash the analysis", {

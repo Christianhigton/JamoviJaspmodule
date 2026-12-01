@@ -5,17 +5,17 @@ jrs: '1.1'
 items:
     - { name: status, title: Implementation Status, type: Html }
     - { name: design, title: Repeated Measures Design, type: Html }
-    - { name: modelSummary, title: Model Summary, type: Html }
-    - { name: descriptivesSection, title: Descriptive Statistics, type: Html, visible: (descriptives) }
-    - { name: effectSizesSection, title: Effect Sizes, type: Html }
-    - { name: assumptionsSection, title: Assumption Checks, type: Html }
-    - { name: contrasts, title: Repeated Measures Contrasts, type: Html }
-    - { name: orderRestrictions, title: Bayesian and Order Restricted Hypotheses, type: Html }
-    - { name: postHocSection, title: Post Hoc Tests, type: Html }
-    - { name: marginalMeansSection, title: Estimated Marginal Means, type: Html }
-    - { name: simpleEffectsSection, title: Simple Main Effects, type: Html }
-    - { name: nonparametric, title: Nonparametric Repeated Measures, type: Html }
-    - { name: plots, title: Plots, type: Html }
+    - { name: modelSummary, title: Model Summary, type: Group, items: [] }
+    - { name: descriptivesSection, title: Descriptive Statistics, type: Group, items: [], visible: (descriptives) }
+    - { name: effectSizesSection, title: Effect Sizes, type: Group, items: [] }
+    - { name: assumptionsSection, title: Assumption Checks, type: Group, items: [] }
+    - { name: contrasts, title: Repeated Measures Contrasts, type: Group, items: [] }
+    - { name: orderRestrictions, title: Bayesian and Order Restricted Hypotheses, type: Group, items: [] }
+    - { name: postHocSection, title: Post Hoc Tests, type: Group, items: [] }
+    - { name: marginalMeansSection, title: Estimated Marginal Means, type: Group, items: [] }
+    - { name: simpleEffectsSection, title: Simple Main Effects, type: Group, items: [] }
+    - { name: nonparametric, title: Nonparametric Repeated Measures, type: Group, items: [] }
+    - { name: plots, title: Plots, type: Group, items: [] }
     - name: qqPlot
       title: Q-Q Plot of Residuals
       type: Image
@@ -26,12 +26,28 @@ items:
     - name: residualPlot
       title: Residual Plot
       type: Image
+      visible: false
       width: 520
       height: 420
       renderFun: .residualPlot
+    - name: descriptivePlot
+      title: Descriptive Plot
+      type: Image
+      visible: false
+      width: 560
+      height: 420
+      renderFun: .descriptivePlot
+    - name: barPlot
+      title: Bar Plot
+      type: Image
+      visible: false
+      width: 560
+      height: 420
+      renderFun: .barPlot
     - name: raincloudPlot
       title: Raincloud Plot
       type: Image
+      visible: false
       width: 640
       height: 440
       renderFun: .raincloudPlot

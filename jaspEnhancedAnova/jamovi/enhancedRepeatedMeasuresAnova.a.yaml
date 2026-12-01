@@ -3,7 +3,7 @@ name: enhancedRepeatedMeasuresAnova
 title: JASP Enhanced Repeated Measures ANOVA
 menuGroup: JASP Enhanced ANOVA
 menuTitle: Repeated Measures ANOVA
-version: '0.1.4'
+version: '0.3.0'
 jas: '1.2'
 description:
     main: >
@@ -135,6 +135,7 @@ options:
     - { name: postHocLetterAlpha,      title: Alpha level,                   type: Number, min: 0, max: 1, default: 0.05 }
 
     # Descriptive Plots
+    - { name: descriptivePlotRmAxis, title: Repeated measures factor on horizontal axis, type: Bool, default: false }
     - { name: descriptivePlotHorizontalAxis,    title: Horizontal Axis,  type: Variable, suggested: [nominal, ordinal], permitted: [factor], default: null }
     - { name: descriptivePlotSeparateLines,     title: Separate Lines,   type: Variable, suggested: [nominal, ordinal], permitted: [factor], default: null }
     - { name: descriptivePlotSeparatePlot,      title: Separate Plots,   type: Variable, suggested: [nominal, ordinal], permitted: [factor], default: null }
@@ -152,6 +153,7 @@ options:
     - { name: normalizeErrorBarsDescriptives,   title: Normalize error bars, type: Bool, default: true }
 
     # Bar Plots
+    - { name: barPlotRmAxis, title: Repeated measures factor on horizontal axis, type: Bool, default: false }
     - { name: barPlotHorizontalAxis,    title: Horizontal Axis,          type: Variable, suggested: [nominal, ordinal], permitted: [factor], default: null }
     - { name: barPlotSeparatePlots,     title: Separate Plots,           type: Variable, suggested: [nominal, ordinal], permitted: [factor], default: null }
     - { name: barPlotErrorBars,         title: Error bars,               type: Bool, default: true  }
@@ -169,6 +171,7 @@ options:
     - { name: normalizeErrorBarsBarplot,title: Normalize error bars,     type: Bool, default: true  }
 
     # Raincloud Plots
+    - { name: rainCloudRmAxis, title: Repeated measures factor on horizontal axis, type: Bool, default: false }
     - { name: rainCloudHorizontalAxis,  title: Horizontal Axis,    type: Variable, suggested: [nominal, ordinal], permitted: [factor], default: null }
     - { name: rainCloudSeparatePlots,   title: Separate Plots,     type: Variable, suggested: [nominal, ordinal], permitted: [factor], default: null }
     - { name: rainCloudYAxisLabel,      title: Label y-axis,       type: String, default: '' }

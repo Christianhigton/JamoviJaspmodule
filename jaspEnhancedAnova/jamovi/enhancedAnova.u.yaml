@@ -6,7 +6,6 @@ compilerMode: tame
 children:
   - type: VariableSupplier
     stretchFactor: 1
-    minWidth: 560
     suggested:
       - continuous
       - nominal
@@ -14,39 +13,31 @@ children:
     persistentItems: false
     children:
       - type: TargetLayoutBox
-        minWidth: 280
         label: Dependent Variable
         children:
           - type: VariablesListBox
-            minWidth: 240
             name: dependent
             maxItemCount: 1
             height: small
             isTarget: true
       - type: TargetLayoutBox
-        minWidth: 280
         label: Fixed Factors
         children:
           - type: VariablesListBox
-            minWidth: 240
             name: fixedFactors
             height: large
             isTarget: true
       - type: TargetLayoutBox
-        minWidth: 280
         label: Covariates
         children:
           - type: VariablesListBox
-            minWidth: 240
             name: covariates
             height: normal
             isTarget: true
       - type: TargetLayoutBox
-        minWidth: 280
         label: WLS Weights
         children:
           - type: VariablesListBox
-            minWidth: 240
             name: wlsWeights
             maxItemCount: 1
             height: small
@@ -86,16 +77,13 @@ children:
         name: vovkSellke
         label: Vovk-Sellke maximum p-ratio
   - type: VariableSupplier
-    minWidth: 560
     persistentItems: false
     stretchFactor: 1
     children:
       - type: TargetLayoutBox
-        minWidth: 280
         label: Random Factors
         children:
           - type: VariablesListBox
-            minWidth: 240
             name: randomFactors
             isTarget: true
   - type: CollapseBox
@@ -166,6 +154,7 @@ children:
         name: restrictedSyntax
         label: Syntax (e.g., groupA > groupB > groupC)
         format: string
+        width: largest
       - type: LayoutBox
         margin: large
         children:
@@ -243,18 +232,15 @@ children:
     children:
       - type: VariableSupplier
         stretchFactor: 1
-        minWidth: 560
         suggested:
           - nominal
           - ordinal
         persistentItems: false
         children:
           - type: TargetLayoutBox
-            minWidth: 280
             label: Post Hoc Terms
             children:
               - type: VariablesListBox
-                minWidth: 240
                 name: postHocTerms
                 isTarget: true
       - type: LayoutBox
@@ -335,16 +321,13 @@ children:
                 format: number
                 label: 'α-level:'
   - type: VariableSupplier
-    minWidth: 560
     persistentItems: false
     stretchFactor: 1
     children:
       - type: TargetLayoutBox
-        minWidth: 280
         label: Restricted marginal mean terms
         children:
           - type: VariablesListBox
-            minWidth: 240
             name: restrictedMarginalMeanTerms
             isTarget: true
   - type: CollapseBox
@@ -353,36 +336,29 @@ children:
     children:
       - type: VariableSupplier
         stretchFactor: 1
-        minWidth: 560
         suggested:
           - nominal
           - ordinal
         persistentItems: false
         children:
           - type: TargetLayoutBox
-            minWidth: 280
             label: Horizontal Axis
             children:
               - type: VariablesListBox
-                minWidth: 240
                 name: descriptivePlotHorizontalAxis
                 maxItemCount: 1
                 isTarget: true
           - type: TargetLayoutBox
-            minWidth: 280
             label: Separate Lines
             children:
               - type: VariablesListBox
-                minWidth: 240
                 name: descriptivePlotSeparateLines
                 maxItemCount: 1
                 isTarget: true
           - type: TargetLayoutBox
-            minWidth: 280
             label: Separate Plots
             children:
               - type: VariablesListBox
-                minWidth: 240
                 name: descriptivePlotSeparatePlot
                 maxItemCount: 1
                 isTarget: true
@@ -409,27 +385,22 @@ children:
     children:
       - type: VariableSupplier
         stretchFactor: 1
-        minWidth: 560
         suggested:
           - nominal
           - ordinal
         persistentItems: false
         children:
           - type: TargetLayoutBox
-            minWidth: 280
             label: Horizontal Axis
             children:
               - type: VariablesListBox
-                minWidth: 240
                 name: barPlotHorizontalAxis
                 maxItemCount: 1
                 isTarget: true
           - type: TargetLayoutBox
-            minWidth: 280
             label: Separate Plots
             children:
               - type: VariablesListBox
-                minWidth: 240
                 name: barPlotSeparatePlots
                 maxItemCount: 1
                 isTarget: true
@@ -459,27 +430,22 @@ children:
     children:
       - type: VariableSupplier
         stretchFactor: 1
-        minWidth: 560
         suggested:
           - nominal
           - ordinal
         persistentItems: false
         children:
           - type: TargetLayoutBox
-            minWidth: 280
             label: Horizontal Axis
             children:
               - type: VariablesListBox
-                minWidth: 240
                 name: rainCloudHorizontalAxis
                 maxItemCount: 1
                 isTarget: true
           - type: TargetLayoutBox
-            minWidth: 280
             label: Separate Plots
             children:
               - type: VariablesListBox
-                minWidth: 240
                 name: rainCloudSeparatePlots
                 maxItemCount: 1
                 isTarget: true
@@ -492,18 +458,15 @@ children:
     children:
       - type: VariableSupplier
         stretchFactor: 1
-        minWidth: 560
         suggested:
           - nominal
           - ordinal
         persistentItems: false
         children:
           - type: TargetLayoutBox
-            minWidth: 280
             label: Marginal Means Terms
             children:
               - type: VariablesListBox
-                minWidth: 240
                 name: marginalMeanTerms
                 isTarget: true
       - type: CheckBox
@@ -526,36 +489,29 @@ children:
     children:
       - type: VariableSupplier
         stretchFactor: 1
-        minWidth: 560
         suggested:
           - nominal
           - ordinal
         persistentItems: false
         children:
           - type: TargetLayoutBox
-            minWidth: 280
             label: Simple Effect Factor
             children:
               - type: VariablesListBox
-                minWidth: 240
                 name: simpleMainEffectFactor
                 maxItemCount: 1
                 isTarget: true
           - type: TargetLayoutBox
-            minWidth: 280
             label: Moderator Factor 1
             children:
               - type: VariablesListBox
-                minWidth: 240
                 name: simpleMainEffectModeratorFactorOne
                 maxItemCount: 1
                 isTarget: true
           - type: TargetLayoutBox
-            minWidth: 280
             label: Moderator Factor 2
             children:
               - type: VariablesListBox
-                minWidth: 240
                 name: simpleMainEffectModeratorFactorTwo
                 maxItemCount: 1
                 isTarget: true
@@ -565,18 +521,15 @@ children:
     children:
       - type: VariableSupplier
         stretchFactor: 1
-        minWidth: 560
         suggested:
           - nominal
           - ordinal
         persistentItems: false
         children:
           - type: TargetLayoutBox
-            minWidth: 280
             label: Kruskal-Wallis Test
             children:
               - type: VariablesListBox
-                minWidth: 240
                 name: kruskalWallisFactors
                 isTarget: true
       - type: CheckBox

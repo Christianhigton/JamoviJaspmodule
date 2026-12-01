@@ -972,6 +972,8 @@ enhancedAnovaResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
         plots = function() private$.items[["plots"]],
         qqPlot = function() private$.items[["qqPlot"]],
         residualPlot = function() private$.items[["residualPlot"]],
+        descriptivePlot = function() private$.items[["descriptivePlot"]],
+        barPlot = function() private$.items[["barPlot"]],
         raincloudPlot = function() private$.items[["raincloudPlot"]],
         savedColumns = function() private$.items[["savedColumns"]],
         residsOV = function() private$.items[["residsOV"]],
@@ -992,51 +994,116 @@ enhancedAnovaResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
                 options=options,
                 name="status",
                 title="Implementation Status"))
-            self$add(jmvcore::Html$new(
-                options=options,
-                name="modelSummary",
-                title="Model Summary"))
-            self$add(jmvcore::Html$new(
-                options=options,
-                name="descriptivesSection",
-                title="Descriptive Statistics",
-                visible="(descriptives)"))
-            self$add(jmvcore::Html$new(
-                options=options,
-                name="effectSizesSection",
-                title="Effect Sizes"))
-            self$add(jmvcore::Html$new(
-                options=options,
-                name="assumptionsSection",
-                title="Assumption Checks and Diagnostics"))
-            self$add(jmvcore::Html$new(
-                options=options,
-                name="contrasts",
-                title="Contrasts"))
-            self$add(jmvcore::Html$new(
-                options=options,
-                name="orderRestrictions",
-                title="Bayesian and Order Restricted Hypotheses"))
-            self$add(jmvcore::Html$new(
-                options=options,
-                name="postHocSection",
-                title="Post Hoc Tests"))
-            self$add(jmvcore::Html$new(
-                options=options,
-                name="marginalMeansSection",
-                title="Estimated Marginal Means"))
-            self$add(jmvcore::Html$new(
-                options=options,
-                name="simpleEffectsSection",
-                title="Simple Main Effects"))
-            self$add(jmvcore::Html$new(
-                options=options,
-                name="nonparametric",
-                title="Nonparametric Alternatives"))
-            self$add(jmvcore::Html$new(
-                options=options,
-                name="plots",
-                title="Plots"))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="modelSummary",
+                            title="Model Summary")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="descriptivesSection",
+                            title="Descriptive Statistics")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="effectSizesSection",
+                            title="Effect Sizes")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="assumptionsSection",
+                            title="Assumption Checks and Diagnostics")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="contrasts",
+                            title="Contrasts")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="orderRestrictions",
+                            title="Bayesian and Order Restricted Hypotheses")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="postHocSection",
+                            title="Post Hoc Tests")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="marginalMeansSection",
+                            title="Estimated Marginal Means")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="simpleEffectsSection",
+                            title="Simple Main Effects")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="nonparametric",
+                            title="Nonparametric Alternatives")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="plots",
+                            title="Plots")}))$new(options=options))
             self$add(jmvcore::Image$new(
                 options=options,
                 name="qqPlot",
@@ -1049,13 +1116,31 @@ enhancedAnovaResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
                 options=options,
                 name="residualPlot",
                 title="Residual Plot",
+                visible=FALSE,
                 width=520,
                 height=420,
                 renderFun=".residualPlot"))
             self$add(jmvcore::Image$new(
                 options=options,
+                name="descriptivePlot",
+                title="Descriptive Plot",
+                visible="(descriptivePlotHorizontalAxis)",
+                width=560,
+                height=420,
+                renderFun=".descriptivePlot"))
+            self$add(jmvcore::Image$new(
+                options=options,
+                name="barPlot",
+                title="Bar Plot",
+                visible="(barPlotHorizontalAxis)",
+                width=560,
+                height=420,
+                renderFun=".barPlot"))
+            self$add(jmvcore::Image$new(
+                options=options,
                 name="raincloudPlot",
                 title="Raincloud Plot",
+                visible="(rainCloudHorizontalAxis)",
                 width=640,
                 height=440,
                 renderFun=".raincloudPlot"))
@@ -1114,7 +1199,7 @@ enhancedAnovaBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             super$initialize(
                 package = "jaspEnhancedAnova",
                 name = "enhancedAnova",
-                version = c(0,1,4),
+                version = c(0,3,0),
                 options = options,
                 results = enhancedAnovaResults$new(options=options),
                 data = data,
@@ -1234,19 +1319,10 @@ enhancedAnovaBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
 #' @return A results object containing:
 #' \tabular{llllll}{
 #'   \code{results$status} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$modelSummary} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$descriptivesSection} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$effectSizesSection} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$assumptionsSection} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$contrasts} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$orderRestrictions} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$postHocSection} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$marginalMeansSection} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$simpleEffectsSection} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$nonparametric} \tab \tab \tab \tab \tab a html \cr
-#'   \code{results$plots} \tab \tab \tab \tab \tab a html \cr
 #'   \code{results$qqPlot} \tab \tab \tab \tab \tab an image \cr
 #'   \code{results$residualPlot} \tab \tab \tab \tab \tab an image \cr
+#'   \code{results$descriptivePlot} \tab \tab \tab \tab \tab an image \cr
+#'   \code{results$barPlot} \tab \tab \tab \tab \tab an image \cr
 #'   \code{results$raincloudPlot} \tab \tab \tab \tab \tab an image \cr
 #'   \code{results$savedColumns} \tab \tab \tab \tab \tab a html \cr
 #'   \code{results$residsOV} \tab \tab \tab \tab \tab an output \cr
