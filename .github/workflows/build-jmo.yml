@@ -1,0 +1,141 @@
+# Builds jaspEnhancedAnova for every supported platform, then loads each build
+# in the R of the jamovi it is for and runs the test suite. The .jmo files are
+# uploaded as workflow artifacts.
+#
+# A module only loads in a jamovi with the same R: jamovi 2.7 has R 4.5 and
+# jamovi 28 has R 4.6, so each line needs its own build.
+name: Build jamovi module
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'ci/**']
+    paths:
+      - 'jaspEnhancedAnova/**'
+      - '.github/workflows/build-jmo.yml'
+      - '.github/scripts/**'
+  pull_request:
+    paths:
+      - 'jaspEnhancedAnova/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-jmo-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  JMVTOOLS_VERSION: '28.17'
+  JMVTOOLS_SHA256: 513a693c44b1ade91c5019ec539072cedb3deb09f306afa557e09ee713862d4c
+
+jobs:
+  build:
+    name: ${{ matrix.platform }}, jamovi ${{ matrix.line }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [macos-arm64, macos-x64, win-x64]
+        line: ['2.7', '28']
+        include:
+          - { platform: macos-arm64, os: macos-15, ext: dmg }
+          - { platform: macos-x64, os: macos-15-intel, ext: dmg }
+          - { platform: win-x64, os: windows-latest, ext: zip }
+          - { line: '2.7', jamovi: 2.7.26.0 }
+          - { line: '28', jamovi: 28.19.0.0 }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check versions agree
+        run: |
+          set -euo pipefail
+          V=$(sed -n 's/^Version: *//p' jaspEnhancedAnova/DESCRIPTION | tr -d '\r')
+          Y=$(sed -n 's/^version: *//p' jaspEnhancedAnova/jamovi/0000.yaml | tr -d "\r'")
+          [ "$V" = "$Y" ] || { echo "::error::DESCRIPTION is $V but 0000.yaml is $Y"; exit 1; }
+          echo "MODULE_VERSION=$V" >> "$GITHUB_ENV"
+
+      - name: Cache jamovi
+        uses: actions/cache@v4
+        with:
+          path: jamovi-dist.${{ matrix.ext }}
+          key: jamovi-${{ matrix.jamovi }}-${{ matrix.platform }}
+
+      - name: Download and unpack jamovi
+        run: |
+          set -euo pipefail
+          F=jamovi-dist.${{ matrix.ext }}
+          [ -s "$F" ] || curl -fsSL --retry 5 --retry-delay 20 --retry-all-errors --max-time 1200 -o "$F" \
+            "https://archives.jamovi.org/jamovi-${{ matrix.jamovi }}-${{ matrix.platform }}.${{ matrix.ext }}"
+          NAME="${{ matrix.jamovi }}-${{ matrix.platform }}"
+          if [ "$RUNNER_OS" = Windows ]; then GOT=$(sha256sum "$F" | cut -d' ' -f1); else GOT=$(shasum -a 256 "$F" | cut -d' ' -f1); fi
+          echo "SHA256 $NAME $GOT"
+          WANT=$(awk -v n="$NAME" '$1 == n { print $2 }' .github/scripts/jamovi-sha256.txt | tr -d '\r')
+          [ "$WANT" = "$GOT" ] || { echo "::error::jamovi download does not match .github/scripts/jamovi-sha256.txt"; exit 1; }
+          if [ "$RUNNER_OS" = Windows ]; then
+            7z x -y -o"$RUNNER_TEMP/jamovi-dist" "$F" > /dev/null
+            EXE=$(find "$(cygpath -u "$RUNNER_TEMP")/jamovi-dist" -maxdepth 4 -name jamovi.exe | head -1)
+            H=$(cygpath -m "$(dirname "$(dirname "$EXE")")")
+            echo "R_RES=$H/Frameworks/R" >> "$GITHUB_ENV"
+            echo "MODS=$H/Resources/modules" >> "$GITHUB_ENV"
+          else
+            MNT=$(hdiutil attach -nobrowse -readonly "$F" | grep -o '/Volumes/.*' | head -1)
+            cp -R "$MNT/jamovi.app" "$RUNNER_TEMP/jamovi.app"
+            hdiutil detach "$MNT" -quiet || true
+            H="$RUNNER_TEMP/jamovi.app"
+            echo "R_RES=$H/Contents/Frameworks/R.framework/Versions/Current/Resources" >> "$GITHUB_ENV"
+            echo "MODS=$H/Contents/Resources/modules" >> "$GITHUB_ENV"
+          fi
+          echo "JAMOVI_HOME=$H" >> "$GITHUB_ENV"
+
+      - name: Fetch the jamovi compiler
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-all-errors -o jmvtools.tar.gz \
+            "https://repo.jamovi.org/src/contrib/jmvtools_${JMVTOOLS_VERSION}.tar.gz"
+          if [ "$RUNNER_OS" = Windows ]; then GOT=$(sha256sum jmvtools.tar.gz | cut -d' ' -f1); else GOT=$(shasum -a 256 jmvtools.tar.gz | cut -d' ' -f1); fi
+          [ "$GOT" = "$JMVTOOLS_SHA256" ] || { echo "::error::jmvtools checksum is $GOT"; exit 1; }
+          mkdir -p compiler && tar xzf jmvtools.tar.gz -C compiler
+          test -f compiler/jmvtools/inst/node_modules/jamovi-compiler/index.js
+
+      - name: Build
+        run: |
+          set -euo pipefail
+          OUT="jaspEnhancedAnova_${MODULE_VERSION}-${{ matrix.platform }}-jamovi${{ matrix.line }}.jmo"
+          echo "OUT=$OUT" >> "$GITHUB_ENV"
+          cd jaspEnhancedAnova
+          node ../compiler/jmvtools/inst/node_modules/jamovi-compiler/index.js --build . \
+            --home "$JAMOVI_HOME" --assume-app-version "${{ matrix.jamovi }}" --jmo "../$OUT"
+          test -s "../$OUT"
+
+      - name: Check contents and run the tests in jamovi's R
+        run: |
+          set -euo pipefail
+          mkdir built && (cd built && (unzip -q "../$OUT" || 7z x -y "../$OUT" > /dev/null))
+          cat built/jaspEnhancedAnova/jamovi.yaml | grep -E '^(version|rVersion|name)'
+          ls built/jaspEnhancedAnova/R
+          for p in jaspEnhancedAnova bain; do test -d "built/jaspEnhancedAnova/R/$p" || { echo "::error::$p missing"; exit 1; }; done
+          if [ "$RUNNER_OS" = Windows ]; then
+            R_HOME="$R_RES" "$R_RES/bin/x64/R.exe" --vanilla --no-echo --file=.github/scripts/run-tests.R \
+              --args built/jaspEnhancedAnova jaspEnhancedAnova/tests/testthat "$MODS"
+          else
+            export R_HOME="$R_RES"
+            DYLD_LIBRARY_PATH="$R_RES/lib:$JAMOVI_HOME/Contents/Frameworks" "$R_RES/bin/exec/R" --vanilla --no-echo \
+              --file=.github/scripts/run-tests.R --args built/jaspEnhancedAnova jaspEnhancedAnova/tests/testthat "$MODS"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jaspEnhancedAnova_${{ env.MODULE_VERSION }}-${{ matrix.platform }}-jamovi${{ matrix.line }}
+          path: ${{ env.OUT }}
+          if-no-files-found: error
