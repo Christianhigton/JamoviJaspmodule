@@ -32,11 +32,17 @@ test_that("each analysis reports the chosen type and defaults to III", {
                                                     betweenSubjectFactors = "g", ...),
         function(...) enhancedManova(d, dependent = c("y", "y2"), fixedFactors = "g", covariates = "x", ...)
     )
+    reported <- function(r) {
+        txt <- section(if (inherits(r, "enhancedManovaResults")) r$multivariateTests else r$modelSummary)
+        txt <- paste(txt, vapply(Filter(function(k) inherits(k, "Table"),
+            (if (inherits(r, "enhancedManovaResults")) r$multivariateTests else r$modelSummary)$items),
+            function(k) paste(unlist(lapply(k$notes, function(n) n$note)), collapse = " "), character(1)))
+        regmatches(txt, regexpr("Type I{1,3} (Sum of Squares|SS)", txt))
+    }
     for (f in run) {
         for (t in names(types))
-            expect_true(grepl(paste0("Type ", types[[t]], " Sum of Squares"),
-                              f(sumOfSquares = t)$status$content, fixed = TRUE))
-        expect_true(grepl("Type III Sum of Squares", f()$status$content, fixed = TRUE))
+            expect_true(startsWith(reported(f(sumOfSquares = t)), paste0("Type ", types[[t]], " ")))
+        expect_true(startsWith(reported(f()), "Type III "))
     }
 })
 

@@ -196,8 +196,6 @@ options:
     - { name: postHocTypeDunn,            title: "Dunn's post hoc tests",    type: Bool, default: false }
 
     # Export
-    - { name: residualsSavedToData,       title: Append residuals to data,   type: Bool,   default: false }
-    - { name: residualsSavedToDataColumn, title: Column name,                type: String, default: 'residuals'   }
     - name: residualsSavedToDataType
       title: Residuals type
       type: List
@@ -206,8 +204,6 @@ options:
         - { name: standard, title: Standardized }
         - { name: student,  title: Studentized  }
       default: raw
-    - { name: predictionsSavedToData,       title: Append predictions to data, type: Bool,   default: false }
-    - { name: predictionsSavedToDataColumn, title: Column name,                type: String, default: 'predictions' }
-    - { name: residsOV,   title: Residuals,      type: Output }
-    - { name: predictOV,  title: Predicted values, type: Output }
+    - { name: residsOV,   title: Append residuals to data,        type: Output }
+    - { name: predictOV,  title: Append predicted values to data, type: Output }
 ...

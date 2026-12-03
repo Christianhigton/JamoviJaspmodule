@@ -58,9 +58,11 @@ items:
       varDescription: Residuals from JASP Enhanced ANOVA
       measureType: continuous
       clearWith:
+        - residualsSavedToDataType
         - dependent
         - fixedFactors
         - covariates
+        - wlsWeights
     - name: predictOV
       title: Predicted values
       type: Output
@@ -71,6 +73,7 @@ items:
         - dependent
         - fixedFactors
         - covariates
+        - wlsWeights
     - { name: apa, title: APA Reporting, type: Html }
     - { name: teaching, title: Teaching Mode, type: Html }
     - { name: publication, title: Publication Mode, type: Html }

@@ -21,7 +21,7 @@ enhancedManovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
 
             vars <- unique(c(deps, factors, random, covs))
             vars <- vars[nzchar(vars)]
-            dat <- self$data[, vars, drop = FALSE]
+            dat <- .je_numeric_columns(self$data[, vars, drop = FALSE], c(deps, covs))
             dat <- dat[stats::complete.cases(dat), , drop = FALSE]
 
             if (nrow(dat) < 4) {
@@ -65,21 +65,13 @@ enhancedManovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
             assumptions <- .je_manova_assumptions(dat, deps, all_factors, fit, self$options)
             apa <- .je_manova_apa(tests, deps, all_factors, covs)
 
-            self$results$status$setContent(paste0(
-                "<p><strong>Engine:</strong> True MANCOVA via <code>stats::manova()</code>, using ",
-                "multivariate omnibus tests and per-dependent-variable univariate follow-up tables, with Type ",
-                ss_used, " Sum of Squares.</p>",
+            .je_status(self,
                 .je_ss_note(ss, ss_used),
                 if (length(random) > 0)
-                    "<p><em>Random factors are included as model factors in this jamovi-native port; mixed-effects random variance components are not estimated in this pass.</em></p>"
-                else "",
-                "<p><strong>Dependencies for full JASP parity:</strong> ",
-                "<code>biotools</code> (Box's M) - ", if (requireNamespace("biotools", quietly = TRUE)) "installed" else "<strong>missing; internal fallback used when possible</strong>",
-                "; <code>mvnormtest</code> (multivariate normality) - ", if (requireNamespace("mvnormtest", quietly = TRUE)) "installed" else "<strong>missing; residual Shapiro fallback used</strong>",
-                ".</p>"
-            ))
+                    "<p><strong>Note:</strong> Random factors are treated as fixed factors; random variance components are not estimated.</p>",
+                .je_missing_html(c(car = "Type II and III sums of squares")))
             .je_fill(self$results$modelSummary, .je_manova_model_html(formula, nrow(dat), deps, all_factors, covs))
-            .je_fill(self$results$multivariateTests, .je_manova_tests_html(tests))
+            .je_fill(self$results$multivariateTests, .je_manova_tests_html(tests, ss_used))
             .je_fill(self$results$univariateTables, univ)
             .je_fill(self$results$descriptivesSection, desc)
             .je_fill(self$results$assumptionsSection, assumptions)
@@ -158,10 +150,10 @@ enhancedManovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
     structure(if (length(rows) == 0) data.frame() else do.call(rbind, rows), ss_type = ss)
 }
 
-.je_manova_tests_html <- function(tests) {
+.je_manova_tests_html <- function(tests, ss) {
     if (nrow(tests) == 0)
         return("<p>No multivariate tests could be calculated.</p>")
-    .je_table(tests)
+    .je_c("<p>Type ", ss, " Sum of Squares.</p>", .je_table(tests))
 }
 
 .je_manova_univariate <- function(fit, options, dat, deps, ss = "III") {
@@ -356,8 +348,8 @@ enhancedManovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
         if (length(factors) > 0) paste0(", factor(s) ", .je_escape(paste(factors, collapse = ", "))) else "",
         if (length(covs) > 0) paste0(", and covariate(s) ", .je_escape(paste(covs, collapse = ", "))) else "",
         ". The first reported multivariate test was ", .je_escape(first$Test),
-        " for ", .je_escape(first$Term), ", F(", .je_fmt(first$`num Df`),
-        ", ", .je_fmt(first$`den Df`), ") = ", .je_fmt(first$`approx F`),
-        ", p ", .je_p_stat(first$p), ".</p>"
+        " for ", .je_escape(first$Term), ", <em>F</em>(", .je_fmt_df(first$`num Df`),
+        ", ", .je_fmt_df(first$`den Df`), ") = ", .je_fmt(first$`approx F`),
+        ", <em>p</em> ", .je_p_stat(first$p), ".</p>"
     )
 }

@@ -58,9 +58,13 @@ items:
       varDescription: Residuals from JASP Enhanced ANCOVA
       measureType: continuous
       clearWith:
+        - residualsSavedToDataType
         - dependent
         - fixedFactors
         - covariates
+        - randomFactors
+        - wlsWeights
+        - modelTerms
     - name: predictOV
       title: Predicted values
       type: Output
@@ -71,6 +75,9 @@ items:
         - dependent
         - fixedFactors
         - covariates
+        - randomFactors
+        - wlsWeights
+        - modelTerms
     - { name: apa, title: APA Reporting, type: Html }
     - { name: teaching, title: Teaching Mode, type: Html }
     - { name: publication, title: Publication Mode, type: Html }

@@ -97,11 +97,7 @@ enhancedAnovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
             kruskalEta = FALSE,
             kruskalCiLevel = 95,
             postHocTypeDunn = FALSE,
-            residualsSavedToData = FALSE,
-            residualsSavedToDataColumn = "residuals",
-            residualsSavedToDataType = "raw",
-            predictionsSavedToData = FALSE,
-            predictionsSavedToDataColumn = "predictions", ...) {
+            residualsSavedToDataType = "raw", ...) {
 
             super$initialize(
                 package="jaspEnhancedAnova",
@@ -626,14 +622,6 @@ enhancedAnovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
                 "postHocTypeDunn",
                 postHocTypeDunn,
                 default=FALSE)
-            private$..residualsSavedToData <- jmvcore::OptionBool$new(
-                "residualsSavedToData",
-                residualsSavedToData,
-                default=FALSE)
-            private$..residualsSavedToDataColumn <- jmvcore::OptionString$new(
-                "residualsSavedToDataColumn",
-                residualsSavedToDataColumn,
-                default="residuals")
             private$..residualsSavedToDataType <- jmvcore::OptionList$new(
                 "residualsSavedToDataType",
                 residualsSavedToDataType,
@@ -642,14 +630,6 @@ enhancedAnovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
                     "standard",
                     "student"),
                 default="raw")
-            private$..predictionsSavedToData <- jmvcore::OptionBool$new(
-                "predictionsSavedToData",
-                predictionsSavedToData,
-                default=FALSE)
-            private$..predictionsSavedToDataColumn <- jmvcore::OptionString$new(
-                "predictionsSavedToDataColumn",
-                predictionsSavedToDataColumn,
-                default="predictions")
             private$..residsOV <- jmvcore::OptionOutput$new(
                 "residsOV")
             private$..predictOV <- jmvcore::OptionOutput$new(
@@ -746,11 +726,7 @@ enhancedAnovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
             self$.addOption(private$..kruskalEta)
             self$.addOption(private$..kruskalCiLevel)
             self$.addOption(private$..postHocTypeDunn)
-            self$.addOption(private$..residualsSavedToData)
-            self$.addOption(private$..residualsSavedToDataColumn)
             self$.addOption(private$..residualsSavedToDataType)
-            self$.addOption(private$..predictionsSavedToData)
-            self$.addOption(private$..predictionsSavedToDataColumn)
             self$.addOption(private$..residsOV)
             self$.addOption(private$..predictOV)
         }),
@@ -846,11 +822,7 @@ enhancedAnovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
         kruskalEta = function() private$..kruskalEta$value,
         kruskalCiLevel = function() private$..kruskalCiLevel$value,
         postHocTypeDunn = function() private$..postHocTypeDunn$value,
-        residualsSavedToData = function() private$..residualsSavedToData$value,
-        residualsSavedToDataColumn = function() private$..residualsSavedToDataColumn$value,
         residualsSavedToDataType = function() private$..residualsSavedToDataType$value,
-        predictionsSavedToData = function() private$..predictionsSavedToData$value,
-        predictionsSavedToDataColumn = function() private$..predictionsSavedToDataColumn$value,
         residsOV = function() private$..residsOV$value,
         predictOV = function() private$..predictOV$value),
     private = list(
@@ -945,11 +917,7 @@ enhancedAnovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
         ..kruskalEta = NA,
         ..kruskalCiLevel = NA,
         ..postHocTypeDunn = NA,
-        ..residualsSavedToData = NA,
-        ..residualsSavedToDataColumn = NA,
         ..residualsSavedToDataType = NA,
-        ..predictionsSavedToData = NA,
-        ..predictionsSavedToDataColumn = NA,
         ..residsOV = NA,
         ..predictOV = NA)
 )
@@ -1156,9 +1124,11 @@ enhancedAnovaResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
                 varDescription="Residuals from JASP Enhanced ANOVA",
                 measureType="continuous",
                 clearWith=list(
+                    "residualsSavedToDataType",
                     "dependent",
                     "fixedFactors",
-                    "covariates")))
+                    "covariates",
+                    "wlsWeights")))
             self$add(jmvcore::Output$new(
                 options=options,
                 name="predictOV",
@@ -1169,7 +1139,8 @@ enhancedAnovaResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
                 clearWith=list(
                     "dependent",
                     "fixedFactors",
-                    "covariates")))
+                    "covariates",
+                    "wlsWeights")))
             self$add(jmvcore::Html$new(
                 options=options,
                 name="apa",
@@ -1311,11 +1282,7 @@ enhancedAnovaBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
 #' @param kruskalEta .
 #' @param kruskalCiLevel .
 #' @param postHocTypeDunn .
-#' @param residualsSavedToData .
-#' @param residualsSavedToDataColumn .
 #' @param residualsSavedToDataType .
-#' @param predictionsSavedToData .
-#' @param predictionsSavedToDataColumn .
 #' @return A results object containing:
 #' \tabular{llllll}{
 #'   \code{results$status} \tab \tab \tab \tab \tab a html \cr
@@ -1428,11 +1395,7 @@ enhancedAnova <- function(
     kruskalEta = FALSE,
     kruskalCiLevel = 95,
     postHocTypeDunn = FALSE,
-    residualsSavedToData = FALSE,
-    residualsSavedToDataColumn = "residuals",
-    residualsSavedToDataType = "raw",
-    predictionsSavedToData = FALSE,
-    predictionsSavedToDataColumn = "predictions") {
+    residualsSavedToDataType = "raw") {
 
     if ( ! requireNamespace("jmvcore", quietly=TRUE))
         stop("enhancedAnova requires jmvcore to be installed (restart may be required)")
@@ -1588,11 +1551,7 @@ enhancedAnova <- function(
         kruskalEta = kruskalEta,
         kruskalCiLevel = kruskalCiLevel,
         postHocTypeDunn = postHocTypeDunn,
-        residualsSavedToData = residualsSavedToData,
-        residualsSavedToDataColumn = residualsSavedToDataColumn,
-        residualsSavedToDataType = residualsSavedToDataType,
-        predictionsSavedToData = predictionsSavedToData,
-        predictionsSavedToDataColumn = predictionsSavedToDataColumn)
+        residualsSavedToDataType = residualsSavedToDataType)
 
     analysis <- enhancedAnovaClass$new(
         options = options,

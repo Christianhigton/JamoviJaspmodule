@@ -81,7 +81,7 @@
     "partial omega squared" = "partial ω²", "generalized eta squared" = "generalized η²",
     "Sum Sq" = "Sum of Squares", "Mean Sq" = "Mean Square", "F value" = "F", "Pr(>F)" = "p",
     "chi-sq" = "χ²", "GG-eps" = "Greenhouse-Geisser ε", "HF-eps" = "Huynh-Feldt ε", "Df" = "df",
-    "num Df" = "df1", "den Df" = "df2", "approx F" = "F", "By" = "Level", "sig" = "",
+    "num Df" = "df1", "den Df" = "df2", "approx F" = "F", "By" = "Level", "Sig." = "Sig.",
     "peta2 CI lower" = "Lower", "peta2 CI upper" = "Upper",
     "CI lower" = "Lower", "CI upper" = "Upper", "lower CI" = "Lower", "upper CI" = "Upper",
     "Stratum" = "Error stratum"

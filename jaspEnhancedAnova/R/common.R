@@ -26,6 +26,14 @@
 }
 
 
+# Columns used as numbers. A column of whole numbers set to Nominal or Ordinal
+# in jamovi arrives as a factor; use its values rather than failing.
+.je_numeric_columns <- function(dat, cols) {
+    for (v in intersect(cols, names(dat)))
+        if (!is.numeric(dat[[v]])) dat[[v]] <- jmvcore::toNumeric(dat[[v]])
+    dat
+}
+
 # ── Variable names in formulas ────────────────────────────────────────────────
 # jamovi column names may hold spaces or symbols, so never paste them into a
 # formula unquoted.
@@ -90,4 +98,20 @@
     emm@misc$pri.vars  <- restore(emm@misc$pri.vars)
     emm@misc$by.vars   <- restore(emm@misc$by.vars)
     emm
+}
+
+# ── Saving residuals and predictions to the data ──────────────────────────────
+# The Output ticks in the Export section decide what is saved; `residuals` takes
+# the residual type ("raw", "standard" or "student").
+.je_save_outputs <- function(self, row_nums, residuals, predictions) {
+    o <- self$options
+    r <- self$results
+    if (isTRUE(o$residsOV) && r$residsOV$isNotFilled()) {
+        r$residsOV$setRowNums(row_nums)
+        r$residsOV$setValues(residuals(as.character(o$residualsSavedToDataType %||% "raw")))
+    }
+    if (isTRUE(o$predictOV) && r$predictOV$isNotFilled()) {
+        r$predictOV$setRowNums(row_nums)
+        r$predictOV$setValues(predictions())
+    }
 }

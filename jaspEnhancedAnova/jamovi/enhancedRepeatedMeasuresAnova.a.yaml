@@ -192,9 +192,10 @@ options:
       default: none
 
     # Simple Main Effects
-    - { name: simpleMainEffectFactor,             title: Simple Effect Factor, type: Variable, suggested: [nominal, ordinal], permitted: [factor], default: null }
-    - { name: simpleMainEffectModeratorFactorOne, title: Moderator Factor 1,  type: Variable, suggested: [nominal, ordinal], permitted: [factor], default: null }
-    - { name: simpleMainEffectModeratorFactorTwo, title: Moderator Factor 2,  type: Variable, suggested: [nominal, ordinal], permitted: [factor], default: null }
+    # Typed factor names, so repeated measures factors can be used as well as between-subject factors
+    - { name: simpleMainEffectFactor,             title: Simple Effect Factor, type: String, default: '' }
+    - { name: simpleMainEffectModeratorFactorOne, title: Moderator Factor 1,  type: String, default: '' }
+    - { name: simpleMainEffectModeratorFactorTwo, title: Moderator Factor 2,  type: String, default: '' }
     - { name: simpleMainEffectErrorTermPooled,    title: Pool error terms,    type: Bool, default: false }
 
     # Nonparametrics (Friedman / Durbin)
@@ -203,8 +204,6 @@ options:
     - { name: conoverTest,           title: "Conover's post hoc tests", type: Bool, default: false }
 
     # Export
-    - { name: residualsSavedToData,       title: Append residuals to data,   type: Bool,   default: false }
-    - { name: residualsSavedToDataColumn, title: Column name,                type: String, default: 'residuals'   }
     - name: residualsSavedToDataType
       title: Residuals type
       type: List
@@ -213,8 +212,6 @@ options:
         - { name: standard, title: Standardized }
         - { name: student,  title: Studentized  }
       default: raw
-    - { name: predictionsSavedToData,       title: Append predictions to data, type: Bool,   default: false }
-    - { name: predictionsSavedToDataColumn, title: Column name,                type: String, default: 'predictions' }
-    - { name: residsOV,  title: Residuals,       type: Output }
-    - { name: predictOV, title: Predicted values, type: Output }
+    - { name: residsOV,  title: Append residuals to data,        type: Output }
+    - { name: predictOV, title: Append predicted values to data, type: Output }
 ...

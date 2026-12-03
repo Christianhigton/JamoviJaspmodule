@@ -59,9 +59,14 @@ items:
       varDescription: Subject-level mean residuals from JASP Enhanced Repeated Measures ANOVA
       measureType: continuous
       clearWith:
+        - residualsSavedToDataType
         - repeatedMeasuresCells
         - betweenSubjectFactors
         - covariates
+        - withinModelTerms
+        - betweenModelTerms
+        - rmFactorSpec
+        - rmFactorLevels
     - name: predictOV
       title: Mean predicted values
       type: Output
@@ -72,6 +77,10 @@ items:
         - repeatedMeasuresCells
         - betweenSubjectFactors
         - covariates
+        - withinModelTerms
+        - betweenModelTerms
+        - rmFactorSpec
+        - rmFactorLevels
     - { name: apa, title: APA Reporting, type: Html }
     - { name: teaching, title: Teaching Mode, type: Html }
     - { name: publication, title: Publication Mode, type: Html }

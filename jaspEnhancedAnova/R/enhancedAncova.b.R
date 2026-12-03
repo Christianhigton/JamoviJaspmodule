@@ -23,7 +23,7 @@ enhancedAncovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
 
             vars <- unique(c(dep, factors, random, covs, weights))
             vars <- vars[nzchar(vars)]
-            dat  <- self$data[, vars, drop = FALSE]
+            dat  <- .je_numeric_columns(self$data[, vars, drop = FALSE], c(dep, covs, weights))
             dat  <- dat[stats::complete.cases(dat), , drop = FALSE]
             row_nums <- as.integer(rownames(dat))
             if (anyNA(row_nums)) row_nums <- seq_len(nrow(dat))
@@ -65,21 +65,17 @@ enhancedAncovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
             bootstrap   <- .je_bootstrap_effects(dat, dep, all_factors, covs, self$options)
             apa         <- .je_apa(aov_tab, effect_tab, dep, all_factors, covs, ss_type)
 
-            self$results$status$setContent(paste0(
-                "<p><strong>Engine:</strong> Classical ANCOVA using Type ", ss_type,
-                " Sum of Squares with covariates in the linear model.</p>",
+            .je_status(self,
                 if (length(random) > 0)
-                    "<p><em>Random factors are included as model factors in this jamovi-native port; mixed-effects random variance components are not estimated in this pass.</em></p>"
-                else "",
-                "<p><strong>Dependencies for full JASP parity:</strong> ",
-                "<code>car</code> (Type III SS) - ", if (requireNamespace("car", quietly = TRUE)) "installed" else "<strong>missing</strong>",
-                "; <code>emmeans</code> (post hoc/EMMs) - ", if (requireNamespace("emmeans", quietly = TRUE)) "installed" else "<strong>missing</strong>",
-                ".</p>",
-                .je_ss_note(.je_ss_type(self$options), ss_type)
-            ))
+                    "<p><strong>Note:</strong> Random factors are treated as fixed factors; random variance components are not estimated.</p>",
+                .je_ss_note(.je_ss_type(self$options), ss_type),
+                .je_missing_html(c(car = "Type II and III sums of squares",
+                                   emmeans = "post hoc tests and marginal means")))
 
             .je_fill(self$results$modelSummary,
-                .je_model_html(aov_tab, formula, n, weights, ss_type, NULL, self$options)
+                .je_model_html(aov_tab, formula, n, weights, ss_type,
+                               .je_homogeneity_corrections(dat, dep, all_factors, covs, weights, self$options),
+                               self$options)
             )
             .je_fill(self$results$descriptivesSection, if (isTRUE(self$options$descriptives)) .je_table(desc_tab))
             .je_fill(self$results$effectSizesSection,
@@ -108,29 +104,9 @@ enhancedAncovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
         },
 
         .populateOutputs = function(fit, row_nums) {
-            if (isTRUE(self$options$residualsSavedToData) &&
-                self$options$residualsSavedToDataType %in% c("raw", NULL) &&
-                !is.null(self$options$residsOV) && self$results$residsOV$isNotFilled()) {
-                self$results$residsOV$setRowNums(row_nums)
-                self$results$residsOV$setValues(stats::residuals(fit))
-            }
-            if (isTRUE(self$options$residualsSavedToData) &&
-                identical(self$options$residualsSavedToDataType, "student") &&
-                !is.null(self$options$residsOV) && self$results$residsOV$isNotFilled()) {
-                self$results$residsOV$setRowNums(row_nums)
-                self$results$residsOV$setValues(stats::rstudent(fit))
-            }
-            if (isTRUE(self$options$residualsSavedToData) &&
-                identical(self$options$residualsSavedToDataType, "standard") &&
-                !is.null(self$options$residsOV) && self$results$residsOV$isNotFilled()) {
-                self$results$residsOV$setRowNums(row_nums)
-                self$results$residsOV$setValues(stats::rstandard(fit))
-            }
-            if (isTRUE(self$options$predictionsSavedToData) && self$options$predictOV &&
-                self$results$predictOV$isNotFilled()) {
-                self$results$predictOV$setRowNums(row_nums)
-                self$results$predictOV$setValues(stats::fitted(fit))
-            }
+            .je_save_outputs(self, row_nums, function(type) switch(type,
+                student = stats::rstudent(fit), standard = stats::rstandard(fit), stats::residuals(fit)),
+                function() stats::fitted(fit))
         },
 
         .qqPlot = function(image, ggtheme, theme, ...) {
@@ -169,9 +145,11 @@ enhancedAncovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
     )
 )
 
+# Typed model terms, or by default (as in JASP) every factor interaction plus
+# the covariates as main effects
 .je_model_terms_from_options <- function(model_terms, factors, covariates) {
     vars <- unique(c(factors, covariates))
-    default <- .je_bq(vars)
+    default <- c(.je_rm_full_factorial_terms(.je_bq(factors)), .je_bq(setdiff(covariates, factors)))
     raw <- .je_chr(model_terms)
     if (is.null(raw) || !nzchar(trimws(raw)))
         return(default)

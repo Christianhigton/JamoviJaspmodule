@@ -79,11 +79,10 @@ test_that("partial eta squared CI limits solve the noncentral F equations", {
 })
 
 test_that("Brown-Forsythe correction tests means", {
-    o <- list(homogeneityCorrectionBrown = TRUE)
-    b <- .je_welch_correction(InsectSprays, "count", "spray", o)
+    b <- .je_brown_forsythe_f(InsectSprays$count, InsectSprays$spray)
     expect_true(near(b$F, stats::anova(stats::lm(count ~ spray, InsectSprays))$F[1]))
     d <- droplevels(InsectSprays[InsectSprays$spray %in% c("A", "C"), ])[-(1:3), ]
-    b <- .je_welch_correction(d, "count", "spray", o)
+    b <- .je_brown_forsythe_f(d$count, d$spray)
     w <- stats::t.test(count ~ spray, d)
     expect_true(near(c(b$F, b$df2, b$p), c(w$statistic^2, w$parameter, w$p.value)))
 })

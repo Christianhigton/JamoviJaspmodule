@@ -22,7 +22,7 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
 
             vars <- unique(c(dep, factors, covs, weights))
             vars <- vars[nzchar(vars)]
-            dat  <- self$data[, vars, drop = FALSE]
+            dat  <- .je_numeric_columns(self$data[, vars, drop = FALSE], c(dep, covs, weights))
             dat  <- dat[stats::complete.cases(dat), , drop = FALSE]
             row_nums <- as.integer(rownames(dat))
             if (anyNA(row_nums)) row_nums <- seq_len(nrow(dat))
@@ -52,8 +52,8 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
             ss_type  <- fitted$ss_type
             n        <- nrow(dat)
 
-            # Welch / Brown-Forsythe correction (one-way only)
-            correction_result <- .je_welch_correction(dat, dep, factors, self$options)
+            # Welch / Brown-Forsythe corrections (one-way only)
+            corrections <- .je_homogeneity_corrections(dat, dep, factors, covs, weights, self$options)
 
             effect_tab  <- .je_effect_sizes(aov_tab, n, self$options)
             desc_tab    <- .je_descriptives(dat, dep, factors, self$options)
@@ -66,20 +66,12 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
             bootstrap   <- .je_bootstrap_effects(dat, dep, factors, covs, self$options)
             apa         <- .je_apa(aov_tab, effect_tab, dep, factors, covs, ss_type)
 
-            self$results$status$setContent(paste0(
-                "<p><strong>Engine:</strong> Classical fixed-effects ANOVA using Type ", ss_type,
-                " Sum of Squares",
-                if (!is.null(correction_result)) paste0(" with ", correction_result$method, " correction") else "",
-                ".</p>",
-                "<p><strong>Dependencies for full JASP parity:</strong> ",
-                "<code>car</code> (Type III SS) — ", if (requireNamespace("car", quietly = TRUE)) "installed" else "<strong>missing</strong>",
-                "; <code>emmeans</code> (post hoc/EMMs) — ", if (requireNamespace("emmeans", quietly = TRUE)) "installed" else "<strong>missing</strong>",
-                ".</p>",
-                .je_ss_note(.je_ss_type(self$options), ss_type)
-            ))
+            .je_status(self, .je_ss_note(.je_ss_type(self$options), ss_type),
+                       .je_missing_html(c(car = "Type II and III sums of squares",
+                                          emmeans = "post hoc tests and marginal means")))
 
             .je_fill(self$results$modelSummary,
-                .je_model_html(aov_tab, formula, n, weights, ss_type, correction_result, self$options)
+                .je_model_html(aov_tab, formula, n, weights, ss_type, corrections, self$options)
             )
             .je_fill(self$results$descriptivesSection, if (isTRUE(self$options$descriptives)) .je_table(desc_tab))
             .je_fill(self$results$effectSizesSection,
@@ -108,29 +100,9 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
         },
 
         .populateOutputs = function(fit, row_nums) {
-            if (isTRUE(self$options$residualsSavedToData) &&
-                self$options$residualsSavedToDataType %in% c("raw", NULL) &&
-                !is.null(self$options$residsOV) && self$results$residsOV$isNotFilled()) {
-                self$results$residsOV$setRowNums(row_nums)
-                self$results$residsOV$setValues(stats::residuals(fit))
-            }
-            if (isTRUE(self$options$residualsSavedToData) &&
-                identical(self$options$residualsSavedToDataType, "student") &&
-                !is.null(self$options$residsOV) && self$results$residsOV$isNotFilled()) {
-                self$results$residsOV$setRowNums(row_nums)
-                self$results$residsOV$setValues(stats::rstudent(fit))
-            }
-            if (isTRUE(self$options$residualsSavedToData) &&
-                identical(self$options$residualsSavedToDataType, "standard") &&
-                !is.null(self$options$residsOV) && self$results$residsOV$isNotFilled()) {
-                self$results$residsOV$setRowNums(row_nums)
-                self$results$residsOV$setValues(stats::rstandard(fit))
-            }
-            if (isTRUE(self$options$predictionsSavedToData) && self$options$predictOV &&
-                self$results$predictOV$isNotFilled()) {
-                self$results$predictOV$setRowNums(row_nums)
-                self$results$predictOV$setValues(stats::fitted(fit))
-            }
+            .je_save_outputs(self, row_nums, function(type) switch(type,
+                student = stats::rstudent(fit), standard = stats::rstandard(fit), stats::residuals(fit)),
+                function() stats::fitted(fit))
         },
 
         .qqPlot = function(image, ggtheme, theme, ...) {
@@ -175,6 +147,21 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
 .je_ss_type <- function(options) {
     switch(as.character(.je_rm_option(options, "sumOfSquares", NULL) %||% "type3"),
            type1 = "I", type2 = "II", "III")
+}
+
+# The status box only shows notes the reader needs; with none it is hidden
+.je_status <- function(self, ...) {
+    txt <- paste0(..., collapse = "")
+    self$results$status$setContent(txt)
+    self$results$status$setVisible(nzchar(txt))
+}
+
+# Note naming the optional packages that are not installed
+.je_missing_html <- function(pkgs) {
+    miss <- names(pkgs)[!vapply(names(pkgs), requireNamespace, logical(1), quietly = TRUE)]
+    if (length(miss) == 0) return("")
+    paste0("<p><strong>Note:</strong> ", paste0("<code>", miss, "</code> (", pkgs[miss], ")", collapse = "; "),
+           if (length(miss) == 1) " is" else " are", " not installed, so simpler fallbacks are used.</p>")
 }
 
 # Shown when the requested type could not be computed (e.g. empty cells)
@@ -232,48 +219,50 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
     list(fit = fit, aov_tab = aov_tab, ss_type = ss_type)
 }
 
-# ── Welch / Brown-Forsythe omnibus correction ─────────────────────────────────
+# ── Welch / Brown-Forsythe omnibus corrections ────────────────────────────────
 
-.je_welch_correction <- function(dat, dep, factors, options) {
-    welch  <- isTRUE(options$homogeneityCorrectionWelch)
-    brown  <- isTRUE(options$homogeneityCorrectionBrown)
-    if ((!welch && !brown) || length(factors) != 1) return(NULL)
+# One row per selected correction, as a table block; a note when the design
+# does not allow them (they are defined for a one-way design only, as in JASP)
+.je_homogeneity_corrections <- function(dat, dep, factors, covs, weights, options) {
+    welch <- isTRUE(options$homogeneityCorrectionWelch)
+    brown <- isTRUE(options$homogeneityCorrectionBrown)
+    if (!welch && !brown) return(NULL)
+    if (length(factors) != 1 || length(covs) > 0 || (!is.null(weights) && nzchar(weights)))
+        return(paste0("<p><strong>Note:</strong> Brown-Forsythe and Welch corrections are only available ",
+                      "for a one-way design with a single fixed factor and no covariates or weights.</p>"))
 
-    f1   <- factors[1]
-    form <- .je_formula(dep, f1)
-
-    if (welch) {
-        res <- tryCatch(stats::oneway.test(form, data = dat, var.equal = FALSE), error = function(e) NULL)
-        if (is.null(res)) return(NULL)
-        return(list(
-            method = "Welch",
-            F      = unname(res$statistic),
-            df1    = unname(res$parameter[1]),
-            df2    = unname(res$parameter[2]),
-            p      = res$p.value
-        ))
-    }
-
+    rows <- list()
     if (brown) {
-        # Brown-Forsythe F* for equality of means under unequal variances
-        # (not the Brown-Forsythe test of equal variances).
-        g    <- droplevels(as.factor(dat[[f1]]))
-        ni   <- tapply(dat[[dep]], g, length)
-        if (length(ni) < 2 || any(ni < 2)) return(NULL)
-        mi   <- tapply(dat[[dep]], g, mean)
-        part <- (1 - ni / sum(ni)) * tapply(dat[[dep]], g, stats::var)
-        df1  <- length(ni) - 1
-        df2  <- sum(part)^2 / sum(part^2 / (ni - 1))
-        Fbf  <- sum(ni * (mi - mean(dat[[dep]]))^2) / sum(part)
-        return(list(
-            method = "Brown-Forsythe",
-            F      = Fbf,
-            df1    = df1,
-            df2    = df2,
-            p      = stats::pf(Fbf, df1, df2, lower.tail = FALSE)
-        ))
+        res <- .je_brown_forsythe_f(dat[[dep]], dat[[factors]])
+        if (!is.null(res)) rows[[length(rows) + 1]] <- data.frame(Correction = "Brown-Forsythe", res)
     }
-    NULL
+    if (welch) {
+        res <- tryCatch(stats::oneway.test(.je_formula(dep, factors), data = dat, var.equal = FALSE),
+                        error = function(e) NULL)
+        if (!is.null(res))
+            rows[[length(rows) + 1]] <- data.frame(
+                Correction = "Welch", df1 = unname(res$parameter[1]), df2 = unname(res$parameter[2]),
+                F = unname(res$statistic), p = res$p.value)
+    }
+    if (length(rows) == 0)
+        return("<p>Brown-Forsythe and Welch corrections could not be calculated (each group needs at least two cases).</p>")
+    out <- do.call(rbind, rows)
+    for (nm in c("df1", "df2", "F", "p")) out[[nm]] <- .je_num(out[[nm]])
+    .je_c("<h4>Homogeneity Corrections &mdash; ", .je_escape(factors), "</h4>", .je_table(out))
+}
+
+# Brown-Forsythe F* for equality of means under unequal variances
+# (not the Brown-Forsythe test of equal variances)
+.je_brown_forsythe_f <- function(y, g) {
+    g  <- droplevels(as.factor(g))
+    ni <- tapply(y, g, length)
+    if (length(ni) < 2 || any(ni < 2)) return(NULL)
+    mi   <- tapply(y, g, mean)
+    part <- (1 - ni / sum(ni)) * tapply(y, g, stats::var)
+    df1  <- length(ni) - 1
+    df2  <- sum(part)^2 / sum(part^2 / (ni - 1))
+    Fbf  <- sum(ni * (mi - mean(y))^2) / sum(part)
+    data.frame(df1 = df1, df2 = df2, F = Fbf, p = stats::pf(Fbf, df1, df2, lower.tail = FALSE))
 }
 
 # ── Effect sizes ──────────────────────────────────────────────────────────────
@@ -448,6 +437,7 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
         if (isTRUE(options$postHocCorrectionBonferroni)) methods <- c(methods, "bonferroni")
         if (isTRUE(options$postHocCorrectionHolm))     methods <- c(methods, "holm")
         if (isTRUE(options$postHocCorrectionSidak))    methods <- c(methods, "sidak")
+        if (isTRUE(options$postHocCorrectionFdr))      methods <- c(methods, "fdr")
         if (length(methods) == 0) methods <- "tukey"
 
         for (adj in methods) {
@@ -456,7 +446,7 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
                 error = function(e) NULL
             )
             if (is.null(pw)) next
-            ci_level <- (options$effectSizeCiLevel %||% 95) / 100
+            ci_level <- (options$postHocCiLevel %||% 95) / 100
             pw_ci <- tryCatch(
                 as.data.frame(stats::confint(emmeans::contrast(emm, method = "pairwise", adjust = adj),
                                              level = ci_level)),
@@ -475,12 +465,17 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
                 out$`lower CI` <- .je_num(pw_ci$lower.CL)
                 out$`upper CI` <- .je_num(pw_ci$upper.CL)
             }
+            # Cohen's d from the model's residual standard deviation, as in JASP
+            if (isTRUE(options$postHocTypeStandardEffectSize))
+                out$`Cohen's d` <- .je_num(pw$estimate / stats::sigma(fit))
             if (isTRUE(options$vovkSellke))
                 out$`VS-MPR` <- .je_num(.je_vovk_sellke(pw$p.value))
+            flag <- isTRUE(options$postHocSignificanceFlag)
+            if (flag) out$Sig. <- .je_sig_stars(pw$p.value)
 
             chunks <- .je_c(chunks, .je_c(
-                "<h4>", .je_escape(toupper(substr(adj, 1, 1))),
-                .je_escape(substr(adj, 2, nchar(adj))), " — ", .je_escape(fac), "</h4>",
+                "<h4>", .je_escape(.je_adjust_label(adj)), " — ", .je_escape(fac), "</h4>",
+                if (flag) .je_sig_note,
                 .je_table(out)
             ))
         }
@@ -501,6 +496,15 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
 
     .je_c(chunks)
 }
+
+# "Flag significant comparisons": stars, explained in the table note
+.je_sig_stars <- function(p)
+    ifelse(is.na(p), "", ifelse(p < .001, "***", ifelse(p < .01, "**", ifelse(p < .05, "*", ""))))
+.je_sig_note <- "<p>* p &lt; .05, ** p &lt; .01, *** p &lt; .001</p>"
+
+.je_adjust_label <- function(adj)
+    switch(adj, tukey = "Tukey", scheffe = "Scheffé", bonferroni = "Bonferroni", holm = "Holm",
+           sidak = "Šidák", fdr = "FDR (Benjamini-Hochberg)", adj)
 
 .je_games_howell <- function(dat, dep, factor) {
     groups  <- levels(as.factor(dat[[factor]]))
@@ -846,7 +850,7 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
     rows <- aov_tab[aov_tab$Term != "Residuals" & !is.na(aov_tab$`F value`), , drop = FALSE]
     if (nrow(rows) == 0) return("<p>No APA text available for this model.</p>")
     df_err <- aov_tab$Df[aov_tab$Term == "Residuals"]
-    df_err <- if (length(df_err) > 0) format(df_err[1]) else "?"
+    df_err <- .je_fmt_df(if (length(df_err) > 0) df_err[1] else NA)
 
     k    <- length(factors)
     ways <- c("one", "two", "three", "four", "five", "six")
@@ -872,7 +876,7 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
             if (!is.na(m)) eta <- paste0(", partial η² = ", .je_fmt(effect_tab$`partial eta squared`[m]))
         }
         paste0(
-            "The ", .je_escape(label), " was <em>F</em>(", format(rows$Df[i]), ", ", df_err,
+            "The ", .je_escape(label), " was <em>F</em>(", .je_fmt_df(rows$Df[i]), ", ", df_err,
             ") = ", .je_fmt(rows$`F value`[i]), ", <em>p</em> ", .je_p_stat(rows$`Pr(>F)`[i]), eta, "."
         )
     }, character(1))
@@ -910,10 +914,7 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
     wt_note <- if (!is.null(weights) && nzchar(weights))
         paste0("<p>WLS weights: <code>", .je_escape(weights), "</code></p>") else ""
 
-    corr <- if (!is.null(correction)) .je_c("<h4>Homogeneity correction</h4>", .je_table(data.frame(
-        Correction = correction$method, F = .je_num(correction$F), df1 = .je_num(correction$df1),
-        df2 = .je_num(correction$df2), p = .je_num(correction$p)
-    )))
+    corr <- correction
 
     .je_c(
         "<p>Model: <code>", .je_escape(paste(deparse(formula), collapse = " ")), "</code> &mdash; Type ", .je_escape(ss_type), " SS</p>",
@@ -942,10 +943,10 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
 
 .je_saved_columns_html <- function(options) {
     requested <- c(
-        if (isTRUE(options$residualsSavedToData) && identical(as.character(options$residualsSavedToDataType %||% "raw"), "raw"))     "raw residuals",
-        if (isTRUE(options$residualsSavedToData) && identical(as.character(options$residualsSavedToDataType), "student"))  "studentized residuals",
-        if (isTRUE(options$residualsSavedToData) && identical(as.character(options$residualsSavedToDataType), "standard")) "standardized residuals",
-        if (isTRUE(options$predictionsSavedToData))                                             "predicted values"
+        if (isTRUE(options$residsOV) && identical(as.character(options$residualsSavedToDataType %||% "raw"), "raw"))     "raw residuals",
+        if (isTRUE(options$residsOV) && identical(as.character(options$residualsSavedToDataType), "student"))  "studentized residuals",
+        if (isTRUE(options$residsOV) && identical(as.character(options$residualsSavedToDataType), "standard")) "standardized residuals",
+        if (isTRUE(options$predictOV))                                             "predicted values"
     )
     if (length(requested) == 0) return(NULL)
     paste0("<p>Output columns: ", .je_escape(paste(requested, collapse = ", ")), ".</p>")
@@ -979,6 +980,14 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
 
 .je_fmt <- function(x, digits = 3) {
     ifelse(is.na(x) | !is.finite(x), "", formatC(x, digits = digits, format = "f"))
+}
+
+# Degrees of freedom for text: whole numbers as integers, others to 2 decimals
+.je_fmt_df <- function(x) {
+    x <- suppressWarnings(as.numeric(x))
+    ifelse(is.na(x) | !is.finite(x), "?",
+           ifelse(abs(x - round(x)) < 1e-8, formatC(round(x), format = "d", big.mark = ""),
+                  formatC(x, digits = 2, format = "f")))
 }
 
 .je_p <- function(p) {

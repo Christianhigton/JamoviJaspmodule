@@ -29,7 +29,7 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
 
             all_vars <- unique(c(cells, between, covs, grouping))
             all_vars <- all_vars[nzchar(all_vars)]
-            wide     <- self$data[, all_vars, drop = FALSE]
+            wide     <- .je_numeric_columns(self$data[, all_vars, drop = FALSE], c(cells, covs))
             wide     <- wide[stats::complete.cases(wide[, cells, drop = FALSE]), , drop = FALSE]
             row_nums <- as.integer(rownames(wide))
             if (anyNA(row_nums)) row_nums <- seq_len(nrow(wide))
@@ -84,8 +84,6 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
 
             # Sphericity — per-effect for multi-factor designs
             sphericity_list <- .je_rm_sphericity_multi(rm_fit$mlm_fit, factor_list, within_model_terms)
-            # For status bar, summarise the first within-subject effect
-            sphericity <- if (length(sphericity_list) > 0) sphericity_list[[1]]$sphericity else NULL
 
             # Effect sizes
             effect_tab   <- .je_rm_effect_sizes_tab(rm_summary, self$options)
@@ -107,7 +105,7 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
             marginal_html <- .je_rm_marginal_means(long, rm_fit, between, factor_list, rm_levels, self$options)
 
             # Simple effects
-            simple_html  <- .je_rm_simple_effects(long, between, self$options)
+            simple_html  <- .je_rm_simple_effects(long, factor_names, between, self$options)
 
             # Nonparametric
             nonpar_html  <- .je_rm_nonparametric(wide, cells, long, self$options)
@@ -115,28 +113,11 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
             # APA
             apa_html     <- .je_rm_apa(.je_rm_apply_correction(rm_summary, sphericity_list, self$options), factor_list, sphericity_list)
 
-            sph_summary <- if (!is.null(sphericity) && !is.na(sphericity$W))
-                paste0(" — Mauchly's W = ", .je_fmt(sphericity$W),
-                       ", p ", .je_p_stat(sphericity$p),
-                       "; GG ε = ", .je_fmt(sphericity$gg_eps),
-                       ", HF ε = ", .je_fmt(sphericity$hf_eps))
-            else ""
-
-            n_factors_str <- if (length(factor_list) == 1)
-                paste0("one within-subject factor (", factor_names[1], ")")
-            else
-                paste0(length(factor_list), " within-subject factors (",
-                       paste(factor_names, collapse = " × "), ")")
-
-            self$results$status$setContent(paste0(
-                "<p><strong>Engine:</strong> Repeated-measures ANOVA with ", n_factors_str,
-                " using Type ", attr(rm_summary, "ss_type"), " Sum of Squares", sph_summary, ".</p>",
-                "<p><code>emmeans</code>: ",
-                if (requireNamespace("emmeans", quietly = TRUE)) "installed" else "<strong>missing</strong>",
-                ".</p>",
+            .je_status(self,
                 .je_ss_note(.je_ss_type(self$options), attr(rm_summary, "ss_type")),
-                if (length(covs) > 0) "<p>Covariates are mean-centred for Type II and III tests, sphericity and marginal means.</p>" else ""
-            ))
+                if (length(covs) > 0) "<p><strong>Note:</strong> Covariates are mean-centred for Type II and III tests, sphericity and marginal means.</p>",
+                .je_missing_html(c(car = "Type II and III sums of squares",
+                                   emmeans = "post hoc tests and marginal means")))
 
             self$results$design$setContent(
                 .je_rm_design_html(cells, factor_list, between, covs,
@@ -174,33 +155,10 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
         },
 
         .populateOutputs = function(fit, long, row_nums) {
-            agg_fn <- function(vals)
-                stats::aggregate(vals, list(Subject = long$Subject), mean)$x
-
-            if (isTRUE(self$options$residualsSavedToData) &&
-                (is.null(self$options$residualsSavedToDataType) ||
-                 identical(as.character(self$options$residualsSavedToDataType), "raw")) &&
-                !is.null(self$options$residsOV) && self$results$residsOV$isNotFilled()) {
-                self$results$residsOV$setRowNums(row_nums)
-                self$results$residsOV$setValues(agg_fn(stats::residuals(fit)))
-            }
-            if (isTRUE(self$options$residualsSavedToData) &&
-                identical(as.character(self$options$residualsSavedToDataType), "student") &&
-                !is.null(self$options$residsOV) && self$results$residsOV$isNotFilled()) {
-                self$results$residsOV$setRowNums(row_nums)
-                self$results$residsOV$setValues(agg_fn(stats::rstudent(fit)))
-            }
-            if (isTRUE(self$options$residualsSavedToData) &&
-                identical(as.character(self$options$residualsSavedToDataType), "standard") &&
-                !is.null(self$options$residsOV) && self$results$residsOV$isNotFilled()) {
-                self$results$residsOV$setRowNums(row_nums)
-                self$results$residsOV$setValues(agg_fn(stats::rstandard(fit)))
-            }
-            if (isTRUE(self$options$predictionsSavedToData) && !is.null(self$options$predictOV) &&
-                self$results$predictOV$isNotFilled()) {
-                self$results$predictOV$setRowNums(row_nums)
-                self$results$predictOV$setValues(agg_fn(stats::fitted(fit)))
-            }
+            subject_mean <- function(vals) stats::aggregate(vals, list(Subject = long$Subject), mean)$x
+            .je_save_outputs(self, row_nums, function(type) subject_mean(switch(type,
+                student = stats::rstudent(fit), standard = stats::rstandard(fit), stats::residuals(fit))),
+                function() subject_mean(stats::fitted(fit)))
         },
 
         .qqPlot = function(image, ggtheme, theme, ...) {
@@ -822,28 +780,21 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
            else if (isTRUE(options$postHocCorrectionFdr)) "fdr"
            else "holm"
 
+    flag <- isTRUE(options$postHocSignificanceFlag)
+    block <- function(title, out)
+        .je_c("<h4>", .je_escape(title), " (", .je_escape(.je_adjust_label(adj)), ")</h4>",
+              if (flag) .je_sig_note, .je_table(out))
+
     # ── Within-subject factor pairwise comparisons ────────────────────────────
     for (term in rm_terms) {
         term_label <- .je_rm_term_label(term)
+        comps <- strsplit(term, ":", fixed = TRUE)[[1]]
         if (has_emm) {
-            emm <- tryCatch(
-                .je_rm_emmeans(rm_fit, strsplit(term, ":", fixed = TRUE)[[1]]),
-                error = function(e) NULL
-            )
-            if (!is.null(emm)) {
-                pw <- tryCatch(as.data.frame(emmeans::contrast(emm, method = "pairwise", adjust = adj)),
-                               error = function(e) NULL)
-                if (!is.null(pw)) {
-                    out <- .je_rm_pw_table(pw, options)
-                    chunks <- .je_c(chunks, .je_c(
-                        "<h4>Within-subject pairwise comparisons - ", .je_escape(term_label),
-                        " (", .je_escape(adj), ")</h4>",
-                        .je_table(out)
-                    ))
-                    if (isTRUE(options$postHocEffectSize))
-                        chunks <- .je_c(chunks, .je_rm_posthoc_d(pw, long))
-                }
-            }
+            emm <- tryCatch(.je_rm_emmeans(rm_fit, comps), error = function(e) NULL)
+            out <- .je_rm_pw_table(emm, adj, options,
+                                   d = function(emm) .je_rm_dz(emm, long, comps))
+            if (!is.null(out))
+                chunks <- .je_c(chunks, block(paste("Within-subject pairwise comparisons -", term_label), out))
         } else {
             group <- .je_rm_term_factor(long, term)
             if (is.null(group))
@@ -865,18 +816,10 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
     if (length(between_terms) > 0 && has_emm) {
         for (f in between_terms) {
             emm <- tryCatch(.je_rm_emmeans(rm_fit, f), error = function(e) NULL)
-            if (is.null(emm)) next
-            pw <- tryCatch(
-                as.data.frame(emmeans::contrast(emm, method = "pairwise", adjust = adj)),
-                error = function(e) NULL
-            )
-            if (!is.null(pw)) {
-                out <- .je_rm_pw_table(pw, options)
-                chunks <- .je_c(chunks, .je_c(
-                    "<h4>Between-subjects: ", .je_escape(f), " (", .je_escape(adj), ")</h4>",
-                    .je_table(out)
-                ))
-            }
+            out <- .je_rm_pw_table(emm, adj, options,
+                                   d = function(emm) .je_rm_d_between(emm, long, f))
+            if (!is.null(out))
+                chunks <- .je_c(chunks, block(paste("Between-subjects:", f), out))
         }
     }
 
@@ -884,44 +827,17 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
     if (length(between_terms) > 0 && has_emm && isTRUE(options$postHocConditionalTable)) {
         for (f in between_terms) {
             # Within-subject comparisons at each level of the between factor
-            emm_w_by_b <- tryCatch(
-                .je_rm_emmeans(rm_fit, factor_names, by = f),
-                error = function(e) NULL
-            )
-            if (!is.null(emm_w_by_b)) {
-                pw <- tryCatch(
-                    as.data.frame(emmeans::contrast(emm_w_by_b, method = "pairwise", adjust = adj)),
-                    error = function(e) NULL
-                )
-                if (!is.null(pw)) {
-                    out <- .je_rm_pw_table_by(pw, f, options)
-                    chunks <- .je_c(chunks, .je_c(
-                        "<h4>Within-subject comparisons by ", .je_escape(f),
-                        " (", .je_escape(adj), ")</h4>",
-                        .je_table(out)
-                    ))
-                }
-            }
+            emm <- tryCatch(.je_rm_emmeans(rm_fit, factor_names, by = f), error = function(e) NULL)
+            out <- .je_rm_pw_table(emm, adj, options, by = f)
+            if (!is.null(out))
+                chunks <- .je_c(chunks, block(paste("Within-subject comparisons by", f), out))
 
-            # Between-subject comparisons at each level of the within factor
-            emm_b_by_w <- tryCatch(
-                .je_rm_emmeans(rm_fit, f, by = factor_names),
-                error = function(e) NULL
-            )
-            if (!is.null(emm_b_by_w)) {
-                pw <- tryCatch(
-                    as.data.frame(emmeans::contrast(emm_b_by_w, method = "pairwise", adjust = adj)),
-                    error = function(e) NULL
-                )
-                if (!is.null(pw)) {
-                    out <- .je_rm_pw_table_by(pw, factor_names, options)
-                    chunks <- .je_c(chunks, .je_c(
-                        "<h4>Between-subject comparisons (", .je_escape(f),
-                        ") by Within-level (", .je_escape(adj), ")</h4>",
-                        .je_table(out)
-                    ))
-                }
-            }
+            # Between-subject comparisons at each level of the within factors
+            emm <- tryCatch(.je_rm_emmeans(rm_fit, f, by = factor_names), error = function(e) NULL)
+            out <- .je_rm_pw_table(emm, adj, options, by = factor_names)
+            if (!is.null(out))
+                chunks <- .je_c(chunks, block(paste0("Between-subject comparisons (", f, ") by ",
+                                                     paste(factor_names, collapse = " × ")), out))
         }
     }
 
@@ -929,8 +845,13 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
     .je_c(chunks)
 }
 
-# Helper: format an emmeans pairwise contrast data frame into a display table
-.je_rm_pw_table <- function(pw, options) {
+# Pairwise comparisons of an emmeans grid as a display table. `d` computes
+# Cohen's d for each comparison; `by` names the conditioning columns.
+.je_rm_pw_table <- function(emm, adj, options, d = NULL, by = NULL) {
+    if (is.null(emm)) return(NULL)
+    con <- tryCatch(emmeans::contrast(emm, method = "pairwise", adjust = adj), error = function(e) NULL)
+    if (is.null(con)) return(NULL)
+    pw <- as.data.frame(con)
     out <- data.frame(
         Comparison = as.character(pw$contrast),
         Estimate   = .je_num(pw$estimate),
@@ -940,56 +861,53 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
         p          = .je_num(pw$p.value),
         check.names = FALSE
     )
-    if (isTRUE(options$postHocSignificanceFlag))
-        out$sig <- ifelse(!is.na(pw$p.value) & pw$p.value < .05, "*", "")
+    if (!is.null(by))
+        out <- cbind(By = do.call(paste, c(lapply(pw[by], as.character), sep = " × ")), out)
+    if (isTRUE(options$postHocCi)) {
+        ci <- tryCatch(as.data.frame(stats::confint(con, level = (options$postHocCiLevel %||% 95) / 100)),
+                       error = function(e) NULL)
+        if (!is.null(ci)) {
+            out$`lower CI` <- .je_num(ci$lower.CL)
+            out$`upper CI` <- .je_num(ci$upper.CL)
+        }
+    }
+    if (isTRUE(options$postHocEffectSize) && !is.null(d)) {
+        dz <- tryCatch(d(emm), error = function(e) NULL)
+        if (length(dz) == nrow(out)) out$`Cohen's d` <- .je_num(dz)
+    }
     if (isTRUE(options$vovkSellke))
         out$`VS-MPR` <- .je_num(.je_vovk_sellke(pw$p.value))
+    if (isTRUE(options$postHocSignificanceFlag))
+        out$Sig. <- .je_sig_stars(pw$p.value)
     out
 }
 
-# Helper: format pairwise table when a "by" grouping column is present
-.je_rm_pw_table_by <- function(pw, by_col, options) {
-    by_vals <- do.call(paste, c(lapply(pw[by_col], as.character), sep = " × "))
-    out <- data.frame(
-        By         = by_vals,
-        Comparison = as.character(pw$contrast),
-        Estimate   = .je_num(pw$estimate),
-        SE         = .je_num(pw$SE),
-        df         = .je_num(pw$df),
-        t          = .je_num(pw$t.ratio),
-        p          = .je_num(pw$p.value),
-        check.names = FALSE
-    )
-    if (isTRUE(options$postHocSignificanceFlag))
-        out$sig <- ifelse(!is.na(pw$p.value) & pw$p.value < .05, "*", "")
-    if (isTRUE(options$vovkSellke))
-        out$`VS-MPR` <- .je_num(.je_vovk_sellke(pw$p.value))
-    out
+# Each subject's mean at every level (combination) of the grid, in grid order
+.je_rm_subject_means <- function(emm, long, comps) {
+    key  <- function(x) do.call(paste, c(lapply(x, as.character), sep = "\r"))
+    keys <- key(emm@grid[, comps, drop = FALSE])
+    m <- tapply(long$Value, list(long$Subject, key(long[, comps, drop = FALSE])), mean)
+    m[, keys, drop = FALSE]
 }
 
-# Cohen's d for within-subject contrasts (from paired differences)
-.je_rm_posthoc_d <- function(pw, long) {
-    wide_v <- tryCatch(
-        stats::reshape(long[, c("Subject", "Within", "Value")],
-                       idvar = "Subject", timevar = "Within", direction = "wide"),
-        error = function(e) NULL
-    )
-    if (is.null(wide_v)) return("")
-    rows <- lapply(seq_len(nrow(pw)), function(i) {
-        parts <- trimws(strsplit(as.character(pw$contrast[i]), " - ")[[1]])
-        if (length(parts) != 2) return(NULL)
-        c1 <- paste0("Value.", parts[1])
-        c2 <- paste0("Value.", parts[2])
-        if (!(c1 %in% names(wide_v)) || !(c2 %in% names(wide_v))) return(NULL)
-        diffs <- wide_v[[c1]] - wide_v[[c2]]
-        d <- mean(diffs, na.rm = TRUE) / stats::sd(diffs, na.rm = TRUE)
-        data.frame(Comparison = as.character(pw$contrast[i]),
-                   `Cohen's d` = .je_num(d), check.names = FALSE)
+# Cohen's d_z for within-subject comparisons: mean paired difference over its
+# SD. emmeans orders pairwise comparisons as (1,2), (1,3), ..., (2,3), ...
+.je_rm_dz <- function(emm, long, comps) {
+    m <- .je_rm_subject_means(emm, long, comps)
+    apply(utils::combn(ncol(m), 2), 2, function(ij) {
+        dif <- m[, ij[1]] - m[, ij[2]]
+        mean(dif, na.rm = TRUE) / stats::sd(dif, na.rm = TRUE)
     })
-    rows <- rows[!vapply(rows, is.null, logical(1))]
-    if (length(rows) == 0) return("")
-    .je_c("<h4>Within-subject effect sizes (Cohen's d<sub>z</sub>)</h4>",
-           .je_table(do.call(rbind, rows)))
+}
+
+# Cohen's d for between-subject comparisons: difference in subject means over
+# the pooled within-group SD
+.je_rm_d_between <- function(emm, long, f) {
+    subj <- stats::aggregate(long$Value, list(Subject = long$Subject, g = long[[f]]), mean)
+    sd_pooled <- stats::sigma(stats::lm(x ~ g, subj))
+    lv <- as.character(emm@grid[[f]])
+    mu <- tapply(subj$x, as.character(subj$g), mean)[lv]
+    apply(utils::combn(length(lv), 2), 2, function(ij) (mu[ij[1]] - mu[ij[2]]) / sd_pooled)
 }
 
 # ── Marginal means ────────────────────────────────────────────────────────────
@@ -1072,31 +990,102 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
 
 # ── Simple effects ────────────────────────────────────────────────────────────
 
-.je_rm_simple_effects <- function(long, between, options) {
-    if (!nzchar(as.character(options$simpleMainEffectFactor %||% ""))) return(NULL)
-    if (length(between) == 0)
-        return("<p>Simple main effects require a between-subject moderator in this build.</p>")
-    mod <- between[1]
-    pieces <- lapply(levels(as.factor(long[[mod]])), function(level) {
-        sub <- long[as.factor(long[[mod]]) == level, , drop = FALSE]
-        sub <- droplevels(sub)
-        fit <- tryCatch(stats::aov(Value ~ Within + Error(Subject / Within), data = sub), error = function(e) NULL)
-        if (is.null(fit))
-            return(paste0("<h4>", .je_escape(mod), " = ", .je_escape(level),
-                          "</h4><p>Could not fit model for this stratum.</p>"))
-        tab <- as.data.frame(summary(fit)[["Error: Subject:Within"]][[1]])
-        tab$Term <- trimws(rownames(tab))
-        rownames(tab) <- NULL
-        display <- data.frame(
-            Term = tab$Term, df = .je_num(tab$Df),
-            `Sum Sq` = .je_num(tab$`Sum Sq`), `Mean Sq` = .je_num(tab$`Mean Sq`),
-            F = .je_num(tab$`F value`), p = .je_num(tab$`Pr(>F)`),
-            check.names = FALSE
-        )
-        .je_c("<h4>", .je_escape(mod), " = ", .je_escape(level), "</h4>",
-               .je_table(display))
+# Simple main effects: the effect of one factor at each level (combination) of
+# one or two moderators. Factors are typed by name and may be repeated measures
+# or between-subject factors. Each test is a separate one-way analysis of the
+# subjects' means at that moderator level; within-subject effects use the
+# subject x effect error term. With "Pool error terms" and between-subject
+# moderators, the error term comes from all subjects instead.
+.je_rm_simple_effects <- function(long, factor_names, between, options) {
+    available <- c(factor_names, between)
+    pick <- function(name) {
+        v <- trimws(as.character(.je_rm_option(options, name, "")))
+        if (!nzchar(v)) return(NULL)
+        hit <- available[tolower(available) == tolower(v)]
+        if (length(hit)) hit[[1]] else structure(v, unknown = TRUE)
+    }
+    simple <- pick("simpleMainEffectFactor")
+    if (is.null(simple)) return(NULL)
+    mods <- list(pick("simpleMainEffectModeratorFactorOne"), pick("simpleMainEffectModeratorFactorTwo"))
+    mods <- Filter(Negate(is.null), mods)
+
+    unknown <- Filter(function(x) isTRUE(attr(x, "unknown")), c(list(simple), mods))
+    if (length(unknown))
+        return(paste0("<p>", .je_escape(paste0("'", unlist(unknown), "'", collapse = ", ")),
+                      if (length(unknown) == 1) " is not a factor" else " are not factors",
+                      " in this analysis. Available factors: ",
+                      .je_escape(paste(available, collapse = ", ")), ".</p>"))
+    mods <- unique(as.character(unlist(mods)))
+    if (length(mods) == 0)
+        return("<p>Simple main effects need a moderator factor.</p>")
+    if (simple %in% mods)
+        return("<p>The simple effect factor cannot also be a moderator.</p>")
+
+    within <- simple %in% factor_names
+    pooled <- isTRUE(options$simpleMainEffectErrorTermPooled)
+    notes  <- character()
+    if (pooled && any(mods %in% factor_names)) {
+        pooled <- FALSE
+        notes  <- "<p>Error terms are pooled only across between-subject moderators; separate error terms are used here.</p>"
+    }
+
+    # Subjects' means at each level of the simple factor and the moderators,
+    # averaged over any other repeated measures factors
+    keep <- unique(c("Subject", simple, mods, between))
+    agg  <- stats::aggregate(long$Value, long[, setdiff(keep, between), drop = FALSE], mean)
+    names(agg)[ncol(agg)] <- "Value"
+    for (b in intersect(between, keep))
+        agg[[b]] <- long[[b]][match(agg$Subject, long$Subject)]
+
+    one_way <- function(d, terms = simple) {
+        if (within) {
+            d <- stats::aggregate(d$Value, d[, c("Subject", terms), drop = FALSE], mean)
+            names(d)[ncol(d)] <- "Value"
+            d <- droplevels(d)
+            form <- stats::as.formula(paste("Value ~", paste(.je_bq(terms), collapse = " * "),
+                                            "+ Error(Subject/", .je_bq(simple), ")"))
+            tab <- summary(stats::aov(form, data = d))
+            tab <- tab[[which(endsWith(gsub("`", "", names(tab)), paste0(":", simple)))[1]]][[1]]
+        } else {
+            d <- stats::aggregate(d$Value, d[, c("Subject", terms), drop = FALSE], mean)
+            names(d)[ncol(d)] <- "Value"
+            d <- droplevels(d)
+            tab <- stats::anova(stats::lm(stats::as.formula(paste("Value ~", paste(.je_bq(terms), collapse = " * "))), d))
+        }
+        rn <- gsub("`", "", trimws(rownames(tab)))
+        list(ss = tab[rn == simple, "Sum Sq"], df = tab[rn == simple, "Df"],
+             ss_e = tab[rn == "Residuals", "Sum Sq"], df_e = tab[rn == "Residuals", "Df"])
+    }
+
+    err <- if (pooled) tryCatch(one_way(agg, c(simple, mods)), error = function(e) NULL)
+    levels_grid <- expand.grid(lapply(stats::setNames(mods, mods), function(m) levels(droplevels(as.factor(agg[[m]])))),
+                               KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE)
+    rows <- lapply(seq_len(nrow(levels_grid)), function(i) {
+        sel <- Reduce(`&`, lapply(mods, function(m) as.character(agg[[m]]) == levels_grid[i, m]))
+        res <- tryCatch(one_way(agg[sel, , drop = FALSE]), error = function(e) NULL)
+        out <- levels_grid[i, , drop = FALSE]
+        if (is.null(res) || length(res$ss) != 1) {
+            out[c("Sum Sq", "df", "Mean Sq", "F", "p")] <- NA_real_
+            return(out)
+        }
+        if (!is.null(err)) { res$ss_e <- err$ss_e; res$df_e <- err$df_e }
+        ms <- res$ss / res$df
+        f  <- ms / (res$ss_e / res$df_e)
+        out$`Sum Sq` <- res$ss
+        out$df       <- res$df
+        out$`Mean Sq` <- ms
+        out$F        <- f
+        out$p        <- stats::pf(f, res$df, res$df_e, lower.tail = FALSE)
+        out
     })
-    do.call(.je_c, pieces)
+    tab <- do.call(rbind, rows)
+    names(tab)[seq_along(mods)] <- paste("Level of", mods)
+    for (nm in c("Sum Sq", "df", "Mean Sq", "F", "p")) tab[[nm]] <- .je_num(tab[[nm]])
+
+    .je_c("<h4>Simple Main Effects - ", .je_escape(simple), "</h4>",
+          paste0("<p>", if (within) "Repeated measures" else "Between-subjects", " factor ", .je_escape(simple),
+                 if (pooled) ", pooled error term" else "", ".</p>"),
+          notes, .je_table(tab))
 }
 
 # ── Nonparametric ─────────────────────────────────────────────────────────────
@@ -1144,7 +1133,7 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
         "<p>A ", if (length(factor_list) == 1) "one-factor" else paste0(length(factor_list), "-factor"),
         " repeated-measures ANOVA was conducted: ", .je_escape(design_str), ".", sph_note,
         " The first within-subject effect (", .je_escape(first_within$Term),
-        ") was <em>F</em>(", .je_fmt(first_within$Df), ", ", .je_fmt(df_err), ") = ",
+        ") was <em>F</em>(", .je_fmt_df(first_within$Df), ", ", .je_fmt_df(df_err), ") = ",
         .je_fmt(first_within$F), ", <em>p</em> ", .je_p_stat(first_within$p), ".</p>"
     )
 
@@ -1204,10 +1193,10 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
 
 .je_rm_saved_columns_html <- function(options) {
     requested <- c(
-        if (isTRUE(options$residualsSavedToData) && identical(as.character(options$residualsSavedToDataType %||% "raw"), "raw"))      "mean raw residuals",
-        if (isTRUE(options$residualsSavedToData) && identical(as.character(options$residualsSavedToDataType), "student"))   "mean studentized residuals",
-        if (isTRUE(options$residualsSavedToData) && identical(as.character(options$residualsSavedToDataType), "standard"))  "mean standardized residuals",
-        if (isTRUE(options$predictionsSavedToData))                                             "mean predicted values"
+        if (isTRUE(options$residsOV) && identical(as.character(options$residualsSavedToDataType %||% "raw"), "raw"))      "mean raw residuals",
+        if (isTRUE(options$residsOV) && identical(as.character(options$residualsSavedToDataType), "student"))   "mean studentized residuals",
+        if (isTRUE(options$residsOV) && identical(as.character(options$residualsSavedToDataType), "standard"))  "mean standardized residuals",
+        if (isTRUE(options$predictOV))                                             "mean predicted values"
     )
     if (length(requested) == 0) return(NULL)
     paste0("<p>Output columns (subject-level means): ",

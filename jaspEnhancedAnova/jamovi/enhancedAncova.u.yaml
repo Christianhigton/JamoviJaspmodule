@@ -98,6 +98,8 @@ children:
         label: Model terms
         format: string
         width: largest
+      - type: Label
+        label: 'Leave blank for the full factorial (all factor interactions, covariates as main effects). Separate typed terms with commas, e.g. A, B, Age, A:B'
   - type: CollapseBox
     label: Assumption Checks
     collapsed: true
@@ -160,6 +162,16 @@ children:
         label: Syntax (e.g., groupA > groupB > groupC)
         format: string
         width: largest
+      - type: VariableSupplier
+        persistentItems: false
+        stretchFactor: 1
+        children:
+          - type: TargetLayoutBox
+            label: Restricted marginal mean terms
+            children:
+              - type: VariablesListBox
+                name: restrictedMarginalMeanTerms
+                isTarget: true
       - type: LayoutBox
         margin: large
         children:
@@ -325,16 +337,6 @@ children:
                 name: postHocLetterAlpha
                 format: number
                 label: 'α-level:'
-  - type: VariableSupplier
-    persistentItems: false
-    stretchFactor: 1
-    children:
-      - type: TargetLayoutBox
-        label: Restricted marginal mean terms
-        children:
-          - type: VariablesListBox
-            name: restrictedMarginalMeanTerms
-            isTarget: true
   - type: CollapseBox
     label: Descriptive Plots
     collapsed: true
@@ -559,29 +561,10 @@ children:
     label: Export
     collapsed: true
     children:
-      - type: CheckBox
-        name: residualsSavedToData
-        label: Append residuals to data
-        children:
-          - type: TextBox
-            name: residualsSavedToDataColumn
-            format: string
-            label: Column name
-          - type: ComboBox
-            name: residualsSavedToDataType
-            label: Residuals type
-      - type: CheckBox
-        name: predictionsSavedToData
-        label: Append predictions to data
-        children:
-          - type: TextBox
-            name: predictionsSavedToDataColumn
-            format: string
-            label: Column name
-  - type: LayoutBox
-    margin: large
-    children:
       - type: Output
         name: residsOV
+      - type: ComboBox
+        name: residualsSavedToDataType
+        label: Residuals type
       - type: Output
         name: predictOV

@@ -98,18 +98,14 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
             marginalMeanBootstrapSamples = 1000,
             marginalMeanComparedToZero = FALSE,
             marginalMeanCiCorrection = "none",
-            simpleMainEffectFactor = NULL,
-            simpleMainEffectModeratorFactorOne = NULL,
-            simpleMainEffectModeratorFactorTwo = NULL,
+            simpleMainEffectFactor = "",
+            simpleMainEffectModeratorFactorOne = "",
+            simpleMainEffectModeratorFactorTwo = "",
             simpleMainEffectErrorTermPooled = FALSE,
             friedmanWithinFactor = NULL,
             friedmanBetweenFactor = NULL,
             conoverTest = FALSE,
-            residualsSavedToData = FALSE,
-            residualsSavedToDataColumn = "residuals",
-            residualsSavedToDataType = "raw",
-            predictionsSavedToData = FALSE,
-            predictionsSavedToDataColumn = "predictions", ...) {
+            residualsSavedToDataType = "raw", ...) {
 
             super$initialize(
                 package="jaspEnhancedAnova",
@@ -606,33 +602,18 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
                     "bonferroni",
                     "sidak"),
                 default="none")
-            private$..simpleMainEffectFactor <- jmvcore::OptionVariable$new(
+            private$..simpleMainEffectFactor <- jmvcore::OptionString$new(
                 "simpleMainEffectFactor",
                 simpleMainEffectFactor,
-                suggested=list(
-                    "nominal",
-                    "ordinal"),
-                permitted=list(
-                    "factor"),
-                default=NULL)
-            private$..simpleMainEffectModeratorFactorOne <- jmvcore::OptionVariable$new(
+                default="")
+            private$..simpleMainEffectModeratorFactorOne <- jmvcore::OptionString$new(
                 "simpleMainEffectModeratorFactorOne",
                 simpleMainEffectModeratorFactorOne,
-                suggested=list(
-                    "nominal",
-                    "ordinal"),
-                permitted=list(
-                    "factor"),
-                default=NULL)
-            private$..simpleMainEffectModeratorFactorTwo <- jmvcore::OptionVariable$new(
+                default="")
+            private$..simpleMainEffectModeratorFactorTwo <- jmvcore::OptionString$new(
                 "simpleMainEffectModeratorFactorTwo",
                 simpleMainEffectModeratorFactorTwo,
-                suggested=list(
-                    "nominal",
-                    "ordinal"),
-                permitted=list(
-                    "factor"),
-                default=NULL)
+                default="")
             private$..simpleMainEffectErrorTermPooled <- jmvcore::OptionBool$new(
                 "simpleMainEffectErrorTermPooled",
                 simpleMainEffectErrorTermPooled,
@@ -659,14 +640,6 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
                 "conoverTest",
                 conoverTest,
                 default=FALSE)
-            private$..residualsSavedToData <- jmvcore::OptionBool$new(
-                "residualsSavedToData",
-                residualsSavedToData,
-                default=FALSE)
-            private$..residualsSavedToDataColumn <- jmvcore::OptionString$new(
-                "residualsSavedToDataColumn",
-                residualsSavedToDataColumn,
-                default="residuals")
             private$..residualsSavedToDataType <- jmvcore::OptionList$new(
                 "residualsSavedToDataType",
                 residualsSavedToDataType,
@@ -675,14 +648,6 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
                     "standard",
                     "student"),
                 default="raw")
-            private$..predictionsSavedToData <- jmvcore::OptionBool$new(
-                "predictionsSavedToData",
-                predictionsSavedToData,
-                default=FALSE)
-            private$..predictionsSavedToDataColumn <- jmvcore::OptionString$new(
-                "predictionsSavedToDataColumn",
-                predictionsSavedToDataColumn,
-                default="predictions")
             private$..residsOV <- jmvcore::OptionOutput$new(
                 "residsOV")
             private$..predictOV <- jmvcore::OptionOutput$new(
@@ -787,11 +752,7 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
             self$.addOption(private$..friedmanWithinFactor)
             self$.addOption(private$..friedmanBetweenFactor)
             self$.addOption(private$..conoverTest)
-            self$.addOption(private$..residualsSavedToData)
-            self$.addOption(private$..residualsSavedToDataColumn)
             self$.addOption(private$..residualsSavedToDataType)
-            self$.addOption(private$..predictionsSavedToData)
-            self$.addOption(private$..predictionsSavedToDataColumn)
             self$.addOption(private$..residsOV)
             self$.addOption(private$..predictOV)
         }),
@@ -895,11 +856,7 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
         friedmanWithinFactor = function() private$..friedmanWithinFactor$value,
         friedmanBetweenFactor = function() private$..friedmanBetweenFactor$value,
         conoverTest = function() private$..conoverTest$value,
-        residualsSavedToData = function() private$..residualsSavedToData$value,
-        residualsSavedToDataColumn = function() private$..residualsSavedToDataColumn$value,
         residualsSavedToDataType = function() private$..residualsSavedToDataType$value,
-        predictionsSavedToData = function() private$..predictionsSavedToData$value,
-        predictionsSavedToDataColumn = function() private$..predictionsSavedToDataColumn$value,
         residsOV = function() private$..residsOV$value,
         predictOV = function() private$..predictOV$value),
     private = list(
@@ -1002,11 +959,7 @@ enhancedRepeatedMeasuresAnovaOptions <- if (requireNamespace("jmvcore", quietly=
         ..friedmanWithinFactor = NA,
         ..friedmanBetweenFactor = NA,
         ..conoverTest = NA,
-        ..residualsSavedToData = NA,
-        ..residualsSavedToDataColumn = NA,
         ..residualsSavedToDataType = NA,
-        ..predictionsSavedToData = NA,
-        ..predictionsSavedToDataColumn = NA,
         ..residsOV = NA,
         ..predictOV = NA)
 )
@@ -1218,9 +1171,14 @@ enhancedRepeatedMeasuresAnovaResults <- if (requireNamespace("jmvcore", quietly=
                 varDescription="Subject-level mean residuals from JASP Enhanced Repeated Measures ANOVA",
                 measureType="continuous",
                 clearWith=list(
+                    "residualsSavedToDataType",
                     "repeatedMeasuresCells",
                     "betweenSubjectFactors",
-                    "covariates")))
+                    "covariates",
+                    "withinModelTerms",
+                    "betweenModelTerms",
+                    "rmFactorSpec",
+                    "rmFactorLevels")))
             self$add(jmvcore::Output$new(
                 options=options,
                 name="predictOV",
@@ -1231,7 +1189,11 @@ enhancedRepeatedMeasuresAnovaResults <- if (requireNamespace("jmvcore", quietly=
                 clearWith=list(
                     "repeatedMeasuresCells",
                     "betweenSubjectFactors",
-                    "covariates")))
+                    "covariates",
+                    "withinModelTerms",
+                    "betweenModelTerms",
+                    "rmFactorSpec",
+                    "rmFactorLevels")))
             self$add(jmvcore::Html$new(
                 options=options,
                 name="apa",
@@ -1381,11 +1343,7 @@ enhancedRepeatedMeasuresAnovaBase <- if (requireNamespace("jmvcore", quietly=TRU
 #' @param friedmanWithinFactor .
 #' @param friedmanBetweenFactor .
 #' @param conoverTest .
-#' @param residualsSavedToData .
-#' @param residualsSavedToDataColumn .
 #' @param residualsSavedToDataType .
-#' @param predictionsSavedToData .
-#' @param predictionsSavedToDataColumn .
 #' @return A results object containing:
 #' \tabular{llllll}{
 #'   \code{results$status} \tab \tab \tab \tab \tab a html \cr
@@ -1500,18 +1458,14 @@ enhancedRepeatedMeasuresAnova <- function(
     marginalMeanBootstrapSamples = 1000,
     marginalMeanComparedToZero = FALSE,
     marginalMeanCiCorrection = "none",
-    simpleMainEffectFactor = NULL,
-    simpleMainEffectModeratorFactorOne = NULL,
-    simpleMainEffectModeratorFactorTwo = NULL,
+    simpleMainEffectFactor = "",
+    simpleMainEffectModeratorFactorOne = "",
+    simpleMainEffectModeratorFactorTwo = "",
     simpleMainEffectErrorTermPooled = FALSE,
     friedmanWithinFactor = NULL,
     friedmanBetweenFactor = NULL,
     conoverTest = FALSE,
-    residualsSavedToData = FALSE,
-    residualsSavedToDataColumn = "residuals",
-    residualsSavedToDataType = "raw",
-    predictionsSavedToData = FALSE,
-    predictionsSavedToDataColumn = "predictions") {
+    residualsSavedToDataType = "raw") {
 
     if ( ! requireNamespace("jmvcore", quietly=TRUE))
         stop("enhancedRepeatedMeasuresAnova requires jmvcore to be installed (restart may be required)")
@@ -1529,9 +1483,6 @@ enhancedRepeatedMeasuresAnova <- function(
     if ( ! missing(rainCloudHorizontalAxis)) rainCloudHorizontalAxis <- jmvcore::resolveQuo(jmvcore::enquo(rainCloudHorizontalAxis))
     if ( ! missing(rainCloudSeparatePlots)) rainCloudSeparatePlots <- jmvcore::resolveQuo(jmvcore::enquo(rainCloudSeparatePlots))
     if ( ! missing(marginalMeanTerms)) marginalMeanTerms <- jmvcore::resolveQuo(jmvcore::enquo(marginalMeanTerms))
-    if ( ! missing(simpleMainEffectFactor)) simpleMainEffectFactor <- jmvcore::resolveQuo(jmvcore::enquo(simpleMainEffectFactor))
-    if ( ! missing(simpleMainEffectModeratorFactorOne)) simpleMainEffectModeratorFactorOne <- jmvcore::resolveQuo(jmvcore::enquo(simpleMainEffectModeratorFactorOne))
-    if ( ! missing(simpleMainEffectModeratorFactorTwo)) simpleMainEffectModeratorFactorTwo <- jmvcore::resolveQuo(jmvcore::enquo(simpleMainEffectModeratorFactorTwo))
     if ( ! missing(friedmanWithinFactor)) friedmanWithinFactor <- jmvcore::resolveQuo(jmvcore::enquo(friedmanWithinFactor))
     if ( ! missing(friedmanBetweenFactor)) friedmanBetweenFactor <- jmvcore::resolveQuo(jmvcore::enquo(friedmanBetweenFactor))
     if (missing(data))
@@ -1550,9 +1501,6 @@ enhancedRepeatedMeasuresAnova <- function(
             `if`( ! missing(rainCloudHorizontalAxis), rainCloudHorizontalAxis, NULL),
             `if`( ! missing(rainCloudSeparatePlots), rainCloudSeparatePlots, NULL),
             `if`( ! missing(marginalMeanTerms), marginalMeanTerms, NULL),
-            `if`( ! missing(simpleMainEffectFactor), simpleMainEffectFactor, NULL),
-            `if`( ! missing(simpleMainEffectModeratorFactorOne), simpleMainEffectModeratorFactorOne, NULL),
-            `if`( ! missing(simpleMainEffectModeratorFactorTwo), simpleMainEffectModeratorFactorTwo, NULL),
             `if`( ! missing(friedmanWithinFactor), friedmanWithinFactor, NULL),
             `if`( ! missing(friedmanBetweenFactor), friedmanBetweenFactor, NULL))
 
@@ -1567,9 +1515,6 @@ enhancedRepeatedMeasuresAnova <- function(
     for (v in rainCloudHorizontalAxis) if (v %in% names(data)) data[[v]] <- as.factor(data[[v]])
     for (v in rainCloudSeparatePlots) if (v %in% names(data)) data[[v]] <- as.factor(data[[v]])
     for (v in marginalMeanTerms) if (v %in% names(data)) data[[v]] <- as.factor(data[[v]])
-    for (v in simpleMainEffectFactor) if (v %in% names(data)) data[[v]] <- as.factor(data[[v]])
-    for (v in simpleMainEffectModeratorFactorOne) if (v %in% names(data)) data[[v]] <- as.factor(data[[v]])
-    for (v in simpleMainEffectModeratorFactorTwo) if (v %in% names(data)) data[[v]] <- as.factor(data[[v]])
     for (v in friedmanWithinFactor) if (v %in% names(data)) data[[v]] <- as.factor(data[[v]])
     for (v in friedmanBetweenFactor) if (v %in% names(data)) data[[v]] <- as.factor(data[[v]])
 
@@ -1673,11 +1618,7 @@ enhancedRepeatedMeasuresAnova <- function(
         friedmanWithinFactor = friedmanWithinFactor,
         friedmanBetweenFactor = friedmanBetweenFactor,
         conoverTest = conoverTest,
-        residualsSavedToData = residualsSavedToData,
-        residualsSavedToDataColumn = residualsSavedToDataColumn,
-        residualsSavedToDataType = residualsSavedToDataType,
-        predictionsSavedToData = predictionsSavedToData,
-        predictionsSavedToDataColumn = predictionsSavedToDataColumn)
+        residualsSavedToDataType = residualsSavedToDataType)
 
     analysis <- enhancedRepeatedMeasuresAnovaClass$new(
         options = options,
