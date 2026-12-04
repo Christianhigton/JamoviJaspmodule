@@ -111,7 +111,9 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
             nonpar_html  <- .je_rm_nonparametric(wide, cells, long, self$options)
 
             # APA
-            apa_html     <- .je_rm_apa(.je_rm_apply_correction(rm_summary, sphericity_list, self$options), factor_list, sphericity_list)
+            apa_html     <- .je_rm_apa(structure(.je_rm_apply_correction(rm_summary, sphericity_list, self$options),
+                                               ss_type = attr(rm_summary, "ss_type")),
+                                     factor_list, sphericity_list, self$options)
 
             .je_status(self,
                 .je_ss_note(.je_ss_type(self$options), attr(rm_summary, "ss_type")),
@@ -789,7 +791,18 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
     for (term in rm_terms) {
         term_label <- .je_rm_term_label(term)
         comps <- strsplit(term, ":", fixed = TRUE)[[1]]
-        if (has_emm) {
+        if (has_emm && length(comps) > 1 && isTRUE(options$postHocConditionalTable)) {
+            # Conditional comparisons: one factor at each level of the others,
+            # corrected within each of those families
+            for (k in seq_along(comps)) {
+                emm <- tryCatch(.je_rm_emmeans(rm_fit, comps[k], by = comps[-k]), error = function(e) NULL)
+                out <- .je_rm_pw_table(emm, adj, options, by = comps[-k],
+                                       d = function(emm) .je_rm_dz(emm, long, comps, by = comps[-k]))
+                if (!is.null(out))
+                    chunks <- .je_c(chunks, block(paste0("Conditional comparisons - ", comps[k], " at each level of ",
+                                                         paste(comps[-k], collapse = " × ")), out))
+            }
+        } else if (has_emm) {
             emm <- tryCatch(.je_rm_emmeans(rm_fit, comps), error = function(e) NULL)
             out <- .je_rm_pw_table(emm, adj, options,
                                    d = function(emm) .je_rm_dz(emm, long, comps))
@@ -892,12 +905,17 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
 
 # Cohen's d_z for within-subject comparisons: mean paired difference over its
 # SD. emmeans orders pairwise comparisons as (1,2), (1,3), ..., (2,3), ...
-.je_rm_dz <- function(emm, long, comps) {
+# With `by`, comparisons run within each by-group, in the grid's order.
+.je_rm_dz <- function(emm, long, comps, by = NULL) {
     m <- .je_rm_subject_means(emm, long, comps)
-    apply(utils::combn(ncol(m), 2), 2, function(ij) {
+    groups <- if (is.null(by)) list(seq_len(ncol(m))) else {
+        key <- do.call(paste, c(lapply(emm@grid[, by, drop = FALSE], as.character), sep = "\r"))
+        unname(split(seq_along(key), factor(key, levels = unique(key))))
+    }
+    unlist(lapply(groups, function(cols) apply(utils::combn(cols, 2), 2, function(ij) {
         dif <- m[, ij[1]] - m[, ij[2]]
         mean(dif, na.rm = TRUE) / stats::sd(dif, na.rm = TRUE)
-    })
+    })))
 }
 
 # Cohen's d for between-subject comparisons: difference in subject means over
@@ -944,8 +962,10 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
                 Upper = .je_num(em_df$upper.CL),
                 check.names = FALSE
             )
-            html <- .je_c("<h4>", .je_escape(.je_rm_term_label(term)),
-                           "</h4><p>Estimated marginal means via <code>emmeans</code>.</p>",
+            adj_ci <- .je_adjust_method(options$marginalMeanCiCorrection)
+            html <- .je_c("<h4>Estimated Marginal Means &mdash; ", .je_escape(.je_rm_term_label(term)), "</h4>",
+                           if (!identical(adj_ci, "none"))
+                               paste0("<p>Confidence intervals are adjusted (", .je_escape(.je_adjust_label(adj_ci)), ").</p>"),
                            .je_table(out))
 
             if (length(strsplit(term, ":", fixed = TRUE)[[1]]) == 1) {
@@ -963,7 +983,8 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
                         p          = .je_num(pw$p.value),
                         check.names = FALSE
                     )
-                    html <- .je_c(html, "<h4>Pairwise comparisons (", .je_escape(adj), ")</h4>",
+                    html <- .je_c(html, "<h4>Pairwise Comparisons &mdash; ", .je_escape(.je_rm_term_label(term)), "</h4>",
+                                   .je_adjust_note(adj),
                                    .je_table(pw_out))
                 }
             }
@@ -1107,46 +1128,51 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
 
 # ── APA text ──────────────────────────────────────────────────────────────────
 
-.je_rm_apa <- function(rm_summary, factor_list, sphericity_list) {
-    factor_names <- vapply(factor_list, function(f) f$name, character(1))
-    design_str   <- paste(vapply(factor_list, function(f)
+# Every effect in the model, each tested against the error term of its own
+# stratum, with partial eta squared. Within-subject df carry the chosen
+# sphericity correction (rm_summary is already corrected).
+.je_rm_apa <- function(rm_summary, factor_list, sphericity_list, options = list()) {
+    design_str <- paste(vapply(factor_list, function(f)
         paste0(f$name, " (", length(f$levels), " levels)"), character(1)), collapse = " × ")
-
-    within_rows <- rm_summary[grepl(factor_names[1], rm_summary$Stratum) &
-                              !grepl("Residuals", rm_summary$Term, ignore.case = TRUE), , drop = FALSE]
-    if (nrow(within_rows) == 0)
+    is_resid <- grepl("Residuals", rm_summary$Term, ignore.case = TRUE)
+    rows <- rm_summary[!is_resid & !is.na(rm_summary$F), , drop = FALSE]
+    if (nrow(rows) == 0)
         return("<p>No APA repeated-measures text available.</p>")
+    resid <- rm_summary[is_resid, , drop = FALSE]
 
-    first_within <- within_rows[1, ]
-    df_err <- rm_summary$Df[grepl("Residuals", rm_summary$Term, ignore.case = TRUE) &
-                            grepl(factor_names[1], rm_summary$Stratum)][1]
+    correction <- if (isTRUE(options$sphericityCorrectionGreenhouseGeisser)) "Greenhouse-Geisser"
+                  else if (isTRUE(options$sphericityCorrectionHuynhFeldt)) "Huynh-Feldt" else ""
 
-    sph_entry <- if (length(sphericity_list) > 0) sphericity_list[[1]] else NULL
-    sph <- if (!is.null(sph_entry)) sph_entry$sphericity else NULL
-    sph_note <- if (!is.null(sph) && !is.na(sph$p))
-        paste0(" Mauchly's test of sphericity indicated the assumption was ",
-               if (sph$p < .05) "violated" else "met",
-               ", W = ", .je_fmt(sph$W), ", p ", .je_p_stat(sph$p), ".")
-    else ""
+    sph_text <- vapply(sphericity_list, function(e) {
+        sph <- e$sphericity
+        if (is.null(sph) || is.na(sph$p)) return("")
+        paste0(.je_escape(e$effect), ": <em>W</em> = ", .je_fmt(sph$W), ", <em>p</em> ", .je_p_stat(sph$p),
+               if (sph$p < .05) " (violated)" else "")
+    }, character(1))
+    sph_text <- sph_text[nzchar(sph_text)]
 
-    blocks <- paste0(
+    effects <- vapply(seq_len(nrow(rows)), function(i) {
+        r   <- rows[i, ]
+        err <- resid[resid$Stratum == r$Stratum, , drop = FALSE]
+        parts <- strsplit(r$Term, ":", fixed = TRUE)[[1]]
+        label <- if (length(parts) > 1) paste0("The ", paste(parts, collapse = " × "), " interaction")
+                 else paste0("The main effect of ", parts)
+        if (nrow(err) == 0)
+            return(paste0(.je_escape(label), ": <em>F</em> = ", .je_fmt(r$F), ", <em>p</em> ", .je_p_stat(r$p), "."))
+        peta <- r$`Sum Sq` / (r$`Sum Sq` + err$`Sum Sq`[1])
+        paste0(.je_escape(label), " was ", if (!is.na(r$p) && r$p < .05) "significant" else "not significant",
+               ", <em>F</em>(", .je_fmt_df(r$Df), ", ", .je_fmt_df(err$Df[1]), ") = ", .je_fmt(r$F),
+               ", <em>p</em> ", .je_p_stat(r$p), ", partial η² = ", .je_fmt(peta), ".")
+    }, character(1))
+
+    paste0(
         "<p>A ", if (length(factor_list) == 1) "one-factor" else paste0(length(factor_list), "-factor"),
-        " repeated-measures ANOVA was conducted: ", .je_escape(design_str), ".", sph_note,
-        " The first within-subject effect (", .je_escape(first_within$Term),
-        ") was <em>F</em>(", .je_fmt_df(first_within$Df), ", ", .je_fmt_df(df_err), ") = ",
-        .je_fmt(first_within$F), ", <em>p</em> ", .je_p_stat(first_within$p), ".</p>"
+        " repeated-measures ANOVA (Type ", attr(rm_summary, "ss_type") %||% "III", " SS) was conducted: ",
+        .je_escape(design_str), ".",
+        if (length(sph_text)) paste0(" Mauchly's test of sphericity: ", paste(sph_text, collapse = "; "), ".") else "",
+        if (nzchar(correction)) paste0(" Within-subject degrees of freedom are ", correction, " corrected.") else "",
+        "</p><p>", paste(effects, collapse = " "), "</p>"
     )
-
-    # Add blocks for additional effects if multi-factor
-    if (length(factor_list) > 1 && nrow(within_rows) > 1) {
-        extra <- apply(within_rows[-1, , drop = FALSE], 1, function(r) {
-            paste0("<p>", .je_escape(r["Term"]), ": <em>F</em> = ",
-                   .je_fmt(as.numeric(r["F"])), ", <em>p</em> ",
-                   .je_p_stat(as.numeric(r["p"])), ".</p>")
-        })
-        blocks <- paste0(blocks, paste(extra, collapse = ""))
-    }
-    blocks
 }
 
 # ── HTML helpers specific to RM ───────────────────────────────────────────────

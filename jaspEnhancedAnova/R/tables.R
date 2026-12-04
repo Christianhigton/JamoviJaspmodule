@@ -145,7 +145,10 @@
             title      = if (is.na(title)) .je_plain(nm) else title,
             superTitle = if (is.na(super)) NULL else super,
             type       = if (!is.numeric(x)) "text" else if (whole) "integer" else "number",
-            format     = if (isp) "zto,pvalue" else if (grepl("eta|omega|ε|η|^W$", nm)) "zto" else ""
+            # "zto" makes jamovi use fixed decimals (3 by default) rather than
+            # 3 significant figures, so columns line up and never turn into
+            # scientific notation, as in JASP
+            format     = if (isp) "zto,pvalue" else if (is.numeric(x) && !whole) "zto" else ""
         )
     }
     for (i in seq_len(nrow(dat)))

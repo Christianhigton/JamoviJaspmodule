@@ -341,10 +341,9 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
 
 # ── Levene / homogeneity ──────────────────────────────────────────────────────
 
-.je_levene_test <- function(dat, dep, factors, center = "mean") {
+.je_levene_test <- function(dat, dep, factors, center = "mean", y = dat[[dep]]) {
     if (length(factors) == 0) return(NULL)
     group <- interaction(dat[, factors, drop = FALSE], drop = TRUE)
-    y     <- dat[[dep]]
     z     <- if (center == "mean")
         abs(y - stats::ave(y, group, FUN = mean))
     else
@@ -357,16 +356,21 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
 
 # ── Assumptions ───────────────────────────────────────────────────────────────
 
-.je_assumptions <- function(dat, dep, factors, fit, options) {
+# With covariates (ANCOVA) the homogeneity tests use the model residuals, as
+# jamovi does, so they test the variances the model actually assumes equal
+.je_assumptions <- function(dat, dep, factors, fit, options, use_residuals = FALSE) {
     out <- .je_normality(stats::residuals(fit))
     if (length(factors) == 0)
         return(.je_c(out, "<p>Homogeneity test not applicable — no fixed factors.</p>"))
 
+    y <- if (use_residuals) stats::residuals(fit) else dat[[dep]]
     rows <- lapply(list(c("Levene's (mean-based)", "mean"), c("Brown-Forsythe (median-based)", "median")), function(k) {
-        l <- .je_levene_test(dat, dep, factors, center = k[2])
+        l <- .je_levene_test(dat, dep, factors, center = k[2], y = y)
         data.frame(Test = k[1], F = .je_num(l$F), df1 = l$df1, df2 = l$df2, p = .je_num(l$p))
     })
-    .je_c(out, "<h4>Homogeneity of Variances</h4>", .je_table(do.call(rbind, rows)))
+    .je_c(out, "<h4>Homogeneity of Variances</h4>",
+          if (use_residuals) "<p>Tests use the residuals of the ANCOVA model.</p>",
+          .je_table(do.call(rbind, rows)))
 }
 
 .je_normality <- function(res) {
@@ -505,6 +509,11 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
 .je_adjust_label <- function(adj)
     switch(adj, tukey = "Tukey", scheffe = "Scheffé", bonferroni = "Bonferroni", holm = "Holm",
            sidak = "Šidák", fdr = "FDR (Benjamini-Hochberg)", adj)
+
+# Table note saying how the p-values were adjusted
+.je_adjust_note <- function(adj)
+    if (identical(adj, "none")) "<p>P-values are not adjusted for multiple comparisons.</p>" else
+        paste0("<p>P-values are adjusted for multiple comparisons (", .je_escape(.je_adjust_label(adj)), ").</p>")
 
 .je_games_howell <- function(dat, dep, factor) {
     groups  <- levels(as.factor(dat[[factor]]))
@@ -658,7 +667,8 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
                     )
                     if (isTRUE(options$vovkSellke))
                         pw_out$`VS-MPR` <- .je_num(.je_vovk_sellke(pw$p.value))
-                    html <- .je_c(html, "<h4>Pairwise comparisons (", .je_escape(adj), ")</h4>",
+                    html <- .je_c(html, "<h4>Pairwise Comparisons &mdash; ", .je_escape(paste(terms, collapse = " × ")), "</h4>",
+                                   .je_adjust_note(adj),
                                    .je_table(pw_out))
                 }
             }

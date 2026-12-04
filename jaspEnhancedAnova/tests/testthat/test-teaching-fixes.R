@@ -92,3 +92,43 @@ test_that("APA text gives whole df as integers and the status box is quiet", {
     expect_false(grepl("Engine|Dependencies", m$status$content))
     expect_identical(.je_fmt_df(c(3, 21.456)), c("3", "21.46"))
 })
+
+test_that("RM APA text reports every effect with its df", {
+    d <- four_cells()
+    r <- enhancedRepeatedMeasuresAnova(d, repeatedMeasuresCells = c("t1", "t2", "t3", "t4"),
+                                       rmFactorSpec = "Valence: neg, pos; Distraction: lo, hi")
+    for (txt in c("main effect of Valence", "main effect of Distraction", "Valence × Distraction interaction"))
+        expect_true(grepl(txt, r$apa$content, fixed = TRUE))
+    expect_true(length(gregexpr("<em>F</em>(1, 23)", r$apa$content, fixed = TRUE)[[1]]) == 3)
+})
+
+test_that("RM conditional comparisons split an RM interaction into families", {
+    d <- four_cells()
+    r <- enhancedRepeatedMeasuresAnova(d, repeatedMeasuresCells = c("t1", "t2", "t3", "t4"),
+                                       rmFactorSpec = "A: a1, a2; B: b1, b2", postHocRmTerms = "A * B",
+                                       postHocConditionalTable = TRUE, postHocCorrectionBonferroni = TRUE,
+                                       postHocEffectSize = TRUE)
+    t <- tbls(r$postHocSection)
+    expect_true(length(t) == 2 && length(t[[1]]$rowKeys) == 2)
+    tt <- stats::t.test(d$t1, d$t3, paired = TRUE)  # A at b1, a family of one
+    expect_true(close_to(col_values(t[[1]], "p")[1], tt$p.value))
+    expect_true(close_to(col_values(t[[1]], "Cohen's d")[1], mean(d$t1 - d$t3) / stats::sd(d$t1 - d$t3)))
+})
+
+test_that("tables use fixed decimals and marginal means have plain titles", {
+    d <- four_cells()
+    r <- enhancedRepeatedMeasuresAnova(d, repeatedMeasuresCells = c("t1", "t2", "t3"), marginalMeanRmTerms = "RM Factor 1")
+    t <- tbls(r$marginalMeansSection)
+    expect_identical(t[[1]]$columns$EMM$format, "zto")
+    expect_identical(t[[2]]$title, "Pairwise Comparisons — RM Factor 1")
+    expect_false(any(grepl("(none)", vapply(t, function(k) k$title, ""), fixed = TRUE)))
+})
+
+test_that("ANCOVA homogeneity tests use the model residuals", {
+    set.seed(3); w <- warpbreaks; w$x <- stats::rnorm(54)
+    a <- enhancedAncova(w, dependent = "breaks", fixedFactors = "tension", covariates = "x")
+    k <- Filter(function(k) grepl("Homogeneity", k$title), tbls(a$assumptionsSection))[[1]]
+    res <- stats::residuals(stats::lm(breaks ~ tension + x, w))
+    z <- abs(res - stats::ave(res, w$tension))
+    expect_true(close_to(col_values(k, "F")[1], stats::anova(stats::lm(z ~ w$tension))$`F value`[1]))
+})

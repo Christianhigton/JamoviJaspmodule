@@ -162,7 +162,7 @@ enhancedAncovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
 }
 
 .je_ancova_assumptions <- function(dat, dep, factors, covariates, fit, options) {
-    out <- .je_assumptions(dat, dep, factors, fit, options)
+    out <- .je_assumptions(dat, dep, factors, fit, options, use_residuals = length(covariates) > 0)
 
     if (length(factors) > 0 && length(covariates) > 0) {
         chunks <- character()
