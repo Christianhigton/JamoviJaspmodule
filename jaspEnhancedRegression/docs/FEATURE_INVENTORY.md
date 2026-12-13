@@ -4,20 +4,20 @@ Upstream inspected: `/private/tmp/jaspRegression` cloned from https://github.com
 
 License found in upstream DESCRIPTION: GPL (>= 2).
 
-No upstream source code has been copied into this scaffold yet.
+The analyses are new code written for jamovi; no upstream source code has been copied. The README lists the differences from JASP.
 
 | JASP Feature | Included | Notes |
 |--------------|----------|-------|
-| Correlation | Shell only | Upstream files: `R/correlation.R`, `R/correlationWrapper.R`, `inst/qml/Correlation.qml`; implementation pending. |
-| Linear Regression | Shell only | Upstream files: `R/regressionlinear.R`, wrapper, QML; implementation pending. |
-| Logistic Regression | Shell only | Upstream files: `R/regressionlogistic.R`, wrapper, QML; implementation pending. |
-| Generalized Linear Model | Shell only | Upstream files: `R/generalizedlinearmodel.R`, wrapper, QML; implementation pending. |
-| Bayesian Correlation | Shell only | Upstream files: `R/correlationbayesian.R`; implementation pending. |
-| Bayesian Linear Regression | Shell only | Upstream files: `R/regressionlinearbayesian.R`; implementation pending. |
-| Bayesian Logistic Regression | Shell only | Upstream files: `R/regressionlogisticbayesian.R`; implementation pending. |
-| Model comparison | Not yet | Must preserve JASP model-building behavior and outputs. |
-| Diagnostics and residual checks | Not yet | Preserve JASP calculations; add jamovi-native guidance. |
-| Plots | Not yet | Preserve JASP plot content while rendering in jamovi style. |
-| APA reporting | Shell only | Placeholder section exists; statistical narrative pending. |
+| Correlation | Implemented | Upstream reference: `R/correlation.R`, `R/correlationWrapper.R`, `inst/qml/Correlation.qml`. |
+| Linear Regression | Implemented | Upstream reference: `R/regressionlinear.R`, wrapper, QML. |
+| Logistic Regression | Implemented | Upstream reference: `R/regressionlogistic.R`, wrapper, QML. |
+| Generalized Linear Model | Implemented | Upstream reference: `R/generalizedlinearmodel.R`, wrapper, QML. |
+| Bayesian Correlation | Implemented | Upstream reference: `R/correlationbayesian.R`. |
+| Bayesian Linear Regression | Implemented | Upstream reference: `R/regressionlinearbayesian.R`. |
+| Bayesian Logistic Regression | Implemented | Upstream reference: `R/regressionlogisticbayesian.R`. |
+| Model comparison | Implemented | Hierarchical blocks and stepwise selection; Bayesian model comparison and averaging. |
+| Diagnostics and residual checks | Implemented | Normality, equal variance, collinearity, casewise, Hosmer-Lemeshow, Box-Tidwell, overdispersion. |
+| Plots | Partly | Residual, partial, ROC, predicted value, scatter matrix, heatmap, prior and posterior, robustness and inclusion plots. No sequential analysis plot. |
+| APA reporting | Implemented | One paragraph per analysis. |
 | About and citation panel | Included | Implemented as static HTML per analysis for now. |
 

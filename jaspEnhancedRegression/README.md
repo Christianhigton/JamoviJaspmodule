@@ -1,30 +1,53 @@
 # JASP Enhanced Regression for jamovi
 
-This is an independent jamovi module scaffold for adapting analytical functionality from the open-source JASP Regression module into a jamovi-native workflow.
+Regression and correlation analyses for jamovi, in the style of the open-source JASP Regression module: JASP functionality with jamovi usability.
 
-Design principle: JASP functionality. jamovi usability.
+## Analyses
 
-Current status: scaffold only. The analysis entries, option surfaces, feature inventories, attribution, and placeholder outputs are in place. Statistical implementations still need to be ported and verified against JASP before release.
+| Analysis | What it gives |
+|---|---|
+| Correlation | Pearson, Spearman, Kendall and partial correlations; matrix or pairwise table; confidence intervals; normality tests; scatter plot matrix; heatmap |
+| Linear Regression | Hierarchical blocks, backward / forward / stepwise selection, WLS weights, R² change, standardised estimates, VIF, part and partial correlations, bootstrap, marginal means, assumption checks, plots, saved residuals |
+| Logistic Regression | Binary outcomes: odds ratios, pseudo R², likelihood ratio tests, classification, ROC and AUC, Hosmer-Lemeshow, Box-Tidwell, saved probabilities |
+| Generalized Linear Model | Gaussian, binomial, Poisson, negative binomial, Gamma and inverse Gaussian families with a choice of links, offset and overdispersion check |
+| Bayesian Correlation | Bayes factors, posterior medians and credible intervals for Pearson and Kendall; robustness check |
+| Bayesian Linear Regression | Model comparison, inclusion probabilities and model-averaged coefficients with a JZS or BIC prior |
+| Bayesian Logistic Regression | The same for binary outcomes, with the BIC approximation |
 
-Upstream reference: https://github.com/jasp-stats/jaspRegression
+Each analysis also writes an APA paragraph and the matching R code or method note.
 
-License: GPL (>= 2), matching the upstream JASP module license declared in its DESCRIPTION file.
+## Model terms
 
-## Included Analysis Shells
+Left blank, the model holds every covariate and factor as a main effect. To change it, type the terms:
 
-- JASP Enhanced Correlation
-- JASP Enhanced Linear Regression
-- JASP Enhanced Logistic Regression
-- JASP Enhanced Generalized Linear Model
-- JASP Enhanced Bayesian Correlation
-- JASP Enhanced Bayesian Linear Regression
-- JASP Enhanced Bayesian Logistic Regression
+- `Age, Gender, Age:Gender` adds an interaction
+- `Age, Gender | Stress` fits two hierarchical blocks and tests the change (linear and logistic regression)
 
-## Attribution
+Names with spaces work as they are. `I(Age^2)`, `poly(Age, 2)` and `log(Age)` are also allowed.
 
-This module adapts functionality from open-source JASP analyses while providing a jamovi-native user experience. Please cite both jamovi and JASP when using this module.
+## Differences from JASP
 
-The jamovi project. jamovi [Computer Software]. https://www.jamovi.org
+- Not included: Spearman's rho in Bayesian Correlation; ordinal, multinomial and Firth models in the Generalized Linear Model; the other coefficient priors of Bayesian Linear Regression; any prior but BIC in Bayesian Logistic Regression.
+- Hierarchical models are typed as blocks instead of being built in a list.
+- Bootstrap intervals are percentile intervals.
+- Bayesian results come from numerical integration, not sampling, and at most 12 (linear) or 10 (logistic) terms can be compared.
 
-JASP Team. JASP [Computer Software]. https://jasp-stats.org
+- Spearman and Kendall intervals use Fisher's z, and Generalized Linear Model intervals are Wald intervals; JASP's are profile intervals.
+- VIF for a factor is reported on its usual scale; JASP reports the square-root type.
+- Stepwise logistic regression selects by p-value, so it can stop at a different model from JASP.
+- The multivariate normality test is a different statistic.
 
+Results are tested against base R, `car`, `lmtest`, `MASS` and `BayesFactor`, and were run beside JASP 0.98 on the same data. Correlations, coefficients, fit statistics, classification and AUC, and Bayes factors agree. Bayesian averages also agree; their credible intervals differ slightly because JASP simulates them. Bayesian logistic regression with a factor could not be compared, because JASP gave no values.
+
+## Build and test
+
+See [DEPLOYMENT.md](../DEPLOYMENT.md). The module uses only R packages that come with jamovi.
+
+## License and attribution
+
+GPL (>= 2), matching the upstream module. Upstream reference: https://github.com/jasp-stats/jaspRegression
+
+Please cite both jamovi and JASP when using this module.
+
+- The jamovi project. jamovi [Computer Software]. https://www.jamovi.org
+- JASP Team. JASP [Computer Software]. https://jasp-stats.org

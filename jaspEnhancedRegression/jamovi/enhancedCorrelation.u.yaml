@@ -8,17 +8,78 @@ children:
   - type: VariableSupplier
     suggested: [continuous, nominal, ordinal]
     persistentItems: false
+    stretchFactor: 1
     children:
       - type: TargetLayoutBox
         label: Variables
-        children: [{ type: VariablesListBox, name: variables, isTarget: true }]
+        children:
+          - type: VariablesListBox
+            name: variables
+            height: large
+            isTarget: true
       - type: TargetLayoutBox
         label: Control Variables
-        children: [{ type: VariablesListBox, name: partialOut, isTarget: true }]
+        children:
+          - type: VariablesListBox
+            name: partialOut
+            height: normal
+            isTarget: true
   - type: CollapseBox
-    label: Analysis Options
+    label: Correlation Coefficients
     collapsed: false
     children:
-      - { type: CheckBox, name: plots }
-      - { type: CheckBox, name: apaReport }
+      - type: CheckBox
+        name: pearson
+      - type: CheckBox
+        name: spearman
+      - type: CheckBox
+        name: kendall
+      - type: ComboBox
+        name: alternative
+      - type: ComboBox
+        name: layout
+      - type: ComboBox
+        name: missing
+  - type: CollapseBox
+    label: Statistics
+    collapsed: false
+    children:
+      - type: CheckBox
+        name: sig
+      - type: CheckBox
+        name: flag
+      - type: CheckBox
+        name: n
+      - type: CheckBox
+        name: ci
+        children:
+          - type: TextBox
+            name: ciLevel
+            format: number
+      - type: CheckBox
+        name: fisherZ
+      - type: CheckBox
+        name: covariance
+      - type: CheckBox
+        name: vovkSellke
+      - type: CheckBox
+        name: descriptives
+  - type: CollapseBox
+    label: Assumption Checks
+    collapsed: true
+    children:
+      - type: CheckBox
+        name: normality
+      - type: CheckBox
+        name: multivariateNormality
+  - type: CollapseBox
+    label: Plots and Report
+    collapsed: true
+    children:
+      - type: CheckBox
+        name: plots
+      - type: CheckBox
+        name: heatmap
+      - type: CheckBox
+        name: apaReport
 ...

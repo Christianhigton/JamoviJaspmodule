@@ -3,6 +3,66 @@ name: enhancedGeneralizedLinearModel
 title: JASP Enhanced Generalized Linear Model
 jrs: '1.1'
 items:
-    - { name: status, title: Implementation Status, type: Html }
+    - { name: status, title: Notes, type: Html }
+    - { name: modelSummary, title: 'Model Summary', type: Group, items: [] }
+    - { name: fitSection, title: 'Goodness of Fit', type: Group, items: [] }
+    - { name: omnibusSection, title: 'Tests of Model Terms', type: Group, items: [] }
+    - { name: coefs, title: 'Coefficients', type: Group, items: [] }
+    - { name: descriptivesSection, title: 'Descriptive Statistics', type: Group, items: [] }
+    - { name: emmSection, title: 'Estimated Marginal Means', type: Group, items: [] }
+    - { name: assumptions, title: 'Diagnostics', type: Group, items: [] }
+    - name: residualPlot
+      title: Residuals vs Predicted
+      type: Image
+      visible: (diagnostics)
+      width: 520
+      height: 420
+      renderFun: .residualPlot
+    - name: qqPlot
+      title: Q-Q Plot of Residuals
+      type: Image
+      visible: (diagnostics)
+      width: 520
+      height: 420
+      renderFun: .qqPlot
+    - name: effectPlot
+      title: Predicted Values
+      type: Image
+      visible: (effectPlot)
+      width: 640
+      height: 480
+      renderFun: .effectPlot
+    - name: residsOV
+      title: 'Residuals'
+      type: Output
+      varTitle: 'Residuals'
+      varDescription: 'From JASP Enhanced Generalized Linear Model'
+      measureType: continuous
+      clearWith:
+        - dependent
+        - covariates
+        - factors
+        - offset
+        - trials
+        - family
+        - link
+        - modelTerms
+    - name: predictOV
+      title: 'Predicted values'
+      type: Output
+      varTitle: 'Predicted values'
+      varDescription: 'From JASP Enhanced Generalized Linear Model'
+      measureType: continuous
+      clearWith:
+        - dependent
+        - covariates
+        - factors
+        - offset
+        - trials
+        - family
+        - link
+        - modelTerms
+    - { name: apa, title: APA Reporting, type: Html }
+    - { name: reproducibility, title: Reproducibility, type: Html }
     - { name: about, title: About and Citation, type: Html }
 ...

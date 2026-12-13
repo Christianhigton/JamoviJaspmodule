@@ -4,14 +4,24 @@ title: JASP Enhanced Bayesian Correlation
 menuGroup: JASP Enhanced Regression
 menuSubgroup: Bayesian
 menuTitle: Bayesian Correlation
-version: '0.1.0'
+version: '0.2.1'
 jas: '1.2'
 description:
-    main: jamovi-native shell for the JASP Bayesian correlation analysis.
+    main: 'Bayes factors and posterior distributions for Pearson and Kendall correlations.'
 options:
     - { name: data, type: Data }
-    - { name: variables, title: Variables, type: Variables, suggested: [continuous], permitted: [numeric] }
-    - { name: prior, title: Prior sensitivity, type: Bool, default: true }
-    - { name: posterior, title: Posterior summaries, type: Bool, default: true }
-    - { name: apaReport, title: APA reporting, type: Bool, default: true }
+    - { name: variables, title: 'Variables', type: Variables, suggested: [continuous, ordinal], permitted: [numeric] }
+    - { name: pearson, title: 'Pearson''s r', type: Bool, default: true }
+    - { name: kendall, title: 'Kendall''s tau-b', type: Bool, default: false }
+    - { name: alternative, title: 'Hypothesis', type: List, options: [{ name: twoSided, title: 'Correlated' }, { name: greater, title: 'Correlated positively' }, { name: less, title: 'Correlated negatively' }], default: twoSided }
+    - { name: bfType, title: 'Bayes factor', type: List, options: [{ name: bf10, title: 'BF10 (evidence for H1)' }, { name: bf01, title: 'BF01 (evidence for H0)' }, { name: logbf10, title: 'Log(BF10)' }], default: bf10 }
+    - { name: priorWidth, title: 'Stretched beta prior width', type: Number, default: 1, min: 0.01, max: 2 }
+    - { name: missing, title: 'Missing values', type: List, options: [{ name: pairwise, title: 'Exclude cases pairwise' }, { name: listwise, title: 'Exclude cases listwise' }], default: pairwise }
+    - { name: posterior, title: 'Posterior median and credible interval', type: Bool, default: true }
+    - { name: ciLevel, title: 'Level (%)', type: Number, default: 95, min: 50, max: 99.9 }
+    - { name: n, title: 'Sample size', type: Bool, default: true }
+    - { name: descriptives, title: 'Descriptive statistics', type: Bool, default: false }
+    - { name: posteriorPlot, title: 'Prior and posterior', type: Bool, default: false }
+    - { name: prior, title: 'Bayes factor robustness check', type: Bool, default: false }
+    - { name: apaReport, title: 'APA reporting', type: Bool, default: true }
 ...

@@ -8,21 +8,120 @@ children:
   - type: VariableSupplier
     suggested: [continuous, nominal, ordinal]
     persistentItems: false
+    stretchFactor: 1
     children:
       - type: TargetLayoutBox
         label: Dependent Variable
-        children: [{ type: VariablesListBox, name: dependent, maxItemCount: 1, isTarget: true }]
+        children:
+          - type: VariablesListBox
+            name: dependent
+            maxItemCount: 1
+            isTarget: true
       - type: TargetLayoutBox
         label: Covariates
-        children: [{ type: VariablesListBox, name: covariates, isTarget: true }]
+        children:
+          - type: VariablesListBox
+            name: covariates
+            height: normal
+            isTarget: true
       - type: TargetLayoutBox
         label: Factors
-        children: [{ type: VariablesListBox, name: factors, isTarget: true }]
+        children:
+          - type: VariablesListBox
+            name: factors
+            height: normal
+            isTarget: true
   - type: CollapseBox
-    label: Analysis Options
+    label: Model
     collapsed: false
     children:
-      - { type: CheckBox, name: modelFit }
-      - { type: CheckBox, name: classification }
-      - { type: CheckBox, name: apaReport }
+      - type: ComboBox
+        name: outcomeLevel
+      - type: ComboBox
+        name: method
+      - type: TextBox
+        name: modelTerms
+        format: string
+        width: largest
+      - { type: Label, label: 'Blank: all covariates and factors, no interactions.' }
+      - { type: Label, label: 'Or type terms with commas, e.g. A, B, A:B' }
+      - { type: Label, label: 'Separate hierarchical blocks with |, e.g. A, B | C' }
+  - type: CollapseBox
+    label: Statistics
+    collapsed: false
+    children:
+      - type: CheckBox
+        name: modelFit
+      - type: CheckBox
+        name: omnibus
+      - type: CheckBox
+        name: coefficients
+        children:
+          - type: CheckBox
+            name: oddsRatio
+          - type: CheckBox
+            name: ci
+            children:
+              - type: TextBox
+                name: ciLevel
+                format: number
+          - type: CheckBox
+            name: standardized
+          - type: CheckBox
+            name: collinearity
+          - type: CheckBox
+            name: vovkSellke
+      - type: CheckBox
+        name: bootstrap
+        children:
+          - type: TextBox
+            name: bootstrapSamples
+            format: number
+      - type: CheckBox
+        name: descriptives
+      - type: CheckBox
+        name: emm
+  - type: CollapseBox
+    label: Prediction
+    collapsed: false
+    children:
+      - type: CheckBox
+        name: classification
+      - type: CheckBox
+        name: performance
+      - type: TextBox
+        name: cutoff
+        format: number
+  - type: CollapseBox
+    label: Assumption Checks
+    collapsed: true
+    children:
+      - type: CheckBox
+        name: hosmerLemeshow
+      - type: CheckBox
+        name: boxTidwell
+      - type: CheckBox
+        name: casewise
+        children:
+          - type: TextBox
+            name: casewiseCutoff
+            format: number
+  - type: CollapseBox
+    label: Plots
+    collapsed: true
+    children:
+      - type: CheckBox
+        name: rocPlot
+      - type: CheckBox
+        name: effectPlot
+  - type: CollapseBox
+    label: Report and Save
+    collapsed: true
+    children:
+      - type: CheckBox
+        name: apaReport
+      - type: Output
+        name: predictOV
+      - type: Output
+        name: residsOV
 ...

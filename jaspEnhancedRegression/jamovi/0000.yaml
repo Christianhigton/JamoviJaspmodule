@@ -1,7 +1,7 @@
 ---
 title: JASP Enhanced Regression for jamovi
 name: jaspEnhancedRegression
-version: 0.1.0
+version: 0.2.1
 jms: '1.0'
 authors:
   - JASP Team; jamovi module adaptation contributors
@@ -9,10 +9,45 @@ maintainer: jamovi module adaptation contributors <maintainer@example.org>
 date: '1970-01-01'
 type: R
 description: >-
-  jamovi-native regression module scaffold for adapting the open-source JASP
-  regression analyses while preserving JASP analytical functionality, options,
-  outputs, diagnostics, plots, Bayesian workflows, and attribution.
+  Correlation, linear, logistic and generalized linear regression, with Bayesian
+  correlation and regression, in the style of the JASP Regression module.
 analyses:
+  - title: JASP Enhanced Correlation
+    name: enhancedCorrelation
+    ns: jaspEnhancedRegression
+    category: analyses
+    menuGroup: JASP Enhanced Regression
+    menuTitle: Correlation
+    description: >-
+      Pearson, Spearman, Kendall and partial correlations with plots and
+      normality checks.
+  - title: JASP Enhanced Linear Regression
+    name: enhancedLinearRegression
+    ns: jaspEnhancedRegression
+    category: analyses
+    menuGroup: JASP Enhanced Regression
+    menuTitle: Linear Regression
+    description: >-
+      Linear regression with hierarchical and stepwise models, assumption checks
+      and plots.
+  - title: JASP Enhanced Logistic Regression
+    name: enhancedLogisticRegression
+    ns: jaspEnhancedRegression
+    category: analyses
+    menuGroup: JASP Enhanced Regression
+    menuTitle: Logistic Regression
+    description: >-
+      Binary logistic regression with odds ratios, classification, ROC curve and
+      assumption checks.
+  - title: JASP Enhanced Generalized Linear Model
+    name: enhancedGeneralizedLinearModel
+    ns: jaspEnhancedRegression
+    category: analyses
+    menuGroup: JASP Enhanced Regression
+    menuTitle: Generalized Linear Model
+    description: >-
+      Generalized linear models for counts, proportions, skewed and normal
+      outcomes.
   - title: JASP Enhanced Bayesian Correlation
     name: enhancedBayesianCorrelation
     ns: jaspEnhancedRegression
@@ -20,7 +55,9 @@ analyses:
     menuGroup: JASP Enhanced Regression
     menuSubgroup: Bayesian
     menuTitle: Bayesian Correlation
-    description: jamovi-native shell for the JASP Bayesian correlation analysis.
+    description: >-
+      Bayes factors and posterior distributions for Pearson and Kendall
+      correlations.
   - title: JASP Enhanced Bayesian Linear Regression
     name: enhancedBayesianLinearRegression
     ns: jaspEnhancedRegression
@@ -28,7 +65,7 @@ analyses:
     menuGroup: JASP Enhanced Regression
     menuSubgroup: Bayesian
     menuTitle: Bayesian Linear Regression
-    description: jamovi-native shell for the JASP Bayesian linear regression analysis.
+    description: Bayesian linear regression with model comparison and model averaging.
   - title: JASP Enhanced Bayesian Logistic Regression
     name: enhancedBayesianLogisticRegression
     ns: jaspEnhancedRegression
@@ -36,35 +73,9 @@ analyses:
     menuGroup: JASP Enhanced Regression
     menuSubgroup: Bayesian
     menuTitle: Bayesian Logistic Regression
-    description: jamovi-native shell for the JASP Bayesian logistic regression analysis.
-  - title: JASP Enhanced Correlation
-    name: enhancedCorrelation
-    ns: jaspEnhancedRegression
-    category: analyses
-    menuGroup: JASP Enhanced Regression
-    menuTitle: Correlation
-    description: jamovi-native shell for the JASP correlation analysis.
-  - title: JASP Enhanced Generalized Linear Model
-    name: enhancedGeneralizedLinearModel
-    ns: jaspEnhancedRegression
-    category: analyses
-    menuGroup: JASP Enhanced Regression
-    menuTitle: Generalized Linear Model
-    description: jamovi-native shell for the JASP generalized linear model analysis.
-  - title: JASP Enhanced Linear Regression
-    name: enhancedLinearRegression
-    ns: jaspEnhancedRegression
-    category: analyses
-    menuGroup: JASP Enhanced Regression
-    menuTitle: Linear Regression
-    description: jamovi-native shell for the JASP linear regression analysis.
-  - title: JASP Enhanced Logistic Regression
-    name: enhancedLogisticRegression
-    ns: jaspEnhancedRegression
-    category: analyses
-    menuGroup: JASP Enhanced Regression
-    menuTitle: Logistic Regression
-    description: jamovi-native shell for the JASP logistic regression analysis.
+    description: >-
+      Bayesian logistic regression with model comparison and model averaging
+      (BIC approximation).
 usesNative: true
 minApp: 1.0.8
 

@@ -8,21 +8,83 @@ children:
   - type: VariableSupplier
     suggested: [continuous, nominal, ordinal]
     persistentItems: false
+    stretchFactor: 1
     children:
       - type: TargetLayoutBox
         label: Dependent Variable
-        children: [{ type: VariablesListBox, name: dependent, maxItemCount: 1, isTarget: true }]
+        children:
+          - type: VariablesListBox
+            name: dependent
+            maxItemCount: 1
+            isTarget: true
       - type: TargetLayoutBox
         label: Covariates
-        children: [{ type: VariablesListBox, name: covariates, isTarget: true }]
+        children:
+          - type: VariablesListBox
+            name: covariates
+            height: normal
+            isTarget: true
       - type: TargetLayoutBox
         label: Factors
-        children: [{ type: VariablesListBox, name: factors, isTarget: true }]
+        children:
+          - type: VariablesListBox
+            name: factors
+            height: normal
+            isTarget: true
+  - type: CollapseBox
+    label: Model
+    collapsed: false
+    children:
+      - type: ComboBox
+        name: outcomeLevel
+      - type: TextBox
+        name: modelTerms
+        format: string
+        width: largest
+      - { type: Label, label: 'Blank: all covariates and factors, no interactions.' }
+      - { type: Label, label: 'Or type terms with commas, e.g. A, B, A:B' }
+      - type: TextBox
+        name: nullTerms
+        format: string
+        width: largest
   - type: CollapseBox
     label: Bayesian Options
     collapsed: false
     children:
-      - { type: CheckBox, name: modelComparison }
-      - { type: CheckBox, name: posterior }
-      - { type: CheckBox, name: apaReport }
+      - type: ComboBox
+        name: bfType
+      - type: ComboBox
+        name: modelPrior
+  - type: CollapseBox
+    label: Statistics
+    collapsed: false
+    children:
+      - type: CheckBox
+        name: modelComparison
+        children:
+          - type: TextBox
+            name: modelsShown
+            format: number
+      - type: CheckBox
+        name: inclusion
+      - type: CheckBox
+        name: posterior
+        children:
+          - type: ComboBox
+            name: posteriorModel
+          - type: TextBox
+            name: ciLevel
+            format: number
+      - type: CheckBox
+        name: descriptives
+  - type: CollapseBox
+    label: Plots and Report
+    collapsed: false
+    children:
+      - type: CheckBox
+        name: inclusionPlot
+      - type: CheckBox
+        name: posteriorPlot
+      - type: CheckBox
+        name: apaReport
 ...

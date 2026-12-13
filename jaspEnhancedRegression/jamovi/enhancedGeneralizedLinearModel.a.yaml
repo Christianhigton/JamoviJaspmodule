@@ -3,16 +3,36 @@ name: enhancedGeneralizedLinearModel
 title: JASP Enhanced Generalized Linear Model
 menuGroup: JASP Enhanced Regression
 menuTitle: Generalized Linear Model
-version: '0.1.0'
+version: '0.2.1'
 jas: '1.2'
 description:
-    main: jamovi-native shell for the JASP generalized linear model analysis.
+    main: 'Generalized linear models for counts, proportions, skewed and normal outcomes.'
 options:
     - { name: data, type: Data }
-    - { name: dependent, title: Dependent Variable, type: Variable }
-    - { name: covariates, title: Covariates, type: Variables, suggested: [continuous], permitted: [numeric] }
-    - { name: factors, title: Factors, type: Variables, suggested: [nominal, ordinal], permitted: [factor] }
-    - { name: modelFit, title: Model fit, type: Bool, default: true }
-    - { name: diagnostics, title: Diagnostics, type: Bool, default: true }
-    - { name: apaReport, title: APA reporting, type: Bool, default: true }
+    - { name: dependent, title: 'Dependent Variable', type: Variable, suggested: [continuous, nominal, ordinal], permitted: [numeric, factor] }
+    - { name: covariates, title: 'Covariates', type: Variables, suggested: [continuous], permitted: [numeric], default: [] }
+    - { name: factors, title: 'Factors', type: Variables, suggested: [nominal, ordinal], permitted: [factor], default: [] }
+    - { name: offset, title: 'Offset', type: Variable, suggested: [continuous], permitted: [numeric], default: null }
+    - { name: trials, title: 'Number of Trials (binomial)', type: Variable, suggested: [continuous], permitted: [numeric], default: null }
+    - { name: family, title: 'Family', type: List, options: [{ name: gaussian, title: 'Gaussian' }, { name: binomial, title: 'Binomial / Bernoulli' }, { name: poisson, title: 'Poisson' }, { name: negbin, title: 'Negative binomial' }, { name: gamma, title: 'Gamma' }, { name: inverseGaussian, title: 'Inverse Gaussian' }], default: gaussian }
+    - { name: link, title: 'Link', type: List, options: [{ name: default, title: 'Default for the family' }, { name: identity, title: 'Identity' }, { name: log, title: 'Log' }, { name: logit, title: 'Logit' }, { name: probit, title: 'Probit' }, { name: cloglog, title: 'Complementary log-log' }, { name: inverse, title: 'Inverse' }, { name: sqrt, title: 'Square root' }, { name: inverseSquared, title: 'Inverse squared' }], default: default }
+    - { name: modelTerms, title: 'Model terms', type: String, default: '' }
+    - { name: modelFit, title: 'Model summary', type: Bool, default: true }
+    - { name: goodnessOfFit, title: 'Goodness of fit and overdispersion', type: Bool, default: true }
+    - { name: omnibus, title: 'Test of each term', type: Bool, default: true }
+    - { name: coefficients, title: 'Coefficients', type: Bool, default: true }
+    - { name: exponentiate, title: 'Exponentiated estimates, exp(B)', type: Bool, default: false }
+    - { name: ci, title: 'Confidence intervals', type: Bool, default: true }
+    - { name: ciLevel, title: 'Level (%)', type: Number, default: 95, min: 50, max: 99.9 }
+    - { name: collinearity, title: 'Tolerance and VIF', type: Bool, default: false }
+    - { name: vovkSellke, title: 'Vovk-Sellke maximum p-ratio', type: Bool, default: false }
+    - { name: descriptives, title: 'Descriptive statistics', type: Bool, default: false }
+    - { name: emm, title: 'Estimated marginal means of factors', type: Bool, default: false }
+    - { name: casewise, title: 'Casewise diagnostics', type: Bool, default: false }
+    - { name: casewiseCutoff, title: 'Standardised residual beyond', type: Number, default: 3, min: 1, max: 10 }
+    - { name: diagnostics, title: 'Residual plots', type: Bool, default: true }
+    - { name: effectPlot, title: 'Predicted value plots', type: Bool, default: false }
+    - { name: apaReport, title: 'APA reporting', type: Bool, default: true }
+    - { name: residsOV, title: 'Residuals', type: Output }
+    - { name: predictOV, title: 'Predicted values', type: Output }
 ...

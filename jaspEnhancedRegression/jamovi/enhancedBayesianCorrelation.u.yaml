@@ -6,17 +6,56 @@ stage: 0
 compilerMode: tame
 children:
   - type: VariableSupplier
-    suggested: [continuous]
+    suggested: [continuous, nominal, ordinal]
     persistentItems: false
+    stretchFactor: 1
     children:
       - type: TargetLayoutBox
         label: Variables
-        children: [{ type: VariablesListBox, name: variables, isTarget: true }]
+        children:
+          - type: VariablesListBox
+            name: variables
+            height: large
+            isTarget: true
+  - type: CollapseBox
+    label: Correlation Coefficients
+    collapsed: false
+    children:
+      - type: CheckBox
+        name: pearson
+      - type: CheckBox
+        name: kendall
+      - type: ComboBox
+        name: alternative
+      - type: ComboBox
+        name: missing
   - type: CollapseBox
     label: Bayesian Options
     collapsed: false
     children:
-      - { type: CheckBox, name: prior }
-      - { type: CheckBox, name: posterior }
-      - { type: CheckBox, name: apaReport }
+      - type: ComboBox
+        name: bfType
+      - type: TextBox
+        name: priorWidth
+        format: number
+      - type: CheckBox
+        name: posterior
+        children:
+          - type: TextBox
+            name: ciLevel
+            format: number
+      - type: CheckBox
+        name: n
+      - type: CheckBox
+        name: descriptives
+  - type: CollapseBox
+    label: Plots and Report
+    collapsed: false
+    children:
+      - type: CheckBox
+        name: posteriorPlot
+      - type: CheckBox
+        name: prior
+      - type: CheckBox
+        name: apaReport
 ...

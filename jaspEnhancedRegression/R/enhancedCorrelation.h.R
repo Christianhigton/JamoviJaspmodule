@@ -7,8 +7,26 @@ enhancedCorrelationOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6:
     public = list(
         initialize = function(
             variables = NULL,
-            partialOut = NULL,
-            plots = TRUE,
+            partialOut = list(),
+            pearson = TRUE,
+            spearman = FALSE,
+            kendall = FALSE,
+            alternative = "twoSided",
+            layout = "matrix",
+            missing = "pairwise",
+            sig = TRUE,
+            flag = FALSE,
+            n = FALSE,
+            ci = FALSE,
+            ciLevel = 95,
+            fisherZ = FALSE,
+            covariance = FALSE,
+            vovkSellke = FALSE,
+            descriptives = FALSE,
+            normality = FALSE,
+            multivariateNormality = FALSE,
+            plots = FALSE,
+            heatmap = FALSE,
             apaReport = TRUE, ...) {
 
             super$initialize(
@@ -21,7 +39,8 @@ enhancedCorrelationOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6:
                 "variables",
                 variables,
                 suggested=list(
-                    "continuous"),
+                    "continuous",
+                    "ordinal"),
                 permitted=list(
                     "numeric"))
             private$..partialOut <- jmvcore::OptionVariables$new(
@@ -30,11 +49,96 @@ enhancedCorrelationOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6:
                 suggested=list(
                     "continuous"),
                 permitted=list(
-                    "numeric"))
+                    "numeric"),
+                default=list())
+            private$..pearson <- jmvcore::OptionBool$new(
+                "pearson",
+                pearson,
+                default=TRUE)
+            private$..spearman <- jmvcore::OptionBool$new(
+                "spearman",
+                spearman,
+                default=FALSE)
+            private$..kendall <- jmvcore::OptionBool$new(
+                "kendall",
+                kendall,
+                default=FALSE)
+            private$..alternative <- jmvcore::OptionList$new(
+                "alternative",
+                alternative,
+                options=list(
+                    "twoSided",
+                    "greater",
+                    "less"),
+                default="twoSided")
+            private$..layout <- jmvcore::OptionList$new(
+                "layout",
+                layout,
+                options=list(
+                    "matrix",
+                    "pairwise"),
+                default="matrix")
+            private$..missing <- jmvcore::OptionList$new(
+                "missing",
+                missing,
+                options=list(
+                    "pairwise",
+                    "listwise"),
+                default="pairwise")
+            private$..sig <- jmvcore::OptionBool$new(
+                "sig",
+                sig,
+                default=TRUE)
+            private$..flag <- jmvcore::OptionBool$new(
+                "flag",
+                flag,
+                default=FALSE)
+            private$..n <- jmvcore::OptionBool$new(
+                "n",
+                n,
+                default=FALSE)
+            private$..ci <- jmvcore::OptionBool$new(
+                "ci",
+                ci,
+                default=FALSE)
+            private$..ciLevel <- jmvcore::OptionNumber$new(
+                "ciLevel",
+                ciLevel,
+                default=95,
+                min=50,
+                max=99.9)
+            private$..fisherZ <- jmvcore::OptionBool$new(
+                "fisherZ",
+                fisherZ,
+                default=FALSE)
+            private$..covariance <- jmvcore::OptionBool$new(
+                "covariance",
+                covariance,
+                default=FALSE)
+            private$..vovkSellke <- jmvcore::OptionBool$new(
+                "vovkSellke",
+                vovkSellke,
+                default=FALSE)
+            private$..descriptives <- jmvcore::OptionBool$new(
+                "descriptives",
+                descriptives,
+                default=FALSE)
+            private$..normality <- jmvcore::OptionBool$new(
+                "normality",
+                normality,
+                default=FALSE)
+            private$..multivariateNormality <- jmvcore::OptionBool$new(
+                "multivariateNormality",
+                multivariateNormality,
+                default=FALSE)
             private$..plots <- jmvcore::OptionBool$new(
                 "plots",
                 plots,
-                default=TRUE)
+                default=FALSE)
+            private$..heatmap <- jmvcore::OptionBool$new(
+                "heatmap",
+                heatmap,
+                default=FALSE)
             private$..apaReport <- jmvcore::OptionBool$new(
                 "apaReport",
                 apaReport,
@@ -42,18 +146,72 @@ enhancedCorrelationOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6:
 
             self$.addOption(private$..variables)
             self$.addOption(private$..partialOut)
+            self$.addOption(private$..pearson)
+            self$.addOption(private$..spearman)
+            self$.addOption(private$..kendall)
+            self$.addOption(private$..alternative)
+            self$.addOption(private$..layout)
+            self$.addOption(private$..missing)
+            self$.addOption(private$..sig)
+            self$.addOption(private$..flag)
+            self$.addOption(private$..n)
+            self$.addOption(private$..ci)
+            self$.addOption(private$..ciLevel)
+            self$.addOption(private$..fisherZ)
+            self$.addOption(private$..covariance)
+            self$.addOption(private$..vovkSellke)
+            self$.addOption(private$..descriptives)
+            self$.addOption(private$..normality)
+            self$.addOption(private$..multivariateNormality)
             self$.addOption(private$..plots)
+            self$.addOption(private$..heatmap)
             self$.addOption(private$..apaReport)
         }),
     active = list(
         variables = function() private$..variables$value,
         partialOut = function() private$..partialOut$value,
+        pearson = function() private$..pearson$value,
+        spearman = function() private$..spearman$value,
+        kendall = function() private$..kendall$value,
+        alternative = function() private$..alternative$value,
+        layout = function() private$..layout$value,
+        missing = function() private$..missing$value,
+        sig = function() private$..sig$value,
+        flag = function() private$..flag$value,
+        n = function() private$..n$value,
+        ci = function() private$..ci$value,
+        ciLevel = function() private$..ciLevel$value,
+        fisherZ = function() private$..fisherZ$value,
+        covariance = function() private$..covariance$value,
+        vovkSellke = function() private$..vovkSellke$value,
+        descriptives = function() private$..descriptives$value,
+        normality = function() private$..normality$value,
+        multivariateNormality = function() private$..multivariateNormality$value,
         plots = function() private$..plots$value,
+        heatmap = function() private$..heatmap$value,
         apaReport = function() private$..apaReport$value),
     private = list(
         ..variables = NA,
         ..partialOut = NA,
+        ..pearson = NA,
+        ..spearman = NA,
+        ..kendall = NA,
+        ..alternative = NA,
+        ..layout = NA,
+        ..missing = NA,
+        ..sig = NA,
+        ..flag = NA,
+        ..n = NA,
+        ..ci = NA,
+        ..ciLevel = NA,
+        ..fisherZ = NA,
+        ..covariance = NA,
+        ..vovkSellke = NA,
+        ..descriptives = NA,
+        ..normality = NA,
+        ..multivariateNormality = NA,
         ..plots = NA,
+        ..heatmap = NA,
         ..apaReport = NA)
 )
 
@@ -62,6 +220,13 @@ enhancedCorrelationResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6:
     inherit = jmvcore::Group,
     active = list(
         status = function() private$.items[["status"]],
+        correlations = function() private$.items[["correlations"]],
+        descriptivesSection = function() private$.items[["descriptivesSection"]],
+        assumptions = function() private$.items[["assumptions"]],
+        plots = function() private$.items[["plots"]],
+        heatmap = function() private$.items[["heatmap"]],
+        apa = function() private$.items[["apa"]],
+        reproducibility = function() private$.items[["reproducibility"]],
         about = function() private$.items[["about"]]),
     private = list(),
     public=list(
@@ -73,7 +238,61 @@ enhancedCorrelationResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6:
             self$add(jmvcore::Html$new(
                 options=options,
                 name="status",
-                title="Implementation Status"))
+                title="Notes"))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="correlations",
+                            title="Correlations")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="descriptivesSection",
+                            title="Descriptive Statistics")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="assumptions",
+                            title="Assumption Checks")}))$new(options=options))
+            self$add(jmvcore::Image$new(
+                options=options,
+                name="plots",
+                title="Scatter Plot Matrix",
+                visible="(plots)",
+                width=640,
+                height=640,
+                renderFun=".plots"))
+            self$add(jmvcore::Image$new(
+                options=options,
+                name="heatmap",
+                title="Heatmap",
+                visible="(heatmap)",
+                width=560,
+                height=480,
+                renderFun=".heatmap"))
+            self$add(jmvcore::Html$new(
+                options=options,
+                name="apa",
+                title="APA Reporting"))
+            self$add(jmvcore::Html$new(
+                options=options,
+                name="reproducibility",
+                title="Reproducibility"))
             self$add(jmvcore::Html$new(
                 options=options,
                 name="about",
@@ -87,7 +306,7 @@ enhancedCorrelationBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6
             super$initialize(
                 package = "jaspEnhancedRegression",
                 name = "enhancedCorrelation",
-                version = c(0,1,0),
+                version = c(0,2,1),
                 options = options,
                 results = enhancedCorrelationResults$new(options=options),
                 data = data,
@@ -102,15 +321,38 @@ enhancedCorrelationBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6
 
 #' JASP Enhanced Correlation
 #'
-#' jamovi-native shell for the JASP correlation analysis.
+#' Pearson, Spearman, Kendall and partial correlations with plots and 
+#' normality checks.
 #' @param data .
 #' @param variables .
 #' @param partialOut .
+#' @param pearson .
+#' @param spearman .
+#' @param kendall .
+#' @param alternative .
+#' @param layout .
+#' @param missing .
+#' @param sig .
+#' @param flag .
+#' @param n .
+#' @param ci .
+#' @param ciLevel .
+#' @param fisherZ .
+#' @param covariance .
+#' @param vovkSellke .
+#' @param descriptives .
+#' @param normality .
+#' @param multivariateNormality .
 #' @param plots .
+#' @param heatmap .
 #' @param apaReport .
 #' @return A results object containing:
 #' \tabular{llllll}{
 #'   \code{results$status} \tab \tab \tab \tab \tab a html \cr
+#'   \code{results$plots} \tab \tab \tab \tab \tab an image \cr
+#'   \code{results$heatmap} \tab \tab \tab \tab \tab an image \cr
+#'   \code{results$apa} \tab \tab \tab \tab \tab a html \cr
+#'   \code{results$reproducibility} \tab \tab \tab \tab \tab a html \cr
 #'   \code{results$about} \tab \tab \tab \tab \tab a html \cr
 #' }
 #'
@@ -118,8 +360,26 @@ enhancedCorrelationBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6
 enhancedCorrelation <- function(
     data,
     variables,
-    partialOut,
-    plots = TRUE,
+    partialOut = list(),
+    pearson = TRUE,
+    spearman = FALSE,
+    kendall = FALSE,
+    alternative = "twoSided",
+    layout = "matrix",
+    missing = "pairwise",
+    sig = TRUE,
+    flag = FALSE,
+    n = FALSE,
+    ci = FALSE,
+    ciLevel = 95,
+    fisherZ = FALSE,
+    covariance = FALSE,
+    vovkSellke = FALSE,
+    descriptives = FALSE,
+    normality = FALSE,
+    multivariateNormality = FALSE,
+    plots = FALSE,
+    heatmap = FALSE,
     apaReport = TRUE) {
 
     if ( ! requireNamespace("jmvcore", quietly=TRUE))
@@ -137,7 +397,25 @@ enhancedCorrelation <- function(
     options <- enhancedCorrelationOptions$new(
         variables = variables,
         partialOut = partialOut,
+        pearson = pearson,
+        spearman = spearman,
+        kendall = kendall,
+        alternative = alternative,
+        layout = layout,
+        missing = missing,
+        sig = sig,
+        flag = flag,
+        n = n,
+        ci = ci,
+        ciLevel = ciLevel,
+        fisherZ = fisherZ,
+        covariance = covariance,
+        vovkSellke = vovkSellke,
+        descriptives = descriptives,
+        normality = normality,
+        multivariateNormality = multivariateNormality,
         plots = plots,
+        heatmap = heatmap,
         apaReport = apaReport)
 
     analysis <- enhancedCorrelationClass$new(

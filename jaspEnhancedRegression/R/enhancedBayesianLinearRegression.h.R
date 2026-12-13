@@ -7,10 +7,23 @@ enhancedBayesianLinearRegressionOptions <- if (requireNamespace("jmvcore", quiet
     public = list(
         initialize = function(
             dependent = NULL,
-            covariates = NULL,
-            factors = NULL,
+            covariates = list(),
+            factors = list(),
+            modelTerms = "",
+            nullTerms = "",
+            bfType = "bf10",
+            prior = "jzs",
+            rScale = 0.354,
+            modelPrior = "betaBinomial",
             modelComparison = TRUE,
+            modelsShown = 10,
+            inclusion = TRUE,
             posterior = TRUE,
+            posteriorModel = "averaged",
+            ciLevel = 95,
+            descriptives = FALSE,
+            inclusionPlot = FALSE,
+            posteriorPlot = FALSE,
             apaReport = TRUE, ...) {
 
             super$initialize(
@@ -32,7 +45,8 @@ enhancedBayesianLinearRegressionOptions <- if (requireNamespace("jmvcore", quiet
                 suggested=list(
                     "continuous"),
                 permitted=list(
-                    "numeric"))
+                    "numeric"),
+                default=list())
             private$..factors <- jmvcore::OptionVariables$new(
                 "factors",
                 factors,
@@ -40,15 +54,87 @@ enhancedBayesianLinearRegressionOptions <- if (requireNamespace("jmvcore", quiet
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=list())
+            private$..modelTerms <- jmvcore::OptionString$new(
+                "modelTerms",
+                modelTerms,
+                default="")
+            private$..nullTerms <- jmvcore::OptionString$new(
+                "nullTerms",
+                nullTerms,
+                default="")
+            private$..bfType <- jmvcore::OptionList$new(
+                "bfType",
+                bfType,
+                options=list(
+                    "bf10",
+                    "bf01",
+                    "logbf10"),
+                default="bf10")
+            private$..prior <- jmvcore::OptionList$new(
+                "prior",
+                prior,
+                options=list(
+                    "jzs",
+                    "bic"),
+                default="jzs")
+            private$..rScale <- jmvcore::OptionNumber$new(
+                "rScale",
+                rScale,
+                default=0.354,
+                min=0.01,
+                max=5)
+            private$..modelPrior <- jmvcore::OptionList$new(
+                "modelPrior",
+                modelPrior,
+                options=list(
+                    "betaBinomial",
+                    "uniform"),
+                default="betaBinomial")
             private$..modelComparison <- jmvcore::OptionBool$new(
                 "modelComparison",
                 modelComparison,
+                default=TRUE)
+            private$..modelsShown <- jmvcore::OptionInteger$new(
+                "modelsShown",
+                modelsShown,
+                default=10,
+                min=1,
+                max=500)
+            private$..inclusion <- jmvcore::OptionBool$new(
+                "inclusion",
+                inclusion,
                 default=TRUE)
             private$..posterior <- jmvcore::OptionBool$new(
                 "posterior",
                 posterior,
                 default=TRUE)
+            private$..posteriorModel <- jmvcore::OptionList$new(
+                "posteriorModel",
+                posteriorModel,
+                options=list(
+                    "averaged",
+                    "best"),
+                default="averaged")
+            private$..ciLevel <- jmvcore::OptionNumber$new(
+                "ciLevel",
+                ciLevel,
+                default=95,
+                min=50,
+                max=99.9)
+            private$..descriptives <- jmvcore::OptionBool$new(
+                "descriptives",
+                descriptives,
+                default=FALSE)
+            private$..inclusionPlot <- jmvcore::OptionBool$new(
+                "inclusionPlot",
+                inclusionPlot,
+                default=FALSE)
+            private$..posteriorPlot <- jmvcore::OptionBool$new(
+                "posteriorPlot",
+                posteriorPlot,
+                default=FALSE)
             private$..apaReport <- jmvcore::OptionBool$new(
                 "apaReport",
                 apaReport,
@@ -57,23 +143,62 @@ enhancedBayesianLinearRegressionOptions <- if (requireNamespace("jmvcore", quiet
             self$.addOption(private$..dependent)
             self$.addOption(private$..covariates)
             self$.addOption(private$..factors)
+            self$.addOption(private$..modelTerms)
+            self$.addOption(private$..nullTerms)
+            self$.addOption(private$..bfType)
+            self$.addOption(private$..prior)
+            self$.addOption(private$..rScale)
+            self$.addOption(private$..modelPrior)
             self$.addOption(private$..modelComparison)
+            self$.addOption(private$..modelsShown)
+            self$.addOption(private$..inclusion)
             self$.addOption(private$..posterior)
+            self$.addOption(private$..posteriorModel)
+            self$.addOption(private$..ciLevel)
+            self$.addOption(private$..descriptives)
+            self$.addOption(private$..inclusionPlot)
+            self$.addOption(private$..posteriorPlot)
             self$.addOption(private$..apaReport)
         }),
     active = list(
         dependent = function() private$..dependent$value,
         covariates = function() private$..covariates$value,
         factors = function() private$..factors$value,
+        modelTerms = function() private$..modelTerms$value,
+        nullTerms = function() private$..nullTerms$value,
+        bfType = function() private$..bfType$value,
+        prior = function() private$..prior$value,
+        rScale = function() private$..rScale$value,
+        modelPrior = function() private$..modelPrior$value,
         modelComparison = function() private$..modelComparison$value,
+        modelsShown = function() private$..modelsShown$value,
+        inclusion = function() private$..inclusion$value,
         posterior = function() private$..posterior$value,
+        posteriorModel = function() private$..posteriorModel$value,
+        ciLevel = function() private$..ciLevel$value,
+        descriptives = function() private$..descriptives$value,
+        inclusionPlot = function() private$..inclusionPlot$value,
+        posteriorPlot = function() private$..posteriorPlot$value,
         apaReport = function() private$..apaReport$value),
     private = list(
         ..dependent = NA,
         ..covariates = NA,
         ..factors = NA,
+        ..modelTerms = NA,
+        ..nullTerms = NA,
+        ..bfType = NA,
+        ..prior = NA,
+        ..rScale = NA,
+        ..modelPrior = NA,
         ..modelComparison = NA,
+        ..modelsShown = NA,
+        ..inclusion = NA,
         ..posterior = NA,
+        ..posteriorModel = NA,
+        ..ciLevel = NA,
+        ..descriptives = NA,
+        ..inclusionPlot = NA,
+        ..posteriorPlot = NA,
         ..apaReport = NA)
 )
 
@@ -82,6 +207,14 @@ enhancedBayesianLinearRegressionResults <- if (requireNamespace("jmvcore", quiet
     inherit = jmvcore::Group,
     active = list(
         status = function() private$.items[["status"]],
+        comparison = function() private$.items[["comparison"]],
+        inclusionSection = function() private$.items[["inclusionSection"]],
+        coefs = function() private$.items[["coefs"]],
+        descriptivesSection = function() private$.items[["descriptivesSection"]],
+        inclusionPlot = function() private$.items[["inclusionPlot"]],
+        posteriorPlot = function() private$.items[["posteriorPlot"]],
+        apa = function() private$.items[["apa"]],
+        reproducibility = function() private$.items[["reproducibility"]],
         about = function() private$.items[["about"]]),
     private = list(),
     public=list(
@@ -93,7 +226,71 @@ enhancedBayesianLinearRegressionResults <- if (requireNamespace("jmvcore", quiet
             self$add(jmvcore::Html$new(
                 options=options,
                 name="status",
-                title="Implementation Status"))
+                title="Notes"))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="comparison",
+                            title="Model Comparison")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="inclusionSection",
+                            title="Inclusion Probabilities")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="coefs",
+                            title="Posterior Summaries of Coefficients")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="descriptivesSection",
+                            title="Descriptive Statistics")}))$new(options=options))
+            self$add(jmvcore::Image$new(
+                options=options,
+                name="inclusionPlot",
+                title="Inclusion Probabilities",
+                visible="(inclusionPlot)",
+                width=560,
+                height=400,
+                renderFun=".inclusionPlot"))
+            self$add(jmvcore::Image$new(
+                options=options,
+                name="posteriorPlot",
+                title="Posterior Distributions",
+                visible="(posteriorPlot)",
+                width=680,
+                height=480,
+                renderFun=".posteriorPlot"))
+            self$add(jmvcore::Html$new(
+                options=options,
+                name="apa",
+                title="APA Reporting"))
+            self$add(jmvcore::Html$new(
+                options=options,
+                name="reproducibility",
+                title="Reproducibility"))
             self$add(jmvcore::Html$new(
                 options=options,
                 name="about",
@@ -107,7 +304,7 @@ enhancedBayesianLinearRegressionBase <- if (requireNamespace("jmvcore", quietly=
             super$initialize(
                 package = "jaspEnhancedRegression",
                 name = "enhancedBayesianLinearRegression",
-                version = c(0,1,0),
+                version = c(0,2,1),
                 options = options,
                 results = enhancedBayesianLinearRegressionResults$new(options=options),
                 data = data,
@@ -122,17 +319,34 @@ enhancedBayesianLinearRegressionBase <- if (requireNamespace("jmvcore", quietly=
 
 #' JASP Enhanced Bayesian Linear Regression
 #'
-#' jamovi-native shell for the JASP Bayesian linear regression analysis.
+#' Bayesian linear regression with model comparison and model averaging.
 #' @param data .
 #' @param dependent .
 #' @param covariates .
 #' @param factors .
+#' @param modelTerms .
+#' @param nullTerms .
+#' @param bfType .
+#' @param prior .
+#' @param rScale .
+#' @param modelPrior .
 #' @param modelComparison .
+#' @param modelsShown .
+#' @param inclusion .
 #' @param posterior .
+#' @param posteriorModel .
+#' @param ciLevel .
+#' @param descriptives .
+#' @param inclusionPlot .
+#' @param posteriorPlot .
 #' @param apaReport .
 #' @return A results object containing:
 #' \tabular{llllll}{
 #'   \code{results$status} \tab \tab \tab \tab \tab a html \cr
+#'   \code{results$inclusionPlot} \tab \tab \tab \tab \tab an image \cr
+#'   \code{results$posteriorPlot} \tab \tab \tab \tab \tab an image \cr
+#'   \code{results$apa} \tab \tab \tab \tab \tab a html \cr
+#'   \code{results$reproducibility} \tab \tab \tab \tab \tab a html \cr
 #'   \code{results$about} \tab \tab \tab \tab \tab a html \cr
 #' }
 #'
@@ -140,10 +354,23 @@ enhancedBayesianLinearRegressionBase <- if (requireNamespace("jmvcore", quietly=
 enhancedBayesianLinearRegression <- function(
     data,
     dependent,
-    covariates,
-    factors,
+    covariates = list(),
+    factors = list(),
+    modelTerms = "",
+    nullTerms = "",
+    bfType = "bf10",
+    prior = "jzs",
+    rScale = 0.354,
+    modelPrior = "betaBinomial",
     modelComparison = TRUE,
+    modelsShown = 10,
+    inclusion = TRUE,
     posterior = TRUE,
+    posteriorModel = "averaged",
+    ciLevel = 95,
+    descriptives = FALSE,
+    inclusionPlot = FALSE,
+    posteriorPlot = FALSE,
     apaReport = TRUE) {
 
     if ( ! requireNamespace("jmvcore", quietly=TRUE))
@@ -165,8 +392,21 @@ enhancedBayesianLinearRegression <- function(
         dependent = dependent,
         covariates = covariates,
         factors = factors,
+        modelTerms = modelTerms,
+        nullTerms = nullTerms,
+        bfType = bfType,
+        prior = prior,
+        rScale = rScale,
+        modelPrior = modelPrior,
         modelComparison = modelComparison,
+        modelsShown = modelsShown,
+        inclusion = inclusion,
         posterior = posterior,
+        posteriorModel = posteriorModel,
+        ciLevel = ciLevel,
+        descriptives = descriptives,
+        inclusionPlot = inclusionPlot,
+        posteriorPlot = posteriorPlot,
         apaReport = apaReport)
 
     analysis <- enhancedBayesianLinearRegressionClass$new(

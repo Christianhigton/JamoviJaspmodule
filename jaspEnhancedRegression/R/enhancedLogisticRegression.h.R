@@ -7,10 +7,33 @@ enhancedLogisticRegressionOptions <- if (requireNamespace("jmvcore", quietly=TRU
     public = list(
         initialize = function(
             dependent = NULL,
-            covariates = NULL,
-            factors = NULL,
+            outcomeLevel = "last",
+            covariates = list(),
+            factors = list(),
+            method = "enter",
+            modelTerms = "",
             modelFit = TRUE,
+            omnibus = FALSE,
+            coefficients = TRUE,
+            oddsRatio = TRUE,
+            ci = TRUE,
+            ciLevel = 95,
+            standardized = FALSE,
+            collinearity = FALSE,
+            vovkSellke = FALSE,
+            bootstrap = FALSE,
+            bootstrapSamples = 1000,
+            descriptives = FALSE,
+            emm = FALSE,
             classification = TRUE,
+            performance = FALSE,
+            cutoff = 0.5,
+            hosmerLemeshow = FALSE,
+            boxTidwell = FALSE,
+            casewise = FALSE,
+            casewiseCutoff = 3,
+            rocPlot = FALSE,
+            effectPlot = FALSE,
             apaReport = TRUE, ...) {
 
             super$initialize(
@@ -26,14 +49,23 @@ enhancedLogisticRegressionOptions <- if (requireNamespace("jmvcore", quietly=TRU
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor",
+                    "numeric"))
+            private$..outcomeLevel <- jmvcore::OptionList$new(
+                "outcomeLevel",
+                outcomeLevel,
+                options=list(
+                    "last",
+                    "first"),
+                default="last")
             private$..covariates <- jmvcore::OptionVariables$new(
                 "covariates",
                 covariates,
                 suggested=list(
                     "continuous"),
                 permitted=list(
-                    "numeric"))
+                    "numeric"),
+                default=list())
             private$..factors <- jmvcore::OptionVariables$new(
                 "factors",
                 factors,
@@ -41,41 +73,222 @@ enhancedLogisticRegressionOptions <- if (requireNamespace("jmvcore", quietly=TRU
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=list())
+            private$..method <- jmvcore::OptionList$new(
+                "method",
+                method,
+                options=list(
+                    "enter",
+                    "backward",
+                    "forward",
+                    "stepwise"),
+                default="enter")
+            private$..modelTerms <- jmvcore::OptionString$new(
+                "modelTerms",
+                modelTerms,
+                default="")
             private$..modelFit <- jmvcore::OptionBool$new(
                 "modelFit",
                 modelFit,
                 default=TRUE)
+            private$..omnibus <- jmvcore::OptionBool$new(
+                "omnibus",
+                omnibus,
+                default=FALSE)
+            private$..coefficients <- jmvcore::OptionBool$new(
+                "coefficients",
+                coefficients,
+                default=TRUE)
+            private$..oddsRatio <- jmvcore::OptionBool$new(
+                "oddsRatio",
+                oddsRatio,
+                default=TRUE)
+            private$..ci <- jmvcore::OptionBool$new(
+                "ci",
+                ci,
+                default=TRUE)
+            private$..ciLevel <- jmvcore::OptionNumber$new(
+                "ciLevel",
+                ciLevel,
+                default=95,
+                min=50,
+                max=99.9)
+            private$..standardized <- jmvcore::OptionBool$new(
+                "standardized",
+                standardized,
+                default=FALSE)
+            private$..collinearity <- jmvcore::OptionBool$new(
+                "collinearity",
+                collinearity,
+                default=FALSE)
+            private$..vovkSellke <- jmvcore::OptionBool$new(
+                "vovkSellke",
+                vovkSellke,
+                default=FALSE)
+            private$..bootstrap <- jmvcore::OptionBool$new(
+                "bootstrap",
+                bootstrap,
+                default=FALSE)
+            private$..bootstrapSamples <- jmvcore::OptionInteger$new(
+                "bootstrapSamples",
+                bootstrapSamples,
+                default=1000,
+                min=100,
+                max=10000)
+            private$..descriptives <- jmvcore::OptionBool$new(
+                "descriptives",
+                descriptives,
+                default=FALSE)
+            private$..emm <- jmvcore::OptionBool$new(
+                "emm",
+                emm,
+                default=FALSE)
             private$..classification <- jmvcore::OptionBool$new(
                 "classification",
                 classification,
                 default=TRUE)
+            private$..performance <- jmvcore::OptionBool$new(
+                "performance",
+                performance,
+                default=FALSE)
+            private$..cutoff <- jmvcore::OptionNumber$new(
+                "cutoff",
+                cutoff,
+                default=0.5,
+                min=0.01,
+                max=0.99)
+            private$..hosmerLemeshow <- jmvcore::OptionBool$new(
+                "hosmerLemeshow",
+                hosmerLemeshow,
+                default=FALSE)
+            private$..boxTidwell <- jmvcore::OptionBool$new(
+                "boxTidwell",
+                boxTidwell,
+                default=FALSE)
+            private$..casewise <- jmvcore::OptionBool$new(
+                "casewise",
+                casewise,
+                default=FALSE)
+            private$..casewiseCutoff <- jmvcore::OptionNumber$new(
+                "casewiseCutoff",
+                casewiseCutoff,
+                default=3,
+                min=1,
+                max=10)
+            private$..rocPlot <- jmvcore::OptionBool$new(
+                "rocPlot",
+                rocPlot,
+                default=FALSE)
+            private$..effectPlot <- jmvcore::OptionBool$new(
+                "effectPlot",
+                effectPlot,
+                default=FALSE)
             private$..apaReport <- jmvcore::OptionBool$new(
                 "apaReport",
                 apaReport,
                 default=TRUE)
+            private$..predictOV <- jmvcore::OptionOutput$new(
+                "predictOV")
+            private$..residsOV <- jmvcore::OptionOutput$new(
+                "residsOV")
 
             self$.addOption(private$..dependent)
+            self$.addOption(private$..outcomeLevel)
             self$.addOption(private$..covariates)
             self$.addOption(private$..factors)
+            self$.addOption(private$..method)
+            self$.addOption(private$..modelTerms)
             self$.addOption(private$..modelFit)
+            self$.addOption(private$..omnibus)
+            self$.addOption(private$..coefficients)
+            self$.addOption(private$..oddsRatio)
+            self$.addOption(private$..ci)
+            self$.addOption(private$..ciLevel)
+            self$.addOption(private$..standardized)
+            self$.addOption(private$..collinearity)
+            self$.addOption(private$..vovkSellke)
+            self$.addOption(private$..bootstrap)
+            self$.addOption(private$..bootstrapSamples)
+            self$.addOption(private$..descriptives)
+            self$.addOption(private$..emm)
             self$.addOption(private$..classification)
+            self$.addOption(private$..performance)
+            self$.addOption(private$..cutoff)
+            self$.addOption(private$..hosmerLemeshow)
+            self$.addOption(private$..boxTidwell)
+            self$.addOption(private$..casewise)
+            self$.addOption(private$..casewiseCutoff)
+            self$.addOption(private$..rocPlot)
+            self$.addOption(private$..effectPlot)
             self$.addOption(private$..apaReport)
+            self$.addOption(private$..predictOV)
+            self$.addOption(private$..residsOV)
         }),
     active = list(
         dependent = function() private$..dependent$value,
+        outcomeLevel = function() private$..outcomeLevel$value,
         covariates = function() private$..covariates$value,
         factors = function() private$..factors$value,
+        method = function() private$..method$value,
+        modelTerms = function() private$..modelTerms$value,
         modelFit = function() private$..modelFit$value,
+        omnibus = function() private$..omnibus$value,
+        coefficients = function() private$..coefficients$value,
+        oddsRatio = function() private$..oddsRatio$value,
+        ci = function() private$..ci$value,
+        ciLevel = function() private$..ciLevel$value,
+        standardized = function() private$..standardized$value,
+        collinearity = function() private$..collinearity$value,
+        vovkSellke = function() private$..vovkSellke$value,
+        bootstrap = function() private$..bootstrap$value,
+        bootstrapSamples = function() private$..bootstrapSamples$value,
+        descriptives = function() private$..descriptives$value,
+        emm = function() private$..emm$value,
         classification = function() private$..classification$value,
-        apaReport = function() private$..apaReport$value),
+        performance = function() private$..performance$value,
+        cutoff = function() private$..cutoff$value,
+        hosmerLemeshow = function() private$..hosmerLemeshow$value,
+        boxTidwell = function() private$..boxTidwell$value,
+        casewise = function() private$..casewise$value,
+        casewiseCutoff = function() private$..casewiseCutoff$value,
+        rocPlot = function() private$..rocPlot$value,
+        effectPlot = function() private$..effectPlot$value,
+        apaReport = function() private$..apaReport$value,
+        predictOV = function() private$..predictOV$value,
+        residsOV = function() private$..residsOV$value),
     private = list(
         ..dependent = NA,
+        ..outcomeLevel = NA,
         ..covariates = NA,
         ..factors = NA,
+        ..method = NA,
+        ..modelTerms = NA,
         ..modelFit = NA,
+        ..omnibus = NA,
+        ..coefficients = NA,
+        ..oddsRatio = NA,
+        ..ci = NA,
+        ..ciLevel = NA,
+        ..standardized = NA,
+        ..collinearity = NA,
+        ..vovkSellke = NA,
+        ..bootstrap = NA,
+        ..bootstrapSamples = NA,
+        ..descriptives = NA,
+        ..emm = NA,
         ..classification = NA,
-        ..apaReport = NA)
+        ..performance = NA,
+        ..cutoff = NA,
+        ..hosmerLemeshow = NA,
+        ..boxTidwell = NA,
+        ..casewise = NA,
+        ..casewiseCutoff = NA,
+        ..rocPlot = NA,
+        ..effectPlot = NA,
+        ..apaReport = NA,
+        ..predictOV = NA,
+        ..residsOV = NA)
 )
 
 enhancedLogisticRegressionResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
@@ -83,6 +296,20 @@ enhancedLogisticRegressionResults <- if (requireNamespace("jmvcore", quietly=TRU
     inherit = jmvcore::Group,
     active = list(
         status = function() private$.items[["status"]],
+        modelSummary = function() private$.items[["modelSummary"]],
+        omnibusSection = function() private$.items[["omnibusSection"]],
+        coefs = function() private$.items[["coefs"]],
+        classificationSection = function() private$.items[["classificationSection"]],
+        descriptivesSection = function() private$.items[["descriptivesSection"]],
+        emmSection = function() private$.items[["emmSection"]],
+        bootstrapSection = function() private$.items[["bootstrapSection"]],
+        assumptions = function() private$.items[["assumptions"]],
+        rocPlot = function() private$.items[["rocPlot"]],
+        effectPlot = function() private$.items[["effectPlot"]],
+        predictOV = function() private$.items[["predictOV"]],
+        residsOV = function() private$.items[["residsOV"]],
+        apa = function() private$.items[["apa"]],
+        reproducibility = function() private$.items[["reproducibility"]],
         about = function() private$.items[["about"]]),
     private = list(),
     public=list(
@@ -94,7 +321,139 @@ enhancedLogisticRegressionResults <- if (requireNamespace("jmvcore", quietly=TRU
             self$add(jmvcore::Html$new(
                 options=options,
                 name="status",
-                title="Implementation Status"))
+                title="Notes"))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="modelSummary",
+                            title="Model Summary")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="omnibusSection",
+                            title="Omnibus Likelihood Ratio Tests")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="coefs",
+                            title="Coefficients")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="classificationSection",
+                            title="Classification")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="descriptivesSection",
+                            title="Descriptive Statistics")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="emmSection",
+                            title="Estimated Probabilities")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="bootstrapSection",
+                            title="Bootstrap")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="assumptions",
+                            title="Assumption Checks")}))$new(options=options))
+            self$add(jmvcore::Image$new(
+                options=options,
+                name="rocPlot",
+                title="ROC Curve",
+                visible="(rocPlot)",
+                width=480,
+                height=480,
+                renderFun=".rocPlot"))
+            self$add(jmvcore::Image$new(
+                options=options,
+                name="effectPlot",
+                title="Predicted Probabilities",
+                visible="(effectPlot)",
+                width=640,
+                height=480,
+                renderFun=".effectPlot"))
+            self$add(jmvcore::Output$new(
+                options=options,
+                name="predictOV",
+                title="Predicted probabilities",
+                varTitle="Predicted probabilities",
+                varDescription="From JASP Enhanced Logistic Regression",
+                measureType="continuous",
+                clearWith=list(
+                    "dependent",
+                    "outcomeLevel",
+                    "covariates",
+                    "factors",
+                    "method",
+                    "modelTerms")))
+            self$add(jmvcore::Output$new(
+                options=options,
+                name="residsOV",
+                title="Residuals",
+                varTitle="Residuals",
+                varDescription="From JASP Enhanced Logistic Regression",
+                measureType="continuous",
+                clearWith=list(
+                    "dependent",
+                    "outcomeLevel",
+                    "covariates",
+                    "factors",
+                    "method",
+                    "modelTerms")))
+            self$add(jmvcore::Html$new(
+                options=options,
+                name="apa",
+                title="APA Reporting"))
+            self$add(jmvcore::Html$new(
+                options=options,
+                name="reproducibility",
+                title="Reproducibility"))
             self$add(jmvcore::Html$new(
                 options=options,
                 name="about",
@@ -108,7 +467,7 @@ enhancedLogisticRegressionBase <- if (requireNamespace("jmvcore", quietly=TRUE))
             super$initialize(
                 package = "jaspEnhancedRegression",
                 name = "enhancedLogisticRegression",
-                version = c(0,1,0),
+                version = c(0,2,1),
                 options = options,
                 results = enhancedLogisticRegressionResults$new(options=options),
                 data = data,
@@ -118,22 +477,52 @@ enhancedLogisticRegressionBase <- if (requireNamespace("jmvcore", quietly=TRUE))
                 pause = NULL,
                 completeWhenFilled = FALSE,
                 requiresMissings = FALSE,
-                weightsSupport = 'auto')
+                weightsSupport = 'none')
         }))
 
 #' JASP Enhanced Logistic Regression
 #'
-#' jamovi-native shell for the JASP logistic regression analysis.
+#' Binary logistic regression with odds ratios, classification, ROC curve and 
+#' assumption checks.
 #' @param data .
 #' @param dependent .
+#' @param outcomeLevel .
 #' @param covariates .
 #' @param factors .
+#' @param method .
+#' @param modelTerms .
 #' @param modelFit .
+#' @param omnibus .
+#' @param coefficients .
+#' @param oddsRatio .
+#' @param ci .
+#' @param ciLevel .
+#' @param standardized .
+#' @param collinearity .
+#' @param vovkSellke .
+#' @param bootstrap .
+#' @param bootstrapSamples .
+#' @param descriptives .
+#' @param emm .
 #' @param classification .
+#' @param performance .
+#' @param cutoff .
+#' @param hosmerLemeshow .
+#' @param boxTidwell .
+#' @param casewise .
+#' @param casewiseCutoff .
+#' @param rocPlot .
+#' @param effectPlot .
 #' @param apaReport .
 #' @return A results object containing:
 #' \tabular{llllll}{
 #'   \code{results$status} \tab \tab \tab \tab \tab a html \cr
+#'   \code{results$rocPlot} \tab \tab \tab \tab \tab an image \cr
+#'   \code{results$effectPlot} \tab \tab \tab \tab \tab an image \cr
+#'   \code{results$predictOV} \tab \tab \tab \tab \tab an output \cr
+#'   \code{results$residsOV} \tab \tab \tab \tab \tab an output \cr
+#'   \code{results$apa} \tab \tab \tab \tab \tab a html \cr
+#'   \code{results$reproducibility} \tab \tab \tab \tab \tab a html \cr
 #'   \code{results$about} \tab \tab \tab \tab \tab a html \cr
 #' }
 #'
@@ -141,10 +530,33 @@ enhancedLogisticRegressionBase <- if (requireNamespace("jmvcore", quietly=TRUE))
 enhancedLogisticRegression <- function(
     data,
     dependent,
-    covariates,
-    factors,
+    outcomeLevel = "last",
+    covariates = list(),
+    factors = list(),
+    method = "enter",
+    modelTerms = "",
     modelFit = TRUE,
+    omnibus = FALSE,
+    coefficients = TRUE,
+    oddsRatio = TRUE,
+    ci = TRUE,
+    ciLevel = 95,
+    standardized = FALSE,
+    collinearity = FALSE,
+    vovkSellke = FALSE,
+    bootstrap = FALSE,
+    bootstrapSamples = 1000,
+    descriptives = FALSE,
+    emm = FALSE,
     classification = TRUE,
+    performance = FALSE,
+    cutoff = 0.5,
+    hosmerLemeshow = FALSE,
+    boxTidwell = FALSE,
+    casewise = FALSE,
+    casewiseCutoff = 3,
+    rocPlot = FALSE,
+    effectPlot = FALSE,
     apaReport = TRUE) {
 
     if ( ! requireNamespace("jmvcore", quietly=TRUE))
@@ -160,15 +572,37 @@ enhancedLogisticRegression <- function(
             `if`( ! missing(covariates), covariates, NULL),
             `if`( ! missing(factors), factors, NULL))
 
-    for (v in dependent) if (v %in% names(data)) data[[v]] <- as.factor(data[[v]])
     for (v in factors) if (v %in% names(data)) data[[v]] <- as.factor(data[[v]])
 
     options <- enhancedLogisticRegressionOptions$new(
         dependent = dependent,
+        outcomeLevel = outcomeLevel,
         covariates = covariates,
         factors = factors,
+        method = method,
+        modelTerms = modelTerms,
         modelFit = modelFit,
+        omnibus = omnibus,
+        coefficients = coefficients,
+        oddsRatio = oddsRatio,
+        ci = ci,
+        ciLevel = ciLevel,
+        standardized = standardized,
+        collinearity = collinearity,
+        vovkSellke = vovkSellke,
+        bootstrap = bootstrap,
+        bootstrapSamples = bootstrapSamples,
+        descriptives = descriptives,
+        emm = emm,
         classification = classification,
+        performance = performance,
+        cutoff = cutoff,
+        hosmerLemeshow = hosmerLemeshow,
+        boxTidwell = boxTidwell,
+        casewise = casewise,
+        casewiseCutoff = casewiseCutoff,
+        rocPlot = rocPlot,
+        effectPlot = effectPlot,
         apaReport = apaReport)
 
     analysis <- enhancedLogisticRegressionClass$new(

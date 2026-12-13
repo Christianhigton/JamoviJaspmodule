@@ -3,6 +3,56 @@ name: enhancedLogisticRegression
 title: JASP Enhanced Logistic Regression
 jrs: '1.1'
 items:
-    - { name: status, title: Implementation Status, type: Html }
+    - { name: status, title: Notes, type: Html }
+    - { name: modelSummary, title: 'Model Summary', type: Group, items: [] }
+    - { name: omnibusSection, title: 'Omnibus Likelihood Ratio Tests', type: Group, items: [] }
+    - { name: coefs, title: 'Coefficients', type: Group, items: [] }
+    - { name: classificationSection, title: 'Classification', type: Group, items: [] }
+    - { name: descriptivesSection, title: 'Descriptive Statistics', type: Group, items: [] }
+    - { name: emmSection, title: 'Estimated Probabilities', type: Group, items: [] }
+    - { name: bootstrapSection, title: 'Bootstrap', type: Group, items: [] }
+    - { name: assumptions, title: 'Assumption Checks', type: Group, items: [] }
+    - name: rocPlot
+      title: ROC Curve
+      type: Image
+      visible: (rocPlot)
+      width: 480
+      height: 480
+      renderFun: .rocPlot
+    - name: effectPlot
+      title: Predicted Probabilities
+      type: Image
+      visible: (effectPlot)
+      width: 640
+      height: 480
+      renderFun: .effectPlot
+    - name: predictOV
+      title: 'Predicted probabilities'
+      type: Output
+      varTitle: 'Predicted probabilities'
+      varDescription: 'From JASP Enhanced Logistic Regression'
+      measureType: continuous
+      clearWith:
+        - dependent
+        - outcomeLevel
+        - covariates
+        - factors
+        - method
+        - modelTerms
+    - name: residsOV
+      title: 'Residuals'
+      type: Output
+      varTitle: 'Residuals'
+      varDescription: 'From JASP Enhanced Logistic Regression'
+      measureType: continuous
+      clearWith:
+        - dependent
+        - outcomeLevel
+        - covariates
+        - factors
+        - method
+        - modelTerms
+    - { name: apa, title: APA Reporting, type: Html }
+    - { name: reproducibility, title: Reproducibility, type: Html }
     - { name: about, title: About and Citation, type: Html }
 ...

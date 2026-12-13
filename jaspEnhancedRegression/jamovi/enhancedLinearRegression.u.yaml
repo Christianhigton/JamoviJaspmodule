@@ -8,21 +8,129 @@ children:
   - type: VariableSupplier
     suggested: [continuous, nominal, ordinal]
     persistentItems: false
+    stretchFactor: 1
     children:
       - type: TargetLayoutBox
         label: Dependent Variable
-        children: [{ type: VariablesListBox, name: dependent, maxItemCount: 1, isTarget: true }]
+        children:
+          - type: VariablesListBox
+            name: dependent
+            maxItemCount: 1
+            isTarget: true
       - type: TargetLayoutBox
         label: Covariates
-        children: [{ type: VariablesListBox, name: covariates, isTarget: true }]
+        children:
+          - type: VariablesListBox
+            name: covariates
+            height: normal
+            isTarget: true
       - type: TargetLayoutBox
         label: Factors
-        children: [{ type: VariablesListBox, name: factors, isTarget: true }]
+        children:
+          - type: VariablesListBox
+            name: factors
+            height: normal
+            isTarget: true
+      - type: TargetLayoutBox
+        label: WLS Weights
+        children:
+          - type: VariablesListBox
+            name: wlsWeights
+            maxItemCount: 1
+            isTarget: true
   - type: CollapseBox
-    label: Analysis Options
+    label: Model
     collapsed: false
     children:
-      - { type: CheckBox, name: modelFit }
-      - { type: CheckBox, name: diagnostics }
-      - { type: CheckBox, name: apaReport }
+      - type: ComboBox
+        name: method
+      - type: TextBox
+        name: modelTerms
+        format: string
+        width: largest
+      - { type: Label, label: 'Blank: all covariates and factors, no interactions.' }
+      - { type: Label, label: 'Or type terms with commas, e.g. A, B, A:B' }
+      - { type: Label, label: 'Separate hierarchical blocks with |, e.g. A, B | C' }
+  - type: CollapseBox
+    label: Statistics
+    collapsed: false
+    children:
+      - type: CheckBox
+        name: modelFit
+        children:
+          - type: CheckBox
+            name: rChange
+          - type: CheckBox
+            name: infoCriteria
+          - type: CheckBox
+            name: durbinWatson
+      - type: CheckBox
+        name: anovaTable
+      - type: CheckBox
+        name: coefficients
+        children:
+          - type: CheckBox
+            name: standardized
+          - type: CheckBox
+            name: ci
+            children:
+              - type: TextBox
+                name: ciLevel
+                format: number
+          - type: CheckBox
+            name: collinearity
+          - type: CheckBox
+            name: partCorrelations
+          - type: CheckBox
+            name: vovkSellke
+      - type: CheckBox
+        name: bootstrap
+        children:
+          - type: TextBox
+            name: bootstrapSamples
+            format: number
+      - type: CheckBox
+        name: descriptives
+      - type: CheckBox
+        name: emm
+  - type: CollapseBox
+    label: Assumption Checks
+    collapsed: true
+    children:
+      - type: CheckBox
+        name: normality
+      - type: CheckBox
+        name: heteroscedasticity
+      - type: CheckBox
+        name: collinearityDiagnostics
+      - type: CheckBox
+        name: casewise
+        children:
+          - type: TextBox
+            name: casewiseCutoff
+            format: number
+  - type: CollapseBox
+    label: Plots
+    collapsed: true
+    children:
+      - type: CheckBox
+        name: qqPlot
+      - type: CheckBox
+        name: residualPlot
+      - type: CheckBox
+        name: histPlot
+      - type: CheckBox
+        name: partialPlot
+  - type: CollapseBox
+    label: Report and Save
+    collapsed: true
+    children:
+      - type: CheckBox
+        name: apaReport
+      - type: Output
+        name: residsOV
+      - type: Output
+        name: predictOV
+      - type: Output
+        name: cooksOV
 ...

@@ -7,10 +7,28 @@ enhancedGeneralizedLinearModelOptions <- if (requireNamespace("jmvcore", quietly
     public = list(
         initialize = function(
             dependent = NULL,
-            covariates = NULL,
-            factors = NULL,
+            covariates = list(),
+            factors = list(),
+            offset = NULL,
+            trials = NULL,
+            family = "gaussian",
+            link = "default",
+            modelTerms = "",
             modelFit = TRUE,
+            goodnessOfFit = TRUE,
+            omnibus = TRUE,
+            coefficients = TRUE,
+            exponentiate = FALSE,
+            ci = TRUE,
+            ciLevel = 95,
+            collinearity = FALSE,
+            vovkSellke = FALSE,
+            descriptives = FALSE,
+            emm = FALSE,
+            casewise = FALSE,
+            casewiseCutoff = 3,
             diagnostics = TRUE,
+            effectPlot = FALSE,
             apaReport = TRUE, ...) {
 
             super$initialize(
@@ -21,14 +39,22 @@ enhancedGeneralizedLinearModelOptions <- if (requireNamespace("jmvcore", quietly
 
             private$..dependent <- jmvcore::OptionVariable$new(
                 "dependent",
-                dependent)
+                dependent,
+                suggested=list(
+                    "continuous",
+                    "nominal",
+                    "ordinal"),
+                permitted=list(
+                    "numeric",
+                    "factor"))
             private$..covariates <- jmvcore::OptionVariables$new(
                 "covariates",
                 covariates,
                 suggested=list(
                     "continuous"),
                 permitted=list(
-                    "numeric"))
+                    "numeric"),
+                default=list())
             private$..factors <- jmvcore::OptionVariables$new(
                 "factors",
                 factors,
@@ -36,41 +62,207 @@ enhancedGeneralizedLinearModelOptions <- if (requireNamespace("jmvcore", quietly
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=list())
+            private$..offset <- jmvcore::OptionVariable$new(
+                "offset",
+                offset,
+                suggested=list(
+                    "continuous"),
+                permitted=list(
+                    "numeric"),
+                default=NULL)
+            private$..trials <- jmvcore::OptionVariable$new(
+                "trials",
+                trials,
+                suggested=list(
+                    "continuous"),
+                permitted=list(
+                    "numeric"),
+                default=NULL)
+            private$..family <- jmvcore::OptionList$new(
+                "family",
+                family,
+                options=list(
+                    "gaussian",
+                    "binomial",
+                    "poisson",
+                    "negbin",
+                    "gamma",
+                    "inverseGaussian"),
+                default="gaussian")
+            private$..link <- jmvcore::OptionList$new(
+                "link",
+                link,
+                options=list(
+                    "default",
+                    "identity",
+                    "log",
+                    "logit",
+                    "probit",
+                    "cloglog",
+                    "inverse",
+                    "sqrt",
+                    "inverseSquared"),
+                default="default")
+            private$..modelTerms <- jmvcore::OptionString$new(
+                "modelTerms",
+                modelTerms,
+                default="")
             private$..modelFit <- jmvcore::OptionBool$new(
                 "modelFit",
                 modelFit,
                 default=TRUE)
+            private$..goodnessOfFit <- jmvcore::OptionBool$new(
+                "goodnessOfFit",
+                goodnessOfFit,
+                default=TRUE)
+            private$..omnibus <- jmvcore::OptionBool$new(
+                "omnibus",
+                omnibus,
+                default=TRUE)
+            private$..coefficients <- jmvcore::OptionBool$new(
+                "coefficients",
+                coefficients,
+                default=TRUE)
+            private$..exponentiate <- jmvcore::OptionBool$new(
+                "exponentiate",
+                exponentiate,
+                default=FALSE)
+            private$..ci <- jmvcore::OptionBool$new(
+                "ci",
+                ci,
+                default=TRUE)
+            private$..ciLevel <- jmvcore::OptionNumber$new(
+                "ciLevel",
+                ciLevel,
+                default=95,
+                min=50,
+                max=99.9)
+            private$..collinearity <- jmvcore::OptionBool$new(
+                "collinearity",
+                collinearity,
+                default=FALSE)
+            private$..vovkSellke <- jmvcore::OptionBool$new(
+                "vovkSellke",
+                vovkSellke,
+                default=FALSE)
+            private$..descriptives <- jmvcore::OptionBool$new(
+                "descriptives",
+                descriptives,
+                default=FALSE)
+            private$..emm <- jmvcore::OptionBool$new(
+                "emm",
+                emm,
+                default=FALSE)
+            private$..casewise <- jmvcore::OptionBool$new(
+                "casewise",
+                casewise,
+                default=FALSE)
+            private$..casewiseCutoff <- jmvcore::OptionNumber$new(
+                "casewiseCutoff",
+                casewiseCutoff,
+                default=3,
+                min=1,
+                max=10)
             private$..diagnostics <- jmvcore::OptionBool$new(
                 "diagnostics",
                 diagnostics,
                 default=TRUE)
+            private$..effectPlot <- jmvcore::OptionBool$new(
+                "effectPlot",
+                effectPlot,
+                default=FALSE)
             private$..apaReport <- jmvcore::OptionBool$new(
                 "apaReport",
                 apaReport,
                 default=TRUE)
+            private$..residsOV <- jmvcore::OptionOutput$new(
+                "residsOV")
+            private$..predictOV <- jmvcore::OptionOutput$new(
+                "predictOV")
 
             self$.addOption(private$..dependent)
             self$.addOption(private$..covariates)
             self$.addOption(private$..factors)
+            self$.addOption(private$..offset)
+            self$.addOption(private$..trials)
+            self$.addOption(private$..family)
+            self$.addOption(private$..link)
+            self$.addOption(private$..modelTerms)
             self$.addOption(private$..modelFit)
+            self$.addOption(private$..goodnessOfFit)
+            self$.addOption(private$..omnibus)
+            self$.addOption(private$..coefficients)
+            self$.addOption(private$..exponentiate)
+            self$.addOption(private$..ci)
+            self$.addOption(private$..ciLevel)
+            self$.addOption(private$..collinearity)
+            self$.addOption(private$..vovkSellke)
+            self$.addOption(private$..descriptives)
+            self$.addOption(private$..emm)
+            self$.addOption(private$..casewise)
+            self$.addOption(private$..casewiseCutoff)
             self$.addOption(private$..diagnostics)
+            self$.addOption(private$..effectPlot)
             self$.addOption(private$..apaReport)
+            self$.addOption(private$..residsOV)
+            self$.addOption(private$..predictOV)
         }),
     active = list(
         dependent = function() private$..dependent$value,
         covariates = function() private$..covariates$value,
         factors = function() private$..factors$value,
+        offset = function() private$..offset$value,
+        trials = function() private$..trials$value,
+        family = function() private$..family$value,
+        link = function() private$..link$value,
+        modelTerms = function() private$..modelTerms$value,
         modelFit = function() private$..modelFit$value,
+        goodnessOfFit = function() private$..goodnessOfFit$value,
+        omnibus = function() private$..omnibus$value,
+        coefficients = function() private$..coefficients$value,
+        exponentiate = function() private$..exponentiate$value,
+        ci = function() private$..ci$value,
+        ciLevel = function() private$..ciLevel$value,
+        collinearity = function() private$..collinearity$value,
+        vovkSellke = function() private$..vovkSellke$value,
+        descriptives = function() private$..descriptives$value,
+        emm = function() private$..emm$value,
+        casewise = function() private$..casewise$value,
+        casewiseCutoff = function() private$..casewiseCutoff$value,
         diagnostics = function() private$..diagnostics$value,
-        apaReport = function() private$..apaReport$value),
+        effectPlot = function() private$..effectPlot$value,
+        apaReport = function() private$..apaReport$value,
+        residsOV = function() private$..residsOV$value,
+        predictOV = function() private$..predictOV$value),
     private = list(
         ..dependent = NA,
         ..covariates = NA,
         ..factors = NA,
+        ..offset = NA,
+        ..trials = NA,
+        ..family = NA,
+        ..link = NA,
+        ..modelTerms = NA,
         ..modelFit = NA,
+        ..goodnessOfFit = NA,
+        ..omnibus = NA,
+        ..coefficients = NA,
+        ..exponentiate = NA,
+        ..ci = NA,
+        ..ciLevel = NA,
+        ..collinearity = NA,
+        ..vovkSellke = NA,
+        ..descriptives = NA,
+        ..emm = NA,
+        ..casewise = NA,
+        ..casewiseCutoff = NA,
         ..diagnostics = NA,
-        ..apaReport = NA)
+        ..effectPlot = NA,
+        ..apaReport = NA,
+        ..residsOV = NA,
+        ..predictOV = NA)
 )
 
 enhancedGeneralizedLinearModelResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
@@ -78,6 +270,20 @@ enhancedGeneralizedLinearModelResults <- if (requireNamespace("jmvcore", quietly
     inherit = jmvcore::Group,
     active = list(
         status = function() private$.items[["status"]],
+        modelSummary = function() private$.items[["modelSummary"]],
+        fitSection = function() private$.items[["fitSection"]],
+        omnibusSection = function() private$.items[["omnibusSection"]],
+        coefs = function() private$.items[["coefs"]],
+        descriptivesSection = function() private$.items[["descriptivesSection"]],
+        emmSection = function() private$.items[["emmSection"]],
+        assumptions = function() private$.items[["assumptions"]],
+        residualPlot = function() private$.items[["residualPlot"]],
+        qqPlot = function() private$.items[["qqPlot"]],
+        effectPlot = function() private$.items[["effectPlot"]],
+        residsOV = function() private$.items[["residsOV"]],
+        predictOV = function() private$.items[["predictOV"]],
+        apa = function() private$.items[["apa"]],
+        reproducibility = function() private$.items[["reproducibility"]],
         about = function() private$.items[["about"]]),
     private = list(),
     public=list(
@@ -89,7 +295,141 @@ enhancedGeneralizedLinearModelResults <- if (requireNamespace("jmvcore", quietly
             self$add(jmvcore::Html$new(
                 options=options,
                 name="status",
-                title="Implementation Status"))
+                title="Notes"))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="modelSummary",
+                            title="Model Summary")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="fitSection",
+                            title="Goodness of Fit")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="omnibusSection",
+                            title="Tests of Model Terms")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="coefs",
+                            title="Coefficients")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="descriptivesSection",
+                            title="Descriptive Statistics")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="emmSection",
+                            title="Estimated Marginal Means")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="assumptions",
+                            title="Diagnostics")}))$new(options=options))
+            self$add(jmvcore::Image$new(
+                options=options,
+                name="residualPlot",
+                title="Residuals vs Predicted",
+                visible="(diagnostics)",
+                width=520,
+                height=420,
+                renderFun=".residualPlot"))
+            self$add(jmvcore::Image$new(
+                options=options,
+                name="qqPlot",
+                title="Q-Q Plot of Residuals",
+                visible="(diagnostics)",
+                width=520,
+                height=420,
+                renderFun=".qqPlot"))
+            self$add(jmvcore::Image$new(
+                options=options,
+                name="effectPlot",
+                title="Predicted Values",
+                visible="(effectPlot)",
+                width=640,
+                height=480,
+                renderFun=".effectPlot"))
+            self$add(jmvcore::Output$new(
+                options=options,
+                name="residsOV",
+                title="Residuals",
+                varTitle="Residuals",
+                varDescription="From JASP Enhanced Generalized Linear Model",
+                measureType="continuous",
+                clearWith=list(
+                    "dependent",
+                    "covariates",
+                    "factors",
+                    "offset",
+                    "trials",
+                    "family",
+                    "link",
+                    "modelTerms")))
+            self$add(jmvcore::Output$new(
+                options=options,
+                name="predictOV",
+                title="Predicted values",
+                varTitle="Predicted values",
+                varDescription="From JASP Enhanced Generalized Linear Model",
+                measureType="continuous",
+                clearWith=list(
+                    "dependent",
+                    "covariates",
+                    "factors",
+                    "offset",
+                    "trials",
+                    "family",
+                    "link",
+                    "modelTerms")))
+            self$add(jmvcore::Html$new(
+                options=options,
+                name="apa",
+                title="APA Reporting"))
+            self$add(jmvcore::Html$new(
+                options=options,
+                name="reproducibility",
+                title="Reproducibility"))
             self$add(jmvcore::Html$new(
                 options=options,
                 name="about",
@@ -103,7 +443,7 @@ enhancedGeneralizedLinearModelBase <- if (requireNamespace("jmvcore", quietly=TR
             super$initialize(
                 package = "jaspEnhancedRegression",
                 name = "enhancedGeneralizedLinearModel",
-                version = c(0,1,0),
+                version = c(0,2,1),
                 options = options,
                 results = enhancedGeneralizedLinearModelResults$new(options=options),
                 data = data,
@@ -113,22 +453,48 @@ enhancedGeneralizedLinearModelBase <- if (requireNamespace("jmvcore", quietly=TR
                 pause = NULL,
                 completeWhenFilled = FALSE,
                 requiresMissings = FALSE,
-                weightsSupport = 'auto')
+                weightsSupport = 'none')
         }))
 
 #' JASP Enhanced Generalized Linear Model
 #'
-#' jamovi-native shell for the JASP generalized linear model analysis.
+#' Generalized linear models for counts, proportions, skewed and normal 
+#' outcomes.
 #' @param data .
 #' @param dependent .
 #' @param covariates .
 #' @param factors .
+#' @param offset .
+#' @param trials .
+#' @param family .
+#' @param link .
+#' @param modelTerms .
 #' @param modelFit .
+#' @param goodnessOfFit .
+#' @param omnibus .
+#' @param coefficients .
+#' @param exponentiate .
+#' @param ci .
+#' @param ciLevel .
+#' @param collinearity .
+#' @param vovkSellke .
+#' @param descriptives .
+#' @param emm .
+#' @param casewise .
+#' @param casewiseCutoff .
 #' @param diagnostics .
+#' @param effectPlot .
 #' @param apaReport .
 #' @return A results object containing:
 #' \tabular{llllll}{
 #'   \code{results$status} \tab \tab \tab \tab \tab a html \cr
+#'   \code{results$residualPlot} \tab \tab \tab \tab \tab an image \cr
+#'   \code{results$qqPlot} \tab \tab \tab \tab \tab an image \cr
+#'   \code{results$effectPlot} \tab \tab \tab \tab \tab an image \cr
+#'   \code{results$residsOV} \tab \tab \tab \tab \tab an output \cr
+#'   \code{results$predictOV} \tab \tab \tab \tab \tab an output \cr
+#'   \code{results$apa} \tab \tab \tab \tab \tab a html \cr
+#'   \code{results$reproducibility} \tab \tab \tab \tab \tab a html \cr
 #'   \code{results$about} \tab \tab \tab \tab \tab a html \cr
 #' }
 #'
@@ -136,10 +502,28 @@ enhancedGeneralizedLinearModelBase <- if (requireNamespace("jmvcore", quietly=TR
 enhancedGeneralizedLinearModel <- function(
     data,
     dependent,
-    covariates,
-    factors,
+    covariates = list(),
+    factors = list(),
+    offset = NULL,
+    trials = NULL,
+    family = "gaussian",
+    link = "default",
+    modelTerms = "",
     modelFit = TRUE,
+    goodnessOfFit = TRUE,
+    omnibus = TRUE,
+    coefficients = TRUE,
+    exponentiate = FALSE,
+    ci = TRUE,
+    ciLevel = 95,
+    collinearity = FALSE,
+    vovkSellke = FALSE,
+    descriptives = FALSE,
+    emm = FALSE,
+    casewise = FALSE,
+    casewiseCutoff = 3,
     diagnostics = TRUE,
+    effectPlot = FALSE,
     apaReport = TRUE) {
 
     if ( ! requireNamespace("jmvcore", quietly=TRUE))
@@ -148,12 +532,16 @@ enhancedGeneralizedLinearModel <- function(
     if ( ! missing(dependent)) dependent <- jmvcore::resolveQuo(jmvcore::enquo(dependent))
     if ( ! missing(covariates)) covariates <- jmvcore::resolveQuo(jmvcore::enquo(covariates))
     if ( ! missing(factors)) factors <- jmvcore::resolveQuo(jmvcore::enquo(factors))
+    if ( ! missing(offset)) offset <- jmvcore::resolveQuo(jmvcore::enquo(offset))
+    if ( ! missing(trials)) trials <- jmvcore::resolveQuo(jmvcore::enquo(trials))
     if (missing(data))
         data <- jmvcore::marshalData(
             parent.frame(),
             `if`( ! missing(dependent), dependent, NULL),
             `if`( ! missing(covariates), covariates, NULL),
-            `if`( ! missing(factors), factors, NULL))
+            `if`( ! missing(factors), factors, NULL),
+            `if`( ! missing(offset), offset, NULL),
+            `if`( ! missing(trials), trials, NULL))
 
     for (v in factors) if (v %in% names(data)) data[[v]] <- as.factor(data[[v]])
 
@@ -161,8 +549,26 @@ enhancedGeneralizedLinearModel <- function(
         dependent = dependent,
         covariates = covariates,
         factors = factors,
+        offset = offset,
+        trials = trials,
+        family = family,
+        link = link,
+        modelTerms = modelTerms,
         modelFit = modelFit,
+        goodnessOfFit = goodnessOfFit,
+        omnibus = omnibus,
+        coefficients = coefficients,
+        exponentiate = exponentiate,
+        ci = ci,
+        ciLevel = ciLevel,
+        collinearity = collinearity,
+        vovkSellke = vovkSellke,
+        descriptives = descriptives,
+        emm = emm,
+        casewise = casewise,
+        casewiseCutoff = casewiseCutoff,
         diagnostics = diagnostics,
+        effectPlot = effectPlot,
         apaReport = apaReport)
 
     analysis <- enhancedGeneralizedLinearModelClass$new(

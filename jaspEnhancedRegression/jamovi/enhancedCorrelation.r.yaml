@@ -3,6 +3,25 @@ name: enhancedCorrelation
 title: JASP Enhanced Correlation
 jrs: '1.1'
 items:
-    - { name: status, title: Implementation Status, type: Html }
+    - { name: status, title: Notes, type: Html }
+    - { name: correlations, title: 'Correlations', type: Group, items: [] }
+    - { name: descriptivesSection, title: 'Descriptive Statistics', type: Group, items: [] }
+    - { name: assumptions, title: 'Assumption Checks', type: Group, items: [] }
+    - name: plots
+      title: Scatter Plot Matrix
+      type: Image
+      visible: (plots)
+      width: 640
+      height: 640
+      renderFun: .plots
+    - name: heatmap
+      title: Heatmap
+      type: Image
+      visible: (heatmap)
+      width: 560
+      height: 480
+      renderFun: .heatmap
+    - { name: apa, title: APA Reporting, type: Html }
+    - { name: reproducibility, title: Reproducibility, type: Html }
     - { name: about, title: About and Citation, type: Html }
 ...

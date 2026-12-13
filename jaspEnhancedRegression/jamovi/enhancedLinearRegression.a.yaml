@@ -3,16 +3,45 @@ name: enhancedLinearRegression
 title: JASP Enhanced Linear Regression
 menuGroup: JASP Enhanced Regression
 menuTitle: Linear Regression
-version: '0.1.0'
+version: '0.2.1'
 jas: '1.2'
 description:
-    main: jamovi-native shell for the JASP linear regression analysis.
+    main: 'Linear regression with hierarchical and stepwise models, assumption checks and plots.'
 options:
     - { name: data, type: Data }
-    - { name: dependent, title: Dependent Variable, type: Variable, suggested: [continuous], permitted: [numeric] }
-    - { name: covariates, title: Covariates, type: Variables, suggested: [continuous], permitted: [numeric] }
-    - { name: factors, title: Factors, type: Variables, suggested: [nominal, ordinal], permitted: [factor] }
-    - { name: modelFit, title: Model fit, type: Bool, default: true }
-    - { name: diagnostics, title: Diagnostics, type: Bool, default: true }
-    - { name: apaReport, title: APA reporting, type: Bool, default: true }
+    - { name: dependent, title: 'Dependent Variable', type: Variable, suggested: [continuous], permitted: [numeric] }
+    - { name: covariates, title: 'Covariates', type: Variables, suggested: [continuous], permitted: [numeric], default: [] }
+    - { name: factors, title: 'Factors', type: Variables, suggested: [nominal, ordinal], permitted: [factor], default: [] }
+    - { name: wlsWeights, title: 'WLS Weights', type: Variable, suggested: [continuous], permitted: [numeric], default: null }
+    - { name: method, title: 'Method', type: List, options: [{ name: enter, title: 'Enter' }, { name: backward, title: 'Backward' }, { name: forward, title: 'Forward' }, { name: stepwise, title: 'Stepwise' }], default: enter }
+    - { name: modelTerms, title: 'Model terms', type: String, default: '' }
+    - { name: modelFit, title: 'Model summary', type: Bool, default: true }
+    - { name: rChange, title: 'R² change', type: Bool, default: true }
+    - { name: infoCriteria, title: 'AIC and BIC', type: Bool, default: false }
+    - { name: durbinWatson, title: 'Durbin-Watson', type: Bool, default: false }
+    - { name: anovaTable, title: 'ANOVA table', type: Bool, default: true }
+    - { name: coefficients, title: 'Coefficients', type: Bool, default: true }
+    - { name: standardized, title: 'Standardised estimates (β)', type: Bool, default: true }
+    - { name: ci, title: 'Confidence intervals', type: Bool, default: true }
+    - { name: ciLevel, title: 'Level (%)', type: Number, default: 95, min: 50, max: 99.9 }
+    - { name: collinearity, title: 'Tolerance and VIF', type: Bool, default: false }
+    - { name: partCorrelations, title: 'Part and partial correlations', type: Bool, default: false }
+    - { name: vovkSellke, title: 'Vovk-Sellke maximum p-ratio', type: Bool, default: false }
+    - { name: bootstrap, title: 'Bootstrap coefficients', type: Bool, default: false }
+    - { name: bootstrapSamples, title: 'Samples', type: Integer, default: 1000, min: 100, max: 10000 }
+    - { name: descriptives, title: 'Descriptive statistics', type: Bool, default: false }
+    - { name: emm, title: 'Estimated marginal means of factors', type: Bool, default: false }
+    - { name: normality, title: 'Normality of residuals (Shapiro-Wilk)', type: Bool, default: false }
+    - { name: heteroscedasticity, title: 'Equal variance (Breusch-Pagan)', type: Bool, default: false }
+    - { name: collinearityDiagnostics, title: 'Collinearity diagnostics', type: Bool, default: false }
+    - { name: casewise, title: 'Casewise diagnostics', type: Bool, default: false }
+    - { name: casewiseCutoff, title: 'Standardised residual beyond', type: Number, default: 3, min: 1, max: 10 }
+    - { name: qqPlot, title: 'Q-Q plot of residuals', type: Bool, default: false }
+    - { name: residualPlot, title: 'Residuals vs predicted', type: Bool, default: false }
+    - { name: histPlot, title: 'Histogram of residuals', type: Bool, default: false }
+    - { name: partialPlot, title: 'Partial regression plots', type: Bool, default: false }
+    - { name: apaReport, title: 'APA reporting', type: Bool, default: true }
+    - { name: residsOV, title: 'Residuals', type: Output }
+    - { name: predictOV, title: 'Predicted values', type: Output }
+    - { name: cooksOV, title: 'Cook''s distance', type: Output }
 ...

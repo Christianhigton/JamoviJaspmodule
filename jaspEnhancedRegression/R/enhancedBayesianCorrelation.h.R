@@ -7,8 +7,18 @@ enhancedBayesianCorrelationOptions <- if (requireNamespace("jmvcore", quietly=TR
     public = list(
         initialize = function(
             variables = NULL,
-            prior = TRUE,
+            pearson = TRUE,
+            kendall = FALSE,
+            alternative = "twoSided",
+            bfType = "bf10",
+            priorWidth = 1,
+            missing = "pairwise",
             posterior = TRUE,
+            ciLevel = 95,
+            n = TRUE,
+            descriptives = FALSE,
+            posteriorPlot = FALSE,
+            prior = FALSE,
             apaReport = TRUE, ...) {
 
             super$initialize(
@@ -21,36 +31,122 @@ enhancedBayesianCorrelationOptions <- if (requireNamespace("jmvcore", quietly=TR
                 "variables",
                 variables,
                 suggested=list(
-                    "continuous"),
+                    "continuous",
+                    "ordinal"),
                 permitted=list(
                     "numeric"))
-            private$..prior <- jmvcore::OptionBool$new(
-                "prior",
-                prior,
+            private$..pearson <- jmvcore::OptionBool$new(
+                "pearson",
+                pearson,
                 default=TRUE)
+            private$..kendall <- jmvcore::OptionBool$new(
+                "kendall",
+                kendall,
+                default=FALSE)
+            private$..alternative <- jmvcore::OptionList$new(
+                "alternative",
+                alternative,
+                options=list(
+                    "twoSided",
+                    "greater",
+                    "less"),
+                default="twoSided")
+            private$..bfType <- jmvcore::OptionList$new(
+                "bfType",
+                bfType,
+                options=list(
+                    "bf10",
+                    "bf01",
+                    "logbf10"),
+                default="bf10")
+            private$..priorWidth <- jmvcore::OptionNumber$new(
+                "priorWidth",
+                priorWidth,
+                default=1,
+                min=0.01,
+                max=2)
+            private$..missing <- jmvcore::OptionList$new(
+                "missing",
+                missing,
+                options=list(
+                    "pairwise",
+                    "listwise"),
+                default="pairwise")
             private$..posterior <- jmvcore::OptionBool$new(
                 "posterior",
                 posterior,
                 default=TRUE)
+            private$..ciLevel <- jmvcore::OptionNumber$new(
+                "ciLevel",
+                ciLevel,
+                default=95,
+                min=50,
+                max=99.9)
+            private$..n <- jmvcore::OptionBool$new(
+                "n",
+                n,
+                default=TRUE)
+            private$..descriptives <- jmvcore::OptionBool$new(
+                "descriptives",
+                descriptives,
+                default=FALSE)
+            private$..posteriorPlot <- jmvcore::OptionBool$new(
+                "posteriorPlot",
+                posteriorPlot,
+                default=FALSE)
+            private$..prior <- jmvcore::OptionBool$new(
+                "prior",
+                prior,
+                default=FALSE)
             private$..apaReport <- jmvcore::OptionBool$new(
                 "apaReport",
                 apaReport,
                 default=TRUE)
 
             self$.addOption(private$..variables)
-            self$.addOption(private$..prior)
+            self$.addOption(private$..pearson)
+            self$.addOption(private$..kendall)
+            self$.addOption(private$..alternative)
+            self$.addOption(private$..bfType)
+            self$.addOption(private$..priorWidth)
+            self$.addOption(private$..missing)
             self$.addOption(private$..posterior)
+            self$.addOption(private$..ciLevel)
+            self$.addOption(private$..n)
+            self$.addOption(private$..descriptives)
+            self$.addOption(private$..posteriorPlot)
+            self$.addOption(private$..prior)
             self$.addOption(private$..apaReport)
         }),
     active = list(
         variables = function() private$..variables$value,
-        prior = function() private$..prior$value,
+        pearson = function() private$..pearson$value,
+        kendall = function() private$..kendall$value,
+        alternative = function() private$..alternative$value,
+        bfType = function() private$..bfType$value,
+        priorWidth = function() private$..priorWidth$value,
+        missing = function() private$..missing$value,
         posterior = function() private$..posterior$value,
+        ciLevel = function() private$..ciLevel$value,
+        n = function() private$..n$value,
+        descriptives = function() private$..descriptives$value,
+        posteriorPlot = function() private$..posteriorPlot$value,
+        prior = function() private$..prior$value,
         apaReport = function() private$..apaReport$value),
     private = list(
         ..variables = NA,
-        ..prior = NA,
+        ..pearson = NA,
+        ..kendall = NA,
+        ..alternative = NA,
+        ..bfType = NA,
+        ..priorWidth = NA,
+        ..missing = NA,
         ..posterior = NA,
+        ..ciLevel = NA,
+        ..n = NA,
+        ..descriptives = NA,
+        ..posteriorPlot = NA,
+        ..prior = NA,
         ..apaReport = NA)
 )
 
@@ -59,6 +155,12 @@ enhancedBayesianCorrelationResults <- if (requireNamespace("jmvcore", quietly=TR
     inherit = jmvcore::Group,
     active = list(
         status = function() private$.items[["status"]],
+        correlations = function() private$.items[["correlations"]],
+        descriptivesSection = function() private$.items[["descriptivesSection"]],
+        posteriorPlot = function() private$.items[["posteriorPlot"]],
+        robustnessPlot = function() private$.items[["robustnessPlot"]],
+        apa = function() private$.items[["apa"]],
+        reproducibility = function() private$.items[["reproducibility"]],
         about = function() private$.items[["about"]]),
     private = list(),
     public=list(
@@ -70,7 +172,51 @@ enhancedBayesianCorrelationResults <- if (requireNamespace("jmvcore", quietly=TR
             self$add(jmvcore::Html$new(
                 options=options,
                 name="status",
-                title="Implementation Status"))
+                title="Notes"))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="correlations",
+                            title="Bayesian Correlations")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="descriptivesSection",
+                            title="Descriptive Statistics")}))$new(options=options))
+            self$add(jmvcore::Image$new(
+                options=options,
+                name="posteriorPlot",
+                title="Prior and Posterior",
+                visible="(posteriorPlot)",
+                width=680,
+                height=480,
+                renderFun=".posteriorPlot"))
+            self$add(jmvcore::Image$new(
+                options=options,
+                name="robustnessPlot",
+                title="Bayes Factor Robustness Check",
+                visible="(prior)",
+                width=680,
+                height=480,
+                renderFun=".robustnessPlot"))
+            self$add(jmvcore::Html$new(
+                options=options,
+                name="apa",
+                title="APA Reporting"))
+            self$add(jmvcore::Html$new(
+                options=options,
+                name="reproducibility",
+                title="Reproducibility"))
             self$add(jmvcore::Html$new(
                 options=options,
                 name="about",
@@ -84,7 +230,7 @@ enhancedBayesianCorrelationBase <- if (requireNamespace("jmvcore", quietly=TRUE)
             super$initialize(
                 package = "jaspEnhancedRegression",
                 name = "enhancedBayesianCorrelation",
-                version = c(0,1,0),
+                version = c(0,2,1),
                 options = options,
                 results = enhancedBayesianCorrelationResults$new(options=options),
                 data = data,
@@ -99,15 +245,30 @@ enhancedBayesianCorrelationBase <- if (requireNamespace("jmvcore", quietly=TRUE)
 
 #' JASP Enhanced Bayesian Correlation
 #'
-#' jamovi-native shell for the JASP Bayesian correlation analysis.
+#' Bayes factors and posterior distributions for Pearson and Kendall 
+#' correlations.
 #' @param data .
 #' @param variables .
-#' @param prior .
+#' @param pearson .
+#' @param kendall .
+#' @param alternative .
+#' @param bfType .
+#' @param priorWidth .
+#' @param missing .
 #' @param posterior .
+#' @param ciLevel .
+#' @param n .
+#' @param descriptives .
+#' @param posteriorPlot .
+#' @param prior .
 #' @param apaReport .
 #' @return A results object containing:
 #' \tabular{llllll}{
 #'   \code{results$status} \tab \tab \tab \tab \tab a html \cr
+#'   \code{results$posteriorPlot} \tab \tab \tab \tab \tab an image \cr
+#'   \code{results$robustnessPlot} \tab \tab \tab \tab \tab an image \cr
+#'   \code{results$apa} \tab \tab \tab \tab \tab a html \cr
+#'   \code{results$reproducibility} \tab \tab \tab \tab \tab a html \cr
 #'   \code{results$about} \tab \tab \tab \tab \tab a html \cr
 #' }
 #'
@@ -115,8 +276,18 @@ enhancedBayesianCorrelationBase <- if (requireNamespace("jmvcore", quietly=TRUE)
 enhancedBayesianCorrelation <- function(
     data,
     variables,
-    prior = TRUE,
+    pearson = TRUE,
+    kendall = FALSE,
+    alternative = "twoSided",
+    bfType = "bf10",
+    priorWidth = 1,
+    missing = "pairwise",
     posterior = TRUE,
+    ciLevel = 95,
+    n = TRUE,
+    descriptives = FALSE,
+    posteriorPlot = FALSE,
+    prior = FALSE,
     apaReport = TRUE) {
 
     if ( ! requireNamespace("jmvcore", quietly=TRUE))
@@ -131,8 +302,18 @@ enhancedBayesianCorrelation <- function(
 
     options <- enhancedBayesianCorrelationOptions$new(
         variables = variables,
-        prior = prior,
+        pearson = pearson,
+        kendall = kendall,
+        alternative = alternative,
+        bfType = bfType,
+        priorWidth = priorWidth,
+        missing = missing,
         posterior = posterior,
+        ciLevel = ciLevel,
+        n = n,
+        descriptives = descriptives,
+        posteriorPlot = posteriorPlot,
+        prior = prior,
         apaReport = apaReport)
 
     analysis <- enhancedBayesianCorrelationClass$new(

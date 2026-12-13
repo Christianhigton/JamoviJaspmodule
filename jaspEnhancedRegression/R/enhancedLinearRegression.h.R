@@ -7,10 +7,36 @@ enhancedLinearRegressionOptions <- if (requireNamespace("jmvcore", quietly=TRUE)
     public = list(
         initialize = function(
             dependent = NULL,
-            covariates = NULL,
-            factors = NULL,
+            covariates = list(),
+            factors = list(),
+            wlsWeights = NULL,
+            method = "enter",
+            modelTerms = "",
             modelFit = TRUE,
-            diagnostics = TRUE,
+            rChange = TRUE,
+            infoCriteria = FALSE,
+            durbinWatson = FALSE,
+            anovaTable = TRUE,
+            coefficients = TRUE,
+            standardized = TRUE,
+            ci = TRUE,
+            ciLevel = 95,
+            collinearity = FALSE,
+            partCorrelations = FALSE,
+            vovkSellke = FALSE,
+            bootstrap = FALSE,
+            bootstrapSamples = 1000,
+            descriptives = FALSE,
+            emm = FALSE,
+            normality = FALSE,
+            heteroscedasticity = FALSE,
+            collinearityDiagnostics = FALSE,
+            casewise = FALSE,
+            casewiseCutoff = 3,
+            qqPlot = FALSE,
+            residualPlot = FALSE,
+            histPlot = FALSE,
+            partialPlot = FALSE,
             apaReport = TRUE, ...) {
 
             super$initialize(
@@ -32,7 +58,8 @@ enhancedLinearRegressionOptions <- if (requireNamespace("jmvcore", quietly=TRUE)
                 suggested=list(
                     "continuous"),
                 permitted=list(
-                    "numeric"))
+                    "numeric"),
+                default=list())
             private$..factors <- jmvcore::OptionVariables$new(
                 "factors",
                 factors,
@@ -40,41 +67,254 @@ enhancedLinearRegressionOptions <- if (requireNamespace("jmvcore", quietly=TRUE)
                     "nominal",
                     "ordinal"),
                 permitted=list(
-                    "factor"))
+                    "factor"),
+                default=list())
+            private$..wlsWeights <- jmvcore::OptionVariable$new(
+                "wlsWeights",
+                wlsWeights,
+                suggested=list(
+                    "continuous"),
+                permitted=list(
+                    "numeric"),
+                default=NULL)
+            private$..method <- jmvcore::OptionList$new(
+                "method",
+                method,
+                options=list(
+                    "enter",
+                    "backward",
+                    "forward",
+                    "stepwise"),
+                default="enter")
+            private$..modelTerms <- jmvcore::OptionString$new(
+                "modelTerms",
+                modelTerms,
+                default="")
             private$..modelFit <- jmvcore::OptionBool$new(
                 "modelFit",
                 modelFit,
                 default=TRUE)
-            private$..diagnostics <- jmvcore::OptionBool$new(
-                "diagnostics",
-                diagnostics,
+            private$..rChange <- jmvcore::OptionBool$new(
+                "rChange",
+                rChange,
                 default=TRUE)
+            private$..infoCriteria <- jmvcore::OptionBool$new(
+                "infoCriteria",
+                infoCriteria,
+                default=FALSE)
+            private$..durbinWatson <- jmvcore::OptionBool$new(
+                "durbinWatson",
+                durbinWatson,
+                default=FALSE)
+            private$..anovaTable <- jmvcore::OptionBool$new(
+                "anovaTable",
+                anovaTable,
+                default=TRUE)
+            private$..coefficients <- jmvcore::OptionBool$new(
+                "coefficients",
+                coefficients,
+                default=TRUE)
+            private$..standardized <- jmvcore::OptionBool$new(
+                "standardized",
+                standardized,
+                default=TRUE)
+            private$..ci <- jmvcore::OptionBool$new(
+                "ci",
+                ci,
+                default=TRUE)
+            private$..ciLevel <- jmvcore::OptionNumber$new(
+                "ciLevel",
+                ciLevel,
+                default=95,
+                min=50,
+                max=99.9)
+            private$..collinearity <- jmvcore::OptionBool$new(
+                "collinearity",
+                collinearity,
+                default=FALSE)
+            private$..partCorrelations <- jmvcore::OptionBool$new(
+                "partCorrelations",
+                partCorrelations,
+                default=FALSE)
+            private$..vovkSellke <- jmvcore::OptionBool$new(
+                "vovkSellke",
+                vovkSellke,
+                default=FALSE)
+            private$..bootstrap <- jmvcore::OptionBool$new(
+                "bootstrap",
+                bootstrap,
+                default=FALSE)
+            private$..bootstrapSamples <- jmvcore::OptionInteger$new(
+                "bootstrapSamples",
+                bootstrapSamples,
+                default=1000,
+                min=100,
+                max=10000)
+            private$..descriptives <- jmvcore::OptionBool$new(
+                "descriptives",
+                descriptives,
+                default=FALSE)
+            private$..emm <- jmvcore::OptionBool$new(
+                "emm",
+                emm,
+                default=FALSE)
+            private$..normality <- jmvcore::OptionBool$new(
+                "normality",
+                normality,
+                default=FALSE)
+            private$..heteroscedasticity <- jmvcore::OptionBool$new(
+                "heteroscedasticity",
+                heteroscedasticity,
+                default=FALSE)
+            private$..collinearityDiagnostics <- jmvcore::OptionBool$new(
+                "collinearityDiagnostics",
+                collinearityDiagnostics,
+                default=FALSE)
+            private$..casewise <- jmvcore::OptionBool$new(
+                "casewise",
+                casewise,
+                default=FALSE)
+            private$..casewiseCutoff <- jmvcore::OptionNumber$new(
+                "casewiseCutoff",
+                casewiseCutoff,
+                default=3,
+                min=1,
+                max=10)
+            private$..qqPlot <- jmvcore::OptionBool$new(
+                "qqPlot",
+                qqPlot,
+                default=FALSE)
+            private$..residualPlot <- jmvcore::OptionBool$new(
+                "residualPlot",
+                residualPlot,
+                default=FALSE)
+            private$..histPlot <- jmvcore::OptionBool$new(
+                "histPlot",
+                histPlot,
+                default=FALSE)
+            private$..partialPlot <- jmvcore::OptionBool$new(
+                "partialPlot",
+                partialPlot,
+                default=FALSE)
             private$..apaReport <- jmvcore::OptionBool$new(
                 "apaReport",
                 apaReport,
                 default=TRUE)
+            private$..residsOV <- jmvcore::OptionOutput$new(
+                "residsOV")
+            private$..predictOV <- jmvcore::OptionOutput$new(
+                "predictOV")
+            private$..cooksOV <- jmvcore::OptionOutput$new(
+                "cooksOV")
 
             self$.addOption(private$..dependent)
             self$.addOption(private$..covariates)
             self$.addOption(private$..factors)
+            self$.addOption(private$..wlsWeights)
+            self$.addOption(private$..method)
+            self$.addOption(private$..modelTerms)
             self$.addOption(private$..modelFit)
-            self$.addOption(private$..diagnostics)
+            self$.addOption(private$..rChange)
+            self$.addOption(private$..infoCriteria)
+            self$.addOption(private$..durbinWatson)
+            self$.addOption(private$..anovaTable)
+            self$.addOption(private$..coefficients)
+            self$.addOption(private$..standardized)
+            self$.addOption(private$..ci)
+            self$.addOption(private$..ciLevel)
+            self$.addOption(private$..collinearity)
+            self$.addOption(private$..partCorrelations)
+            self$.addOption(private$..vovkSellke)
+            self$.addOption(private$..bootstrap)
+            self$.addOption(private$..bootstrapSamples)
+            self$.addOption(private$..descriptives)
+            self$.addOption(private$..emm)
+            self$.addOption(private$..normality)
+            self$.addOption(private$..heteroscedasticity)
+            self$.addOption(private$..collinearityDiagnostics)
+            self$.addOption(private$..casewise)
+            self$.addOption(private$..casewiseCutoff)
+            self$.addOption(private$..qqPlot)
+            self$.addOption(private$..residualPlot)
+            self$.addOption(private$..histPlot)
+            self$.addOption(private$..partialPlot)
             self$.addOption(private$..apaReport)
+            self$.addOption(private$..residsOV)
+            self$.addOption(private$..predictOV)
+            self$.addOption(private$..cooksOV)
         }),
     active = list(
         dependent = function() private$..dependent$value,
         covariates = function() private$..covariates$value,
         factors = function() private$..factors$value,
+        wlsWeights = function() private$..wlsWeights$value,
+        method = function() private$..method$value,
+        modelTerms = function() private$..modelTerms$value,
         modelFit = function() private$..modelFit$value,
-        diagnostics = function() private$..diagnostics$value,
-        apaReport = function() private$..apaReport$value),
+        rChange = function() private$..rChange$value,
+        infoCriteria = function() private$..infoCriteria$value,
+        durbinWatson = function() private$..durbinWatson$value,
+        anovaTable = function() private$..anovaTable$value,
+        coefficients = function() private$..coefficients$value,
+        standardized = function() private$..standardized$value,
+        ci = function() private$..ci$value,
+        ciLevel = function() private$..ciLevel$value,
+        collinearity = function() private$..collinearity$value,
+        partCorrelations = function() private$..partCorrelations$value,
+        vovkSellke = function() private$..vovkSellke$value,
+        bootstrap = function() private$..bootstrap$value,
+        bootstrapSamples = function() private$..bootstrapSamples$value,
+        descriptives = function() private$..descriptives$value,
+        emm = function() private$..emm$value,
+        normality = function() private$..normality$value,
+        heteroscedasticity = function() private$..heteroscedasticity$value,
+        collinearityDiagnostics = function() private$..collinearityDiagnostics$value,
+        casewise = function() private$..casewise$value,
+        casewiseCutoff = function() private$..casewiseCutoff$value,
+        qqPlot = function() private$..qqPlot$value,
+        residualPlot = function() private$..residualPlot$value,
+        histPlot = function() private$..histPlot$value,
+        partialPlot = function() private$..partialPlot$value,
+        apaReport = function() private$..apaReport$value,
+        residsOV = function() private$..residsOV$value,
+        predictOV = function() private$..predictOV$value,
+        cooksOV = function() private$..cooksOV$value),
     private = list(
         ..dependent = NA,
         ..covariates = NA,
         ..factors = NA,
+        ..wlsWeights = NA,
+        ..method = NA,
+        ..modelTerms = NA,
         ..modelFit = NA,
-        ..diagnostics = NA,
-        ..apaReport = NA)
+        ..rChange = NA,
+        ..infoCriteria = NA,
+        ..durbinWatson = NA,
+        ..anovaTable = NA,
+        ..coefficients = NA,
+        ..standardized = NA,
+        ..ci = NA,
+        ..ciLevel = NA,
+        ..collinearity = NA,
+        ..partCorrelations = NA,
+        ..vovkSellke = NA,
+        ..bootstrap = NA,
+        ..bootstrapSamples = NA,
+        ..descriptives = NA,
+        ..emm = NA,
+        ..normality = NA,
+        ..heteroscedasticity = NA,
+        ..collinearityDiagnostics = NA,
+        ..casewise = NA,
+        ..casewiseCutoff = NA,
+        ..qqPlot = NA,
+        ..residualPlot = NA,
+        ..histPlot = NA,
+        ..partialPlot = NA,
+        ..apaReport = NA,
+        ..residsOV = NA,
+        ..predictOV = NA,
+        ..cooksOV = NA)
 )
 
 enhancedLinearRegressionResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
@@ -82,6 +322,22 @@ enhancedLinearRegressionResults <- if (requireNamespace("jmvcore", quietly=TRUE)
     inherit = jmvcore::Group,
     active = list(
         status = function() private$.items[["status"]],
+        modelSummary = function() private$.items[["modelSummary"]],
+        anova = function() private$.items[["anova"]],
+        coefs = function() private$.items[["coefs"]],
+        descriptivesSection = function() private$.items[["descriptivesSection"]],
+        emmSection = function() private$.items[["emmSection"]],
+        bootstrapSection = function() private$.items[["bootstrapSection"]],
+        assumptions = function() private$.items[["assumptions"]],
+        qqPlot = function() private$.items[["qqPlot"]],
+        residualPlot = function() private$.items[["residualPlot"]],
+        histPlot = function() private$.items[["histPlot"]],
+        partialPlot = function() private$.items[["partialPlot"]],
+        residsOV = function() private$.items[["residsOV"]],
+        predictOV = function() private$.items[["predictOV"]],
+        cooksOV = function() private$.items[["cooksOV"]],
+        apa = function() private$.items[["apa"]],
+        reproducibility = function() private$.items[["reproducibility"]],
         about = function() private$.items[["about"]]),
     private = list(),
     public=list(
@@ -93,7 +349,159 @@ enhancedLinearRegressionResults <- if (requireNamespace("jmvcore", quietly=TRUE)
             self$add(jmvcore::Html$new(
                 options=options,
                 name="status",
-                title="Implementation Status"))
+                title="Notes"))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="modelSummary",
+                            title="Model Summary")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="anova",
+                            title="ANOVA")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="coefs",
+                            title="Coefficients")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="descriptivesSection",
+                            title="Descriptive Statistics")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="emmSection",
+                            title="Estimated Marginal Means")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="bootstrapSection",
+                            title="Bootstrap")}))$new(options=options))
+            self$add(R6::R6Class(
+                inherit = jmvcore::Group,
+                active = list(),
+                private = list(),
+                public=list(
+                    initialize=function(options) {
+                        super$initialize(
+                            options=options,
+                            name="assumptions",
+                            title="Assumption Checks")}))$new(options=options))
+            self$add(jmvcore::Image$new(
+                options=options,
+                name="qqPlot",
+                title="Q-Q Plot of Residuals",
+                visible="(qqPlot)",
+                width=520,
+                height=420,
+                renderFun=".qqPlot"))
+            self$add(jmvcore::Image$new(
+                options=options,
+                name="residualPlot",
+                title="Residuals vs Predicted",
+                visible="(residualPlot)",
+                width=520,
+                height=420,
+                renderFun=".residualPlot"))
+            self$add(jmvcore::Image$new(
+                options=options,
+                name="histPlot",
+                title="Histogram of Residuals",
+                visible="(histPlot)",
+                width=520,
+                height=420,
+                renderFun=".histPlot"))
+            self$add(jmvcore::Image$new(
+                options=options,
+                name="partialPlot",
+                title="Partial Regression Plots",
+                visible="(partialPlot)",
+                width=640,
+                height=480,
+                renderFun=".partialPlot"))
+            self$add(jmvcore::Output$new(
+                options=options,
+                name="residsOV",
+                title="Residuals",
+                varTitle="Residuals",
+                varDescription="From JASP Enhanced Linear Regression",
+                measureType="continuous",
+                clearWith=list(
+                    "dependent",
+                    "covariates",
+                    "factors",
+                    "wlsWeights",
+                    "method",
+                    "modelTerms")))
+            self$add(jmvcore::Output$new(
+                options=options,
+                name="predictOV",
+                title="Predicted values",
+                varTitle="Predicted values",
+                varDescription="From JASP Enhanced Linear Regression",
+                measureType="continuous",
+                clearWith=list(
+                    "dependent",
+                    "covariates",
+                    "factors",
+                    "wlsWeights",
+                    "method",
+                    "modelTerms")))
+            self$add(jmvcore::Output$new(
+                options=options,
+                name="cooksOV",
+                title="Cook's distance",
+                varTitle="Cook's distance",
+                varDescription="From JASP Enhanced Linear Regression",
+                measureType="continuous",
+                clearWith=list(
+                    "dependent",
+                    "covariates",
+                    "factors",
+                    "wlsWeights",
+                    "method",
+                    "modelTerms")))
+            self$add(jmvcore::Html$new(
+                options=options,
+                name="apa",
+                title="APA Reporting"))
+            self$add(jmvcore::Html$new(
+                options=options,
+                name="reproducibility",
+                title="Reproducibility"))
             self$add(jmvcore::Html$new(
                 options=options,
                 name="about",
@@ -107,7 +515,7 @@ enhancedLinearRegressionBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R
             super$initialize(
                 package = "jaspEnhancedRegression",
                 name = "enhancedLinearRegression",
-                version = c(0,1,0),
+                version = c(0,2,1),
                 options = options,
                 results = enhancedLinearRegressionResults$new(options=options),
                 data = data,
@@ -117,22 +525,58 @@ enhancedLinearRegressionBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R
                 pause = NULL,
                 completeWhenFilled = FALSE,
                 requiresMissings = FALSE,
-                weightsSupport = 'auto')
+                weightsSupport = 'none')
         }))
 
 #' JASP Enhanced Linear Regression
 #'
-#' jamovi-native shell for the JASP linear regression analysis.
+#' Linear regression with hierarchical and stepwise models, assumption checks 
+#' and plots.
 #' @param data .
 #' @param dependent .
 #' @param covariates .
 #' @param factors .
+#' @param wlsWeights .
+#' @param method .
+#' @param modelTerms .
 #' @param modelFit .
-#' @param diagnostics .
+#' @param rChange .
+#' @param infoCriteria .
+#' @param durbinWatson .
+#' @param anovaTable .
+#' @param coefficients .
+#' @param standardized .
+#' @param ci .
+#' @param ciLevel .
+#' @param collinearity .
+#' @param partCorrelations .
+#' @param vovkSellke .
+#' @param bootstrap .
+#' @param bootstrapSamples .
+#' @param descriptives .
+#' @param emm .
+#' @param normality .
+#' @param heteroscedasticity .
+#' @param collinearityDiagnostics .
+#' @param casewise .
+#' @param casewiseCutoff .
+#' @param qqPlot .
+#' @param residualPlot .
+#' @param histPlot .
+#' @param partialPlot .
 #' @param apaReport .
 #' @return A results object containing:
 #' \tabular{llllll}{
 #'   \code{results$status} \tab \tab \tab \tab \tab a html \cr
+#'   \code{results$qqPlot} \tab \tab \tab \tab \tab an image \cr
+#'   \code{results$residualPlot} \tab \tab \tab \tab \tab an image \cr
+#'   \code{results$histPlot} \tab \tab \tab \tab \tab an image \cr
+#'   \code{results$partialPlot} \tab \tab \tab \tab \tab an image \cr
+#'   \code{results$residsOV} \tab \tab \tab \tab \tab an output \cr
+#'   \code{results$predictOV} \tab \tab \tab \tab \tab an output \cr
+#'   \code{results$cooksOV} \tab \tab \tab \tab \tab an output \cr
+#'   \code{results$apa} \tab \tab \tab \tab \tab a html \cr
+#'   \code{results$reproducibility} \tab \tab \tab \tab \tab a html \cr
 #'   \code{results$about} \tab \tab \tab \tab \tab a html \cr
 #' }
 #'
@@ -140,10 +584,36 @@ enhancedLinearRegressionBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R
 enhancedLinearRegression <- function(
     data,
     dependent,
-    covariates,
-    factors,
+    covariates = list(),
+    factors = list(),
+    wlsWeights = NULL,
+    method = "enter",
+    modelTerms = "",
     modelFit = TRUE,
-    diagnostics = TRUE,
+    rChange = TRUE,
+    infoCriteria = FALSE,
+    durbinWatson = FALSE,
+    anovaTable = TRUE,
+    coefficients = TRUE,
+    standardized = TRUE,
+    ci = TRUE,
+    ciLevel = 95,
+    collinearity = FALSE,
+    partCorrelations = FALSE,
+    vovkSellke = FALSE,
+    bootstrap = FALSE,
+    bootstrapSamples = 1000,
+    descriptives = FALSE,
+    emm = FALSE,
+    normality = FALSE,
+    heteroscedasticity = FALSE,
+    collinearityDiagnostics = FALSE,
+    casewise = FALSE,
+    casewiseCutoff = 3,
+    qqPlot = FALSE,
+    residualPlot = FALSE,
+    histPlot = FALSE,
+    partialPlot = FALSE,
     apaReport = TRUE) {
 
     if ( ! requireNamespace("jmvcore", quietly=TRUE))
@@ -152,12 +622,14 @@ enhancedLinearRegression <- function(
     if ( ! missing(dependent)) dependent <- jmvcore::resolveQuo(jmvcore::enquo(dependent))
     if ( ! missing(covariates)) covariates <- jmvcore::resolveQuo(jmvcore::enquo(covariates))
     if ( ! missing(factors)) factors <- jmvcore::resolveQuo(jmvcore::enquo(factors))
+    if ( ! missing(wlsWeights)) wlsWeights <- jmvcore::resolveQuo(jmvcore::enquo(wlsWeights))
     if (missing(data))
         data <- jmvcore::marshalData(
             parent.frame(),
             `if`( ! missing(dependent), dependent, NULL),
             `if`( ! missing(covariates), covariates, NULL),
-            `if`( ! missing(factors), factors, NULL))
+            `if`( ! missing(factors), factors, NULL),
+            `if`( ! missing(wlsWeights), wlsWeights, NULL))
 
     for (v in factors) if (v %in% names(data)) data[[v]] <- as.factor(data[[v]])
 
@@ -165,8 +637,34 @@ enhancedLinearRegression <- function(
         dependent = dependent,
         covariates = covariates,
         factors = factors,
+        wlsWeights = wlsWeights,
+        method = method,
+        modelTerms = modelTerms,
         modelFit = modelFit,
-        diagnostics = diagnostics,
+        rChange = rChange,
+        infoCriteria = infoCriteria,
+        durbinWatson = durbinWatson,
+        anovaTable = anovaTable,
+        coefficients = coefficients,
+        standardized = standardized,
+        ci = ci,
+        ciLevel = ciLevel,
+        collinearity = collinearity,
+        partCorrelations = partCorrelations,
+        vovkSellke = vovkSellke,
+        bootstrap = bootstrap,
+        bootstrapSamples = bootstrapSamples,
+        descriptives = descriptives,
+        emm = emm,
+        normality = normality,
+        heteroscedasticity = heteroscedasticity,
+        collinearityDiagnostics = collinearityDiagnostics,
+        casewise = casewise,
+        casewiseCutoff = casewiseCutoff,
+        qqPlot = qqPlot,
+        residualPlot = residualPlot,
+        histPlot = histPlot,
+        partialPlot = partialPlot,
         apaReport = apaReport)
 
     analysis <- enhancedLinearRegressionClass$new(

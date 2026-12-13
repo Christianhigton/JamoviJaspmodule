@@ -3,6 +3,26 @@ name: enhancedBayesianLogisticRegression
 title: JASP Enhanced Bayesian Logistic Regression
 jrs: '1.1'
 items:
-    - { name: status, title: Implementation Status, type: Html }
+    - { name: status, title: Notes, type: Html }
+    - { name: comparison, title: 'Model Comparison', type: Group, items: [] }
+    - { name: inclusionSection, title: 'Inclusion Probabilities', type: Group, items: [] }
+    - { name: coefs, title: 'Posterior Summaries of Coefficients', type: Group, items: [] }
+    - { name: descriptivesSection, title: 'Descriptive Statistics', type: Group, items: [] }
+    - name: inclusionPlot
+      title: Inclusion Probabilities
+      type: Image
+      visible: (inclusionPlot)
+      width: 560
+      height: 400
+      renderFun: .inclusionPlot
+    - name: posteriorPlot
+      title: Posterior Distributions
+      type: Image
+      visible: (posteriorPlot)
+      width: 680
+      height: 480
+      renderFun: .posteriorPlot
+    - { name: apa, title: APA Reporting, type: Html }
+    - { name: reproducibility, title: Reproducibility, type: Html }
     - { name: about, title: About and Citation, type: Html }
 ...

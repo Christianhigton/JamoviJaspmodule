@@ -3,14 +3,32 @@ name: enhancedCorrelation
 title: JASP Enhanced Correlation
 menuGroup: JASP Enhanced Regression
 menuTitle: Correlation
-version: '0.1.0'
+version: '0.2.1'
 jas: '1.2'
 description:
-    main: jamovi-native shell for the JASP correlation analysis.
+    main: 'Pearson, Spearman, Kendall and partial correlations with plots and normality checks.'
 options:
     - { name: data, type: Data }
-    - { name: variables, title: Variables, type: Variables, suggested: [continuous], permitted: [numeric] }
-    - { name: partialOut, title: Control Variables, type: Variables, suggested: [continuous], permitted: [numeric] }
-    - { name: plots, title: Plots, type: Bool, default: true }
-    - { name: apaReport, title: APA reporting, type: Bool, default: true }
+    - { name: variables, title: 'Variables', type: Variables, suggested: [continuous, ordinal], permitted: [numeric] }
+    - { name: partialOut, title: 'Control Variables', type: Variables, suggested: [continuous], permitted: [numeric], default: [] }
+    - { name: pearson, title: 'Pearson''s r', type: Bool, default: true }
+    - { name: spearman, title: 'Spearman''s rho', type: Bool, default: false }
+    - { name: kendall, title: 'Kendall''s tau-b', type: Bool, default: false }
+    - { name: alternative, title: 'Hypothesis', type: List, options: [{ name: twoSided, title: 'Correlated' }, { name: greater, title: 'Correlated positively' }, { name: less, title: 'Correlated negatively' }], default: twoSided }
+    - { name: layout, title: 'Layout', type: List, options: [{ name: matrix, title: 'Correlation matrix' }, { name: pairwise, title: 'Pairwise table' }], default: matrix }
+    - { name: missing, title: 'Missing values', type: List, options: [{ name: pairwise, title: 'Exclude cases pairwise' }, { name: listwise, title: 'Exclude cases listwise' }], default: pairwise }
+    - { name: sig, title: 'p-values', type: Bool, default: true }
+    - { name: flag, title: 'Flag significant correlations', type: Bool, default: false }
+    - { name: n, title: 'Sample size', type: Bool, default: false }
+    - { name: ci, title: 'Confidence intervals', type: Bool, default: false }
+    - { name: ciLevel, title: 'Level (%)', type: Number, default: 95, min: 50, max: 99.9 }
+    - { name: fisherZ, title: 'Effect size (Fisher''s z)', type: Bool, default: false }
+    - { name: covariance, title: 'Covariance', type: Bool, default: false }
+    - { name: vovkSellke, title: 'Vovk-Sellke maximum p-ratio', type: Bool, default: false }
+    - { name: descriptives, title: 'Descriptive statistics', type: Bool, default: false }
+    - { name: normality, title: 'Normality of each variable (Shapiro-Wilk)', type: Bool, default: false }
+    - { name: multivariateNormality, title: 'Multivariate normality (Shapiro-Wilk)', type: Bool, default: false }
+    - { name: plots, title: 'Scatter plot matrix', type: Bool, default: false }
+    - { name: heatmap, title: 'Heatmap', type: Bool, default: false }
+    - { name: apaReport, title: 'APA reporting', type: Bool, default: true }
 ...
