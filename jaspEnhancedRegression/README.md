@@ -2,6 +2,8 @@
 
 Regression and correlation analyses for jamovi, in the style of the open-source JASP Regression module: JASP functionality with jamovi usability.
 
+Version 0.2.2 keeps all models on the same complete cases when model transformations introduce missing or infinite values, including bootstrap samples, diagnostics and saved outputs. Bayesian regressions also support making every term mandatory, reporting the single model and its posterior coefficients.
+
 ## Analyses
 
 | Analysis | What it gives |

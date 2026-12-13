@@ -2,6 +2,8 @@
 
 This is an independent jamovi module for adapting selected open-source JASP ANOVA functionality into a jamovi-native workflow.
 
+Version 0.3.3 fixes repeated-measures analyses with missing between-subject values, retains covariates in simple main-effect tests, and uses WLS weights in ANOVA and ANCOVA bootstrap effect-size intervals.
+
 Design principle: JASP functionality. jamovi usability.
 
 Current status: focused development build. Only the four active analyses below are exposed in jamovi:

@@ -515,7 +515,7 @@ enhancedLinearRegressionBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R
             super$initialize(
                 package = "jaspEnhancedRegression",
                 name = "enhancedLinearRegression",
-                version = c(0,2,1),
+                version = c(0,2,2),
                 options = options,
                 results = enhancedLinearRegressionResults$new(options=options),
                 data = data,

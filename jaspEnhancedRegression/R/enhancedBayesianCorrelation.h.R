@@ -230,7 +230,7 @@ enhancedBayesianCorrelationBase <- if (requireNamespace("jmvcore", quietly=TRUE)
             super$initialize(
                 package = "jaspEnhancedRegression",
                 name = "enhancedBayesianCorrelation",
-                version = c(0,2,1),
+                version = c(0,2,2),
                 options = options,
                 results = enhancedBayesianCorrelationResults$new(options=options),
                 data = data,

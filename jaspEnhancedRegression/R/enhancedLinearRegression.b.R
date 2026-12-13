@@ -18,6 +18,8 @@ enhancedLinearRegressionClass <- if (requireNamespace("jmvcore", quietly = TRUE)
                 return(wait("Select a dependent variable and at least one covariate or factor."))
 
             prep <- .jr_prepare(self$data, c(dep, covs, weights), factors)
+            prep <- tryCatch(.jr_prepare_model(prep, dep, o$modelTerms, preds), error = identity)
+            if (inherits(prep, "error")) return(wait(.jr_fit_error(prep)))
             dat  <- prep$dat; map <- prep$map
             bad  <- .jr_data_problem(prep, c(dep, covs), factors)
             if (!is.null(bad)) return(wait(bad))
@@ -26,7 +28,7 @@ enhancedLinearRegressionClass <- if (requireNamespace("jmvcore", quietly = TRUE)
 
             y    <- map[[dep]]
             fits <- tryCatch({
-                blocks <- .jr_blocks(o$modelTerms, preds, map)
+                blocks <- prep$blocks
                 path   <- .jr_model_path(blocks, as.character(o$method), function(t) .jr_lm(.jr_rhs(y, t), dat, w), "F")
                 lapply(path, function(t) .jr_lm(.jr_rhs(y, t), dat, w))
             }, error = identity)

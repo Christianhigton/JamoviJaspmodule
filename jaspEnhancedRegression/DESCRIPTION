@@ -1,7 +1,7 @@
 Package: jaspEnhancedRegression
 Type: Package
 Title: JASP Enhanced Regression for jamovi
-Version: 0.2.1
+Version: 0.2.2
 Author: JASP Team; jamovi module adaptation contributors
 Maintainer: jamovi module adaptation contributors <maintainer@example.org>
 Description: Correlation, linear, logistic and generalized linear regression,

@@ -80,7 +80,8 @@
 .jr_model_space <- function(terms, always = character()) {
     free <- setdiff(terms, always)
     k    <- length(free)
-    grid <- as.matrix(expand.grid(rep(list(c(FALSE, TRUE)), k)))
+    grid <- if (k == 0) matrix(logical(), nrow = 1, ncol = 0) else
+        as.matrix(expand.grid(rep(list(c(FALSE, TRUE)), k)))
     colnames(grid) <- free
     key  <- lapply(strsplit(terms, ":", fixed = TRUE), identity); names(key) <- terms
     full <- cbind(matrix(TRUE, nrow(grid), length(always), dimnames = list(NULL, always)), grid)
@@ -204,6 +205,15 @@
             "Select a dependent variable with two groups and at least one covariate or factor."))
     linear <- type == "linear"
     prep <- .jr_prepare(self$data, c(if (linear) dep, covs), factors, as_is = if (linear) character() else dep)
+    parsed <- tryCatch({
+        flat <- function(x) gsub("|", ",", .je_chr(x) %||% "", fixed = TRUE)
+        always <- if (nzchar(trimws(flat(o$nullTerms)))) unlist(.jr_blocks(flat(o$nullTerms), preds, prep$map)) else character()
+        terms <- unlist(.jr_blocks(flat(o$modelTerms), preds, prep$map))
+        terms <- c(always, terms[!vapply(terms, .jr_term_key, "") %in% vapply(always, .jr_term_key, "")])
+        list(prep = .jr_model_cases(prep, dep, terms), always = always, terms = terms)
+    }, error = identity)
+    if (inherits(parsed, "error")) return(wait(.jr_fit_error(parsed)))
+    prep <- parsed$prep
     dat  <- prep$dat; map <- prep$map; y <- map[[dep]]
     bad  <- .jr_data_problem(prep, c(if (linear) dep, covs), factors, 5)
     if (!is.null(bad)) return(wait(bad))
@@ -216,10 +226,8 @@
     prior <- if (linear) as.character(o$prior) else "bic"
     limit <- if (linear) 12 else 10
     res <- tryCatch({
-        flat   <- function(x) gsub("|", ",", .je_chr(x) %||% "", fixed = TRUE)
-        always <- if (nzchar(trimws(flat(o$nullTerms)))) unlist(.jr_blocks(flat(o$nullTerms), preds, map)) else character()
-        terms  <- unlist(.jr_blocks(flat(o$modelTerms), preds, map))
-        terms  <- c(always, terms[!vapply(terms, .jr_term_key, "") %in% vapply(always, .jr_term_key, "")])
+        always <- parsed$always
+        terms  <- parsed$terms
         if (length(terms) - length(always) > limit)
             stop("there are ", length(terms) - length(always), " terms to compare; the most allowed is ", limit, ". Move some to 'Terms in every model'", call. = FALSE)
         space <- .jr_model_space(terms, always)
@@ -242,6 +250,7 @@
     }
     level <- .jr_level(o)
     .je_status(self, .jr_dropped_note(prep),
+        if (nrow(space) == 1) "<p>Every term is required, so only one model is fitted. Model inclusion comparisons are not applicable.</p>",
         if (fits$separated) "<p><strong>Note:</strong> In some models a predictor separates the two groups perfectly, so those results are unreliable.</p>")
 
     prior_note <- if (prior == "jzs") paste0("<p>JZS prior on the coefficients, r scale = ", o$rScale, ".</p>") else
@@ -251,7 +260,7 @@
         ord  <- order(-post)
         show <- unique(c(utils::head(ord, max(1, o$modelsShown)), null))
         tab  <- data.frame(Models = vapply(show, name, ""), `P(M)` = pm[show], `P(M|data)` = post[show],
-                           BFM = .je_num(post[show] / (1 - post[show]) / (pm[show] / (1 - pm[show]))),
+                           BFM = if (nrow(space) == 1) NA_real_ else .je_num(post[show] / (1 - post[show]) / (pm[show] / (1 - pm[show]))),
                            BF10 = .jr_bf_show(logbf[show], bf), `R²` = vapply(fits$models[show], `[[`, 1, "r2"), check.names = FALSE)
         if (!linear) names(tab)[6] <- "McFadden R²"
         attr(tab, "titles") <- list(BFM = "BFᴍ", BF10 = .jr_bf_title[[bf]])

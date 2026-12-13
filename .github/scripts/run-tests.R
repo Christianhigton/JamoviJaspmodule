@@ -7,8 +7,8 @@ cat(R.version.string, R.version$platform, "\n")
 
 module <- basename(a[1])
 needs <- list(
-    jaspEnhancedAnova = list(tests = 66L, packages = c("car", "emmeans", "bain", "biotools", "mvnormtest", "effectsize", "rstatix", "ggplot2")),
-    jaspEnhancedRegression = list(tests = 18L, packages = c("car", "emmeans", "MASS", "lmtest", "BayesFactor", "GGally", "mvnormtest", "ggplot2"))
+    jaspEnhancedAnova = list(tests = 70L, packages = c("car", "emmeans", "bain", "biotools", "mvnormtest", "effectsize", "rstatix", "ggplot2")),
+    jaspEnhancedRegression = list(tests = 22L, packages = c("car", "emmeans", "MASS", "lmtest", "BayesFactor", "GGally", "mvnormtest", "ggplot2"))
 )[[module]]
 ns <- loadNamespace(module)
 cat(module, as.character(packageVersion(module)), "\n")

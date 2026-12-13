@@ -62,7 +62,7 @@ enhancedAncovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
             marginal    <- .je_try("Marginal means", .je_marginal_means(dat, dep, all_factors, covs, fit, self$options))
             simple      <- .je_try("Simple main effects", .je_simple_effects(dat, dep, all_factors, fit, self$options))
             contrast    <- .je_try("Contrasts", .je_contrasts(dat, dep, all_factors, fit, self$options))
-            bootstrap   <- .je_try("Bootstrap intervals", .je_bootstrap_effects(dat, dep, all_factors, formula, self$options))
+            bootstrap   <- .je_try("Bootstrap intervals", .je_bootstrap_effects(dat, dep, all_factors, formula, self$options, weights))
             apa         <- .je_apa(aov_tab, effect_tab, dep, all_factors, covs, ss_type)
 
             .je_status(self,

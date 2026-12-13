@@ -64,7 +64,7 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
             marginal    <- .je_try("Marginal means", .je_marginal_means(dat, dep, factors, covs, fit, self$options))
             simple      <- .je_try("Simple main effects", .je_simple_effects(dat, dep, factors, fit, self$options))
             contrast    <- .je_try("Contrasts", .je_contrasts(dat, dep, factors, fit, self$options))
-            bootstrap   <- .je_try("Bootstrap intervals", .je_bootstrap_effects(dat, dep, factors, formula, self$options))
+            bootstrap   <- .je_try("Bootstrap intervals", .je_bootstrap_effects(dat, dep, factors, formula, self$options, weights))
             apa         <- .je_apa(aov_tab, effect_tab, dep, factors, covs, ss_type)
 
             .je_status(self, if (length(random) > 0) .je_random_note,
@@ -872,14 +872,14 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
 
 # ── Bootstrap effect-size CIs ─────────────────────────────────────────────────
 
-.je_bootstrap_effects <- function(dat, dep, factors, formula, options) {
+.je_bootstrap_effects <- function(dat, dep, factors, formula, options, weights = NULL) {
     opt <- function(name, default = NULL)
         .je_rm_option(options, name, default)
     if (!isTRUE(opt("bootstrapCi", FALSE)) && !isTRUE(opt("postHocTypeStandardBootstrap", FALSE))) return("")
     reps    <- max(100L, min(as.integer(opt("postHocTypeStandardBootstrapSamples", 1000)), 2000L))
     es_opt  <- list(effectSizeEstimates = TRUE, effectSizePartialEtaSquared = TRUE)
     obs_eff <- tryCatch({
-        f <- .je_fit_and_anova(formula, dat, factors, NULL, .je_ss_type(options))
+        f <- .je_fit_and_anova(formula, dat, factors, weights, .je_ss_type(options))
         .je_effect_sizes(f$aov_tab, nrow(dat), es_opt)
     }, error = function(e) data.frame())
     if (nrow(obs_eff) == 0) return("<p>Bootstrap could not start — model failed on observed data.</p>")
@@ -889,7 +889,7 @@ enhancedAnovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cla
         bdat <- dat[idx, , drop = FALSE]
         for (f in factors) bdat[[f]] <- factor(bdat[[f]], levels = levels(dat[[f]]))
         tryCatch({
-            bf  <- .je_fit_and_anova(formula, bdat, factors, NULL, .je_ss_type(options))
+            bf  <- .je_fit_and_anova(formula, bdat, factors, weights, .je_ss_type(options))
             eff <- .je_effect_sizes(bf$aov_tab, nrow(bdat), es_opt)
             if ("partial eta squared" %in% names(eff))
                 suppressWarnings(as.numeric(eff$`partial eta squared`))

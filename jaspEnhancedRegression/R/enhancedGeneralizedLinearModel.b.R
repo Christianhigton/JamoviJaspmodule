@@ -21,6 +21,9 @@ enhancedGeneralizedLinearModelClass <- if (requireNamespace("jmvcore", quietly =
 
             bern <- fam == "binomial" && is.null(trials)
             prep <- .jr_prepare(self$data, c(if (!bern) dep, covs, off, trials), factors, as_is = if (bern) dep else character())
+            prep <- tryCatch(.jr_prepare_model(prep, dep,
+                gsub("|", ",", .je_chr(o$modelTerms) %||% "", fixed = TRUE), preds), error = identity)
+            if (inherits(prep, "error")) return(wait(.jr_fit_error(prep)))
             dat  <- prep$dat; map <- prep$map; y <- map[[dep]]
             bad  <- .jr_data_problem(prep, c(if (!bern) dep, covs), factors, 5)
             if (!is.null(bad)) return(wait(bad))
@@ -43,7 +46,7 @@ enhancedGeneralizedLinearModelClass <- if (requireNamespace("jmvcore", quietly =
             level <- .jr_level(o)
             fit <- tryCatch({
                 family <- .jr_family(fam, as.character(o$link))
-                terms  <- unlist(.jr_blocks(gsub("|", ",", .je_chr(o$modelTerms) %||% "", fixed = TRUE), preds, map))
+                terms  <- unlist(prep$blocks)
                 refit  <- function(t) .jr_glm(.jr_rhs(y, t), dat, family, w, off_x)
                 refit(terms)
             }, error = identity)

@@ -3,7 +3,7 @@ name: enhancedGeneralizedLinearModel
 title: JASP Enhanced Generalized Linear Model
 menuGroup: JASP Enhanced Regression
 menuTitle: Generalized Linear Model
-version: '0.2.1'
+version: '0.2.2'
 jas: '1.2'
 description:
     main: 'Generalized linear models for counts, proportions, skewed and normal outcomes.'

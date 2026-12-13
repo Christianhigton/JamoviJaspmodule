@@ -4,7 +4,7 @@ title: JASP Enhanced Bayesian Linear Regression
 menuGroup: JASP Enhanced Regression
 menuSubgroup: Bayesian
 menuTitle: Bayesian Linear Regression
-version: '0.2.1'
+version: '0.2.2'
 jas: '1.2'
 description:
     main: 'Bayesian linear regression with model comparison and model averaging.'

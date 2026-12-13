@@ -23,6 +23,30 @@
     list(dat = dat, map = map, rows = rows[ok], dropped = n0 - nrow(dat))
 }
 
+# Evaluate every candidate term before fitting any model. Transformations can
+# introduce missing or infinite values even when the raw columns are complete.
+# All blocks, selection steps, diagnostics and saved outputs need the same rows.
+.jr_model_cases <- function(prep, dep, terms) {
+    frame <- suppressWarnings(stats::model.frame(.jr_rhs(prep$map[[dep]], terms),
+        data = prep$dat, na.action = stats::na.pass))
+    ok <- stats::complete.cases(frame)
+    for (x in frame) if (is.numeric(x)) {
+        finite <- is.finite(x)
+        ok <- ok & if (is.matrix(x)) rowSums(!finite) == 0 else finite
+    }
+    prep$dat <- droplevels(prep$dat[ok, , drop = FALSE])
+    prep$rows <- prep$rows[ok]
+    prep$dropped <- prep$dropped + sum(!ok)
+    prep
+}
+
+.jr_prepare_model <- function(prep, dep, typed, predictors) {
+    blocks <- .jr_blocks(typed, predictors, prep$map)
+    prep <- .jr_model_cases(prep, dep, unlist(blocks))
+    prep$blocks <- blocks
+    prep
+}
+
 # A reason the data cannot be used, or NULL
 .jr_data_problem <- function(prep, numeric, factors, min_n = 3) {
     if (nrow(prep$dat) < min_n)
@@ -40,7 +64,7 @@
 
 .jr_dropped_note <- function(prep)
     if (prep$dropped > 0) paste0("<p>", prep$dropped, if (prep$dropped == 1) " case was" else " cases were",
-                                 " left out because of missing values.</p>") else ""
+                                 " left out because of missing or non-finite values, including model transformations.</p>") else ""
 
 # Safe names back to real ones; "jeV2_Slasher" becomes "Film Type (Slasher)"
 .jr_label <- function(x, map, dat = NULL, sep = " ✻ ") {

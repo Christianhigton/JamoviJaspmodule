@@ -17,6 +17,8 @@ enhancedLogisticRegressionClass <- if (requireNamespace("jmvcore", quietly = TRU
                 return(wait("Select a dependent variable with two groups and at least one covariate or factor."))
 
             prep <- .jr_prepare(self$data, covs, factors, as_is = dep)
+            prep <- tryCatch(.jr_prepare_model(prep, dep, o$modelTerms, preds), error = identity)
+            if (inherits(prep, "error")) return(wait(.jr_fit_error(prep)))
             dat  <- prep$dat; map <- prep$map; y <- map[[dep]]
             bad  <- .jr_data_problem(prep, covs, factors, 5)
             out  <- if (is.null(bad)) .jr_binary(dat[[y]], .je_chr(o$outcomeLevel), dep)
@@ -26,7 +28,7 @@ enhancedLogisticRegressionClass <- if (requireNamespace("jmvcore", quietly = TRU
 
             refit <- function(t) .jr_glm(.jr_rhs(y, t), dat, stats::binomial())
             fits <- tryCatch({
-                path <- .jr_model_path(.jr_blocks(o$modelTerms, preds, map), as.character(o$method), refit, "Chisq")
+                path <- .jr_model_path(prep$blocks, as.character(o$method), refit, "Chisq")
                 lapply(path, refit)
             }, error = identity)
             if (inherits(fits, "error")) return(wait(.jr_fit_error(fits)))

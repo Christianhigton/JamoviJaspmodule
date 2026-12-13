@@ -1228,7 +1228,7 @@ enhancedRepeatedMeasuresAnovaBase <- if (requireNamespace("jmvcore", quietly=TRU
             super$initialize(
                 package = "jaspEnhancedAnova",
                 name = "enhancedRepeatedMeasuresAnova",
-                version = c(0,3,2),
+                version = c(0,3,3),
                 options = options,
                 results = enhancedRepeatedMeasuresAnovaResults$new(options=options),
                 data = data,

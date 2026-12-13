@@ -304,7 +304,7 @@ enhancedBayesianLinearRegressionBase <- if (requireNamespace("jmvcore", quietly=
             super$initialize(
                 package = "jaspEnhancedRegression",
                 name = "enhancedBayesianLinearRegression",
-                version = c(0,2,1),
+                version = c(0,2,2),
                 options = options,
                 results = enhancedBayesianLinearRegressionResults$new(options=options),
                 data = data,

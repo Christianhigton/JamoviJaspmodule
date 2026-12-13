@@ -272,7 +272,7 @@ enhancedManovaBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class
             super$initialize(
                 package = "jaspEnhancedAnova",
                 name = "enhancedManova",
-                version = c(0,3,2),
+                version = c(0,3,3),
                 options = options,
                 results = enhancedManovaResults$new(options=options),
                 data = data,

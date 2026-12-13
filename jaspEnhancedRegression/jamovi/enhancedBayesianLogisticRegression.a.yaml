@@ -4,7 +4,7 @@ title: JASP Enhanced Bayesian Logistic Regression
 menuGroup: JASP Enhanced Regression
 menuSubgroup: Bayesian
 menuTitle: Bayesian Logistic Regression
-version: '0.2.1'
+version: '0.2.2'
 jas: '1.2'
 description:
     main: 'Bayesian logistic regression with model comparison and model averaging (BIC approximation).'

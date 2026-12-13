@@ -3,7 +3,7 @@ name: enhancedLogisticRegression
 title: JASP Enhanced Logistic Regression
 menuGroup: JASP Enhanced Regression
 menuTitle: Logistic Regression
-version: '0.2.1'
+version: '0.2.2'
 jas: '1.2'
 description:
     main: 'Binary logistic regression with odds ratios, classification, ROC curve and assumption checks.'

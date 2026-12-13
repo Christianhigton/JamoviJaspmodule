@@ -306,7 +306,7 @@ enhancedCorrelationBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6
             super$initialize(
                 package = "jaspEnhancedRegression",
                 name = "enhancedCorrelation",
-                version = c(0,2,1),
+                version = c(0,2,2),
                 options = options,
                 results = enhancedCorrelationResults$new(options=options),
                 data = data,

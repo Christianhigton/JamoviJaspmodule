@@ -3,7 +3,7 @@ name: enhancedAnova
 title: JASP Enhanced ANOVA
 menuGroup: JASP Enhanced ANOVA
 menuTitle: ANOVA
-version: '0.3.2'
+version: '0.3.3'
 jas: '1.2'
 description:
     main: >

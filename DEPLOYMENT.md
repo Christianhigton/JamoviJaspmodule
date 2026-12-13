@@ -1,6 +1,6 @@
 # Deployment
 
-These commands build and install the `jaspEnhancedAnova` development module. For `jaspEnhancedRegression`, use the same commands with that folder name and `jaspEnhancedRegression_0.2.0.jmo`; it has no disabled analyses.
+These commands build and install the `jaspEnhancedAnova` development module. For `jaspEnhancedRegression`, use the same commands with that folder name and `jaspEnhancedRegression_0.2.2.jmo`; it has no disabled analyses.
 
 ## Active Module
 
@@ -33,7 +33,7 @@ cd /Users/christianhigton/JamoviJaspmodule/jaspEnhancedAnova
   --build '.' \
   --home '/Applications/jamovi.app' \
   --assume-app-version '2.7.0' \
-  --jmo '/Users/christianhigton/JamoviJaspmodule/jaspEnhancedAnova_0.3.2.jmo'
+  --jmo '/Users/christianhigton/JamoviJaspmodule/jaspEnhancedAnova_0.3.3.jmo'
 ```
 
 ## Manual Local Install
@@ -43,7 +43,7 @@ The jamovi binary on this machine does not accept `--install`, so install by unp
 ```sh
 cd /Users/christianhigton/JamoviJaspmodule
 rm -rf /private/tmp/jaspEnhancedAnova-install
-unzip -q jaspEnhancedAnova_0.3.2.jmo -d /private/tmp/jaspEnhancedAnova-install
+unzip -q jaspEnhancedAnova_0.3.3.jmo -d /private/tmp/jaspEnhancedAnova-install
 ditto /private/tmp/jaspEnhancedAnova-install/jaspEnhancedAnova \
   "/Users/christianhigton/Library/Application Support/jamovi/modules/jaspEnhancedAnova"
 ```

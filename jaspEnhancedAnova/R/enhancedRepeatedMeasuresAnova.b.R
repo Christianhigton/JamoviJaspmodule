@@ -29,7 +29,10 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
             all_vars <- unique(c(cells, between, covs))
             all_vars <- all_vars[nzchar(all_vars)]
             wide     <- .je_numeric_columns(self$data[, all_vars, drop = FALSE], c(cells, covs))
-            wide     <- wide[stats::complete.cases(wide[, cells, drop = FALSE]), , drop = FALSE]
+            for (v in c(cells, covs)) wide[[v]][!is.finite(wide[[v]])] <- NA
+            complete <- stats::complete.cases(wide)
+            dropped  <- sum(!complete)
+            wide     <- wide[complete, , drop = FALSE]
             row_nums <- as.integer(rownames(wide))
             if (anyNA(row_nums)) row_nums <- seq_len(nrow(wide))
 
@@ -116,7 +119,7 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
                 .je_rm_marginal_means(long, rm_fit, between, factor_list, rm_levels, self$options))
 
             # Simple effects
-            simple_html  <- .je_try("Simple main effects", .je_rm_simple_effects(long, factor_names, between, self$options))
+            simple_html  <- .je_try("Simple main effects", .je_rm_simple_effects(long, factor_names, between, self$options, covs))
 
             # Nonparametric
             nonpar_html  <- .je_try("Nonparametric tests", .je_rm_nonparametric(wide, cells, factor_list, self$options))
@@ -127,6 +130,7 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
                                      factor_list, sphericity_list, self$options)
 
             .je_status(self,
+                if (dropped > 0) paste0("<p>", dropped, " cases were left out because of missing or non-finite values.</p>"),
                 .je_ss_note(.je_ss_type(self$options), attr(rm_summary, "ss_type")),
                 if (length(covs) > 0 && identical(attr(rm_summary, "ss_type"), "III")) "<p><strong>Note:</strong> As in JASP, covariates are not centred. With Type III sums of squares, a repeated measures main effect is tested where the covariate is 0. If 0 is not a meaningful value (for example, age), centre the covariate first by subtracting its mean. Marginal means and post hoc tests use the covariate's mean.</p>",
                 .je_missing_html(c(car = "Type II and III sums of squares",
@@ -1042,7 +1046,7 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
 # subjects' means at that moderator level; within-subject effects use the
 # subject x effect error term. With "Pool error terms" and between-subject
 # moderators, the error term comes from all subjects instead.
-.je_rm_simple_effects <- function(long, factor_names, between, options) {
+.je_rm_simple_effects <- function(long, factor_names, between, options, covs = character()) {
     available <- c(factor_names, between)
     pick <- function(name) {
         v <- trimws(as.character(.je_rm_option(options, name, "")))
@@ -1080,10 +1084,45 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
     keep <- unique(c("Subject", simple, mods, between))
     agg  <- stats::aggregate(long$Value, long[, setdiff(keep, between), drop = FALSE], mean)
     names(agg)[ncol(agg)] <- "Value"
-    for (b in intersect(between, keep))
+    for (b in unique(c(intersect(between, keep), covs)))
         agg[[b]] <- long[[b]][match(agg$Subject, long$Subject)]
 
     one_way <- function(d, terms = simple) {
+        if (length(covs)) {
+            # Keep subject-level covariates when averaging over other RM cells.
+            scores <- stats::aggregate(d$Value, d[, c("Subject", terms), drop = FALSE], mean)
+            names(scores)[ncol(scores)] <- "Value"
+            for (v in covs) scores[[v]] <- d[[v]][match(scores$Subject, d$Subject)]
+            scores <- droplevels(scores)
+            if (within) {
+                # A multivariate response preserves pairing and adjusts both
+                # the between- and within-subject tests for the covariates.
+                levs <- levels(scores[[simple]])
+                cells <- paste0("jeSimpleCell", seq_along(levs), "_")
+                subject_vars <- c("Subject", setdiff(terms, simple), covs)
+                wide <- scores[!duplicated(scores$Subject), subject_vars, drop = FALSE]
+                for (i in seq_along(levs)) {
+                    cell <- scores[scores[[simple]] == levs[i], , drop = FALSE]
+                    wide[[cells[i]]] <- cell$Value[match(wide$Subject, cell$Subject)]
+                }
+                btw <- setdiff(terms, simple)
+                fit <- .je_rm_fit_multi(wide, cells, list(list(name = simple, levels = levs)),
+                    btw, covs, simple, c(.je_rm_full_factorial_terms(btw), covs), options)
+                if (!is.null(fit$error)) stop(fit$error, call. = FALSE)
+                tab <- .je_rm_anova_summary(fit, btw, .je_ss_type(options))
+                effect <- tab[tab$Term == simple, , drop = FALSE]
+                resid <- tab[tab$Term == "Residuals" & tab$Stratum == effect$Stratum[1], , drop = FALSE]
+                return(list(ss = effect$`Sum Sq`, df = effect$Df,
+                            ss_e = resid$`Sum Sq`, df_e = resid$Df))
+            }
+            rhs <- c(.je_rm_full_factorial_terms(.je_bq(terms)), .je_bq(covs))
+            form <- stats::as.formula(paste("Value ~", paste(rhs, collapse = " + ")))
+            fit <- .je_fit_and_anova(form, scores, terms, NULL, .je_ss_type(options))
+            if (inherits(fit$fit, "error")) stop(fit$fit)
+            tab <- fit$aov_tab
+            return(list(ss = tab$`Sum Sq`[tab$Term == simple], df = tab$Df[tab$Term == simple],
+                        ss_e = tab$`Sum Sq`[tab$Term == "Residuals"], df_e = tab$Df[tab$Term == "Residuals"]))
+        }
         if (within) {
             d <- stats::aggregate(d$Value, d[, c("Subject", terms), drop = FALSE], mean)
             names(d)[ncol(d)] <- "Value"
@@ -1131,6 +1170,7 @@ enhancedRepeatedMeasuresAnovaClass <- if (requireNamespace("jmvcore", quietly = 
     .je_c("<h4>Simple Main Effects - ", .je_escape(simple), "</h4>",
           paste0("<p>", if (within) "Repeated measures" else "Between-subjects", " factor ", .je_escape(simple),
                  if (pooled) ", pooled error term" else "", ".</p>"),
+          if (length(covs)) paste0("<p>Adjusted for ", .je_escape(paste(covs, collapse = ", ")), ".</p>"),
           notes, .je_table(tab))
 }
 

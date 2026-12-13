@@ -296,7 +296,7 @@ enhancedBayesianLogisticRegressionBase <- if (requireNamespace("jmvcore", quietl
             super$initialize(
                 package = "jaspEnhancedRegression",
                 name = "enhancedBayesianLogisticRegression",
-                version = c(0,2,1),
+                version = c(0,2,2),
                 options = options,
                 results = enhancedBayesianLogisticRegressionResults$new(options=options),
                 data = data,

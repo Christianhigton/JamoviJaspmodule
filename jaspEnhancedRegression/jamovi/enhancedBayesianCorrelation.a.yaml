@@ -4,7 +4,7 @@ title: JASP Enhanced Bayesian Correlation
 menuGroup: JASP Enhanced Regression
 menuSubgroup: Bayesian
 menuTitle: Bayesian Correlation
-version: '0.2.1'
+version: '0.2.2'
 jas: '1.2'
 description:
     main: 'Bayes factors and posterior distributions for Pearson and Kendall correlations.'

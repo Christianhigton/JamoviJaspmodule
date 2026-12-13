@@ -3,7 +3,7 @@ name: enhancedManova
 title: JASP Enhanced MANCOVA
 menuGroup: JASP Enhanced ANOVA
 menuTitle: MANCOVA
-version: '0.3.2'
+version: '0.3.3'
 jas: '1.2'
 description:
     main: >

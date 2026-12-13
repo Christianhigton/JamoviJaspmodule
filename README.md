@@ -14,8 +14,8 @@ Current active projects:
 
 Generated module artifacts:
 
-- `jaspEnhancedAnova_0.3.2.jmo`
-- `jaspEnhancedRegression_0.2.1.jmo`
+- `jaspEnhancedAnova_0.3.3-macos-arm64-jamovi2.7.jmo`
+- `jaspEnhancedRegression_0.2.2-macos-arm64-jamovi2.7.jmo`
 
 ## Project Scope
 

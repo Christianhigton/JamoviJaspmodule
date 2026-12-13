@@ -3,7 +3,7 @@ name: enhancedLinearRegression
 title: JASP Enhanced Linear Regression
 menuGroup: JASP Enhanced Regression
 menuTitle: Linear Regression
-version: '0.2.1'
+version: '0.2.2'
 jas: '1.2'
 description:
     main: 'Linear regression with hierarchical and stepwise models, assumption checks and plots.'

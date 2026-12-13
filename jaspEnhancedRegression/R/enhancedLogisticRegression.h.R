@@ -467,7 +467,7 @@ enhancedLogisticRegressionBase <- if (requireNamespace("jmvcore", quietly=TRUE))
             super$initialize(
                 package = "jaspEnhancedRegression",
                 name = "enhancedLogisticRegression",
-                version = c(0,2,1),
+                version = c(0,2,2),
                 options = options,
                 results = enhancedLogisticRegressionResults$new(options=options),
                 data = data,
