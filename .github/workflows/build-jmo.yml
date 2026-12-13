@@ -1,4 +1,4 @@
-# Builds jaspEnhancedAnova for every supported platform, then loads each build
+# Builds both modules for every supported platform, then loads each build
 # in the R of the jamovi it is for and runs the test suite. The .jmo files are
 # uploaded as workflow artifacts.
 #
@@ -12,11 +12,13 @@ on:
     branches: [main, 'ci/**']
     paths:
       - 'jaspEnhancedAnova/**'
+      - 'jaspEnhancedRegression/**'
       - '.github/workflows/build-jmo.yml'
       - '.github/scripts/**'
   pull_request:
     paths:
       - 'jaspEnhancedAnova/**'
+      - 'jaspEnhancedRegression/**'
 
 permissions:
   contents: read
@@ -31,12 +33,13 @@ env:
 
 jobs:
   build:
-    name: ${{ matrix.platform }}, jamovi ${{ matrix.line }}
+    name: ${{ matrix.module }}, ${{ matrix.platform }}, jamovi ${{ matrix.line }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
+        module: [jaspEnhancedAnova, jaspEnhancedRegression]
         platform: [macos-arm64, macos-x64, win-x64]
         line: ['2.7', '28']
         include:
@@ -45,6 +48,8 @@ jobs:
           - { platform: win-x64, os: windows-latest, ext: zip }
           - { line: '2.7', jamovi: 2.7.26.0 }
           - { line: '28', jamovi: 28.19.0.0 }
+    env:
+      MODULE: ${{ matrix.module }}
     defaults:
       run:
         shell: bash
@@ -60,8 +65,8 @@ jobs:
       - name: Check versions agree
         run: |
           set -euo pipefail
-          V=$(sed -n 's/^Version: *//p' jaspEnhancedAnova/DESCRIPTION | tr -d '\r')
-          Y=$(sed -n 's/^version: *//p' jaspEnhancedAnova/jamovi/0000.yaml | tr -d "\r'")
+          V=$(sed -n 's/^Version: *//p' $MODULE/DESCRIPTION | tr -d '\r')
+          Y=$(sed -n 's/^version: *//p' $MODULE/jamovi/0000.yaml | tr -d "\r'")
           [ "$V" = "$Y" ] || { echo "::error::DESCRIPTION is $V but 0000.yaml is $Y"; exit 1; }
           echo "MODULE_VERSION=$V" >> "$GITHUB_ENV"
 
@@ -111,9 +116,9 @@ jobs:
       - name: Build
         run: |
           set -euo pipefail
-          OUT="jaspEnhancedAnova_${MODULE_VERSION}-${{ matrix.platform }}-jamovi${{ matrix.line }}.jmo"
+          OUT="${MODULE}_${MODULE_VERSION}-${{ matrix.platform }}-jamovi${{ matrix.line }}.jmo"
           echo "OUT=$OUT" >> "$GITHUB_ENV"
-          cd jaspEnhancedAnova
+          cd $MODULE
           node ../compiler/jmvtools/inst/node_modules/jamovi-compiler/index.js --build . \
             --home "$JAMOVI_HOME" --assume-app-version "${{ matrix.jamovi }}" --jmo "../$OUT"
           test -s "../$OUT"
@@ -122,20 +127,20 @@ jobs:
         run: |
           set -euo pipefail
           mkdir built && (cd built && (unzip -q "../$OUT" || 7z x -y "../$OUT" > /dev/null))
-          cat built/jaspEnhancedAnova/jamovi.yaml | grep -E '^(version|rVersion|name)'
-          ls built/jaspEnhancedAnova/R
-          for p in jaspEnhancedAnova bain; do test -d "built/jaspEnhancedAnova/R/$p" || { echo "::error::$p missing"; exit 1; }; done
+          cat built/$MODULE/jamovi.yaml | grep -E '^(version|rVersion|name)'
+          ls built/$MODULE/R
+          for p in $MODULE ${{ matrix.module == 'jaspEnhancedAnova' && 'bain' || '' }}; do test -d "built/$MODULE/R/$p" || { echo "::error::$p missing"; exit 1; }; done
           if [ "$RUNNER_OS" = Windows ]; then
             R_HOME="$R_RES" "$R_RES/bin/x64/R.exe" --vanilla --no-echo --file=.github/scripts/run-tests.R \
-              --args built/jaspEnhancedAnova jaspEnhancedAnova/tests/testthat "$MODS"
+              --args built/$MODULE $MODULE/tests/testthat "$MODS"
           else
             export R_HOME="$R_RES"
             DYLD_LIBRARY_PATH="$R_RES/lib:$JAMOVI_HOME/Contents/Frameworks" "$R_RES/bin/exec/R" --vanilla --no-echo \
-              --file=.github/scripts/run-tests.R --args built/jaspEnhancedAnova jaspEnhancedAnova/tests/testthat "$MODS"
+              --file=.github/scripts/run-tests.R --args built/$MODULE $MODULE/tests/testthat "$MODS"
           fi
 
       - uses: actions/upload-artifact@v4
         with:
-          name: jaspEnhancedAnova_${{ env.MODULE_VERSION }}-${{ matrix.platform }}-jamovi${{ matrix.line }}
+          name: ${{ matrix.module }}_${{ env.MODULE_VERSION }}-${{ matrix.platform }}-jamovi${{ matrix.line }}
           path: ${{ env.OUT }}
           if-no-files-found: error
