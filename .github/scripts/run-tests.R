@@ -5,10 +5,14 @@ a <- normalizePath(commandArgs(TRUE), winslash = "/", mustWork = TRUE)
 options(warn = 1)
 cat(R.version.string, R.version$platform, "\n")
 
-ns <- loadNamespace("jaspEnhancedAnova")
-cat("jaspEnhancedAnova", as.character(packageVersion("jaspEnhancedAnova")), "\n")
-missing <- Filter(function(p) !requireNamespace(p, quietly = TRUE),
-                  c("car", "emmeans", "bain", "biotools", "mvnormtest", "effectsize", "rstatix", "ggplot2"))
+module <- basename(a[1])
+needs <- list(
+    jaspEnhancedAnova = list(tests = 66L, packages = c("car", "emmeans", "bain", "biotools", "mvnormtest", "effectsize", "rstatix", "ggplot2")),
+    jaspEnhancedRegression = list(tests = 18L, packages = c("car", "emmeans", "MASS", "lmtest", "BayesFactor", "GGally", "mvnormtest", "ggplot2"))
+)[[module]]
+ns <- loadNamespace(module)
+cat(module, as.character(packageVersion(module)), "\n")
+missing <- Filter(function(p) !requireNamespace(p, quietly = TRUE), needs$packages)
 if (length(missing)) stop("packages missing from the build: ", paste(missing, collapse = ", "))
 
 env <- new.env(parent = ns)
@@ -28,4 +32,4 @@ for (f in sort(list.files(a[2], "^(helper|test).*[.]R$", full.names = TRUE)))
     for (e in parse(f, encoding = "UTF-8")) eval(e, env)
 
 cat(passed, "passed,", length(failed), "failed\n")
-if (length(failed) || passed < 39L) quit(status = 1L)
+if (length(failed) || passed < needs$tests) quit(status = 1L)

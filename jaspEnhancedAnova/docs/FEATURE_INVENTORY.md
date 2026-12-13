@@ -1,5 +1,7 @@
 # Feature Inventory: JASP Enhanced ANOVA
 
+> This is the original planning list from May 2026 and is out of date. The [README](../README.md) describes what the module does now.
+
 Upstream inspected: `/private/tmp/jaspAnova` cloned from https://github.com/jasp-stats/jaspAnova on 2026-05-31.
 
 License found in upstream DESCRIPTION: GPL (>= 2).

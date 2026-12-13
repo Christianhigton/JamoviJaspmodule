@@ -91,13 +91,47 @@
     if (!is.null(fit$contrasts) && length(fit$call$contrasts))
         args$contrasts <- stats::setNames(fit$call$contrasts, rename(names(fit$call$contrasts)))
     if (!is.null(mult.levs)) names(mult.levs) <- rename(names(mult.levs))
-    emm <- run(do.call(stats::lm, args), rename(specs), rename(by), mult.levs)
+    .je_emm_restore(run(do.call(stats::lm, args), rename(specs), rename(by), mult.levs), restore)
+}
 
+# Put the real variable names back into an emmeans grid
+.je_emm_restore <- function(emm, restore) {
     names(emm@grid)    <- restore(names(emm@grid))
     names(emm@levels)  <- restore(names(emm@levels))
     emm@misc$pri.vars  <- restore(emm@misc$pri.vars)
     emm@misc$by.vars   <- restore(emm@misc$by.vars)
     emm
+}
+
+# An emmeans result as a data frame. When no mean in it can be estimated (empty
+# cells) emmeans names the columns z.ratio and asymp.LCL instead of t.ratio and
+# lower.CL, so give them one set of names.
+.je_emm_df <- function(x) {
+    d   <- as.data.frame(x)
+    map <- c(z.ratio = "t.ratio", asymp.LCL = "lower.CL", asymp.UCL = "upper.CL")
+    hit <- names(d) %in% names(map)
+    names(d)[hit] <- map[names(d)[hit]]
+    d
+}
+
+.je_empty_cells_note <- paste0(
+    "Blank rows could not be estimated because some combinations of factor levels have no cases. ",
+    "Remove very small groups, or leave the interactions out under Model terms.")
+
+# ── Keeping one failed section from losing the rest ───────────────────────────
+# An uncaught error makes jamovi drop every table of the analysis, so an
+# optional section that fails is replaced by a short message.
+.je_try <- function(label, expr) {
+    tryCatch(expr, error = function(e)
+        paste0("<p>", .je_escape(label), " could not be calculated: ", .je_escape(conditionMessage(e)), "</p>"))
+}
+
+# Message when a factor has fewer than two levels among the cases used, else NULL
+.je_one_level <- function(dat, factors) {
+    bad <- Filter(function(f) nlevels(droplevels(as.factor(dat[[f]]))) < 2, factors)
+    if (length(bad) == 0) return(NULL)
+    paste0(paste0("'", bad, "'", collapse = ", "), if (length(bad) == 1) " has" else " have",
+           " only one level among the complete cases. A factor needs at least two.")
 }
 
 # ── Saving residuals and predictions to the data ──────────────────────────────

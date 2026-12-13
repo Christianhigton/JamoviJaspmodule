@@ -73,6 +73,14 @@ children:
                 format: number
                 suffix: '%'
                 width: small
+          - type: CheckBox
+            name: postHocTypeStandardBootstrap
+            label: Bootstrap confidence intervals for effect sizes
+            children:
+              - type: TextBox
+                name: postHocTypeStandardBootstrapSamples
+                format: number
+                label: Samples
       - type: CheckBox
         name: vovkSellke
         label: Vovk-Sellke maximum p-ratio
@@ -99,7 +107,9 @@ children:
         format: string
         width: largest
       - type: Label
-        label: 'Leave blank for the full factorial (all factor interactions, covariates as main effects). Separate typed terms with commas, e.g. A, B, Age, A:B'
+        label: 'Blank: all factor interactions, covariates as main effects.'
+      - type: Label
+        label: 'Or type terms with commas, e.g. A, B, Age, A:B'
   - type: CollapseBox
     label: Assumption Checks
     collapsed: true
@@ -113,9 +123,6 @@ children:
           - type: Label
             label: Homogeneity corrections
           - type: CheckBox
-            name: homogeneityCorrectionNone
-            label: None
-          - type: CheckBox
             name: homogeneityCorrectionBrown
             label: Brown-Forsythe
           - type: CheckBox
@@ -124,16 +131,6 @@ children:
       - type: CheckBox
         name: qqPlot
         label: Q-Q plot residuals
-        children:
-          - type: CheckBox
-            name: qqPlotCi
-            label: Confidence interval
-            children:
-              - type: TextBox
-                name: qqPlotCiLevel
-                format: number
-                suffix: '%'
-                width: small
   - type: CollapseBox
     label: Contrasts
     collapsed: true
@@ -162,87 +159,14 @@ children:
         label: Syntax (e.g., groupA > groupB > groupC)
         format: string
         width: largest
-      - type: VariableSupplier
-        persistentItems: false
-        stretchFactor: 1
-        children:
-          - type: TargetLayoutBox
-            label: Restricted marginal mean terms
-            children:
-              - type: VariablesListBox
-                name: restrictedMarginalMeanTerms
-                isTarget: true
       - type: LayoutBox
         margin: large
         children:
           - type: Label
             label: Syntax settings
           - type: CheckBox
-            name: restrictedInterceptInclusion
-            label: Include intercept
-          - type: CheckBox
             name: restrictedAvailableCoefficients
             label: Show available coefficients
-      - type: LayoutBox
-        margin: large
-        children:
-          - type: Label
-            label: Set for all models
-          - type: CheckBox
-            name: restrictedModelSummaryForAllModels
-            label: Model summary
-          - type: CheckBox
-            name: restrictedMarginalMeanForAllModels
-            label: Marginal means
-          - type: CheckBox
-            name: restrictedInformedHypothesisTestForAllModels
-            label: Informed hypothesis tests
-      - type: LayoutBox
-        margin: large
-        children:
-          - type: Label
-            label: Model comparison
-          - type: ComboBox
-            name: restrictedModelComparison
-            label: Add to comparison
-          - type: CheckBox
-            name: restrictedModelComparisonWeights
-            label: Add weight ratios
-            children:
-              - type: ComboBox
-                name: restrictedModelComparisonReference
-                label: Reference model
-          - type: CheckBox
-            name: restrictedModelComparisonMatrix
-            label: Relative weights matrix
-          - type: CheckBox
-            name: restrictedModelComparisonCoefficients
-            label: Compare model coefficients
-            children:
-              - type: CheckBox
-                name: restrictedModelComparisonCoefficientsHighlight
-                label: Highlight active restrictions
-      - type: LayoutBox
-        margin: large
-        children:
-          - type: Label
-            label: Uncertainty quantification
-          - type: ComboBox
-            name: restrictedHeterogeneityCorrection
-            label: Heterogeneity correction
-          - type: CheckBox
-            name: restrictedBootstrap
-            label: Bootstrapping
-            children:
-              - type: TextBox
-                name: restrictedBootstrapSamples
-                format: number
-                label: Samples
-              - type: TextBox
-                name: restrictedBootstrapCiLevel
-                format: number
-                suffix: '%'
-                label: Confidence intervals
   - type: CollapseBox
     label: Post Hoc Tests
     collapsed: true
@@ -269,14 +193,6 @@ children:
             name: postHocTypeStandard
             label: Standard
             children:
-              - type: CheckBox
-                name: postHocTypeStandardBootstrap
-                label: From
-                children:
-                  - type: TextBox
-                    name: postHocTypeStandardBootstrapSamples
-                    format: number
-                    label: bootstraps
               - type: CheckBox
                 name: postHocTypeStandardEffectSize
                 label: Effect size
@@ -329,14 +245,6 @@ children:
           - type: CheckBox
             name: postHocSignificanceFlag
             label: Flag significant comparisons
-          - type: CheckBox
-            name: postHocLetterTable
-            label: Letter-based grouping table
-            children:
-              - type: TextBox
-                name: postHocLetterAlpha
-                format: number
-                label: 'α-level:'
   - type: CollapseBox
     label: Descriptive Plots
     collapsed: true
@@ -477,14 +385,6 @@ children:
                 name: marginalMeanTerms
                 isTarget: true
       - type: CheckBox
-        name: marginalMeanBootstrap
-        label: From
-        children:
-          - type: TextBox
-            name: marginalMeanBootstrapSamples
-            format: number
-            label: bootstraps
-      - type: CheckBox
         name: marginalMeanComparedToZero
         label: Compare marginal means to 0
       - type: ComboBox
@@ -549,11 +449,6 @@ children:
           - type: CheckBox
             name: kruskalEta
             label: η²
-          - type: TextBox
-            name: kruskalCiLevel
-            format: number
-            suffix: '%'
-            label: Confidence
       - type: CheckBox
         name: postHocTypeDunn
         label: Dunn's post hoc tests

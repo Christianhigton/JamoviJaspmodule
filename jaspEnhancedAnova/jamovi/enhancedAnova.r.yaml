@@ -63,6 +63,8 @@ items:
         - fixedFactors
         - covariates
         - wlsWeights
+        - randomFactors
+        - modelTerms
     - name: predictOV
       title: Predicted values
       type: Output
@@ -74,6 +76,8 @@ items:
         - fixedFactors
         - covariates
         - wlsWeights
+        - randomFactors
+        - modelTerms
     - { name: apa, title: APA Reporting, type: Html }
     - { name: teaching, title: Teaching Mode, type: Html }
     - { name: publication, title: Publication Mode, type: Html }

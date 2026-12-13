@@ -3,7 +3,7 @@ name: enhancedAncova
 title: JASP Enhanced ANCOVA
 menuGroup: JASP Enhanced ANOVA
 menuTitle: ANCOVA
-version: '0.3.0'
+version: '0.3.2'
 jas: '1.2'
 description:
     main: >
@@ -45,13 +45,13 @@ options:
     - { name: modelTerms, title: Model terms, type: String, default: '' }
 
     # Assumption Checks
-    - { name: homogeneityTests,           title: Homogeneity tests,    type: Bool, default: false }
-    - { name: homogeneityCorrectionNone,  title: None,                 type: Bool, default: true  }
+    - { name: homogeneityTests,           title: Homogeneity tests,    type: Bool, default: true }
+    - { name: homogeneityCorrectionNone,  title: None,                 type: Bool, default: true, hidden: true }
     - { name: homogeneityCorrectionBrown, title: Brown-Forsythe,       type: Bool, default: false }
     - { name: homogeneityCorrectionWelch, title: Welch,                type: Bool, default: false }
     - { name: qqPlot,                     title: Q-Q plot residuals,   type: Bool, default: false }
-    - { name: qqPlotCi,                   title: Confidence interval,  type: Bool, default: false }
-    - { name: qqPlotCiLevel,              title: CI level,             type: Number, min: 50, max: 99.9, default: 95 }
+    - { name: qqPlotCi,                   title: Confidence interval,  type: Bool, default: false, hidden: true }
+    - { name: qqPlotCiLevel,              title: CI level,             type: Number, min: 50, max: 99.9, default: 95, hidden: true }
 
     # Contrasts
     - name: contrastType
@@ -72,12 +72,13 @@ options:
 
     # Order Restricted Hypotheses
     - { name: restrictedSyntax,                              title: Hypothesis syntax,            type: String, default: '' }
-    - { name: restrictedInterceptInclusion,                  title: Include intercept,            type: Bool, default: false }
+    - { name: restrictedInterceptInclusion,                  title: Include intercept,            type: Bool, default: false, hidden: true }
     - { name: restrictedAvailableCoefficients,               title: Show available coefficients,  type: Bool, default: false }
-    - { name: restrictedModelSummaryForAllModels,            title: Model summary,                type: Bool, default: false }
-    - { name: restrictedMarginalMeanForAllModels,            title: Marginal means,               type: Bool, default: false }
-    - { name: restrictedInformedHypothesisTestForAllModels,  title: Informed hypothesis tests,    type: Bool, default: false }
+    - { name: restrictedModelSummaryForAllModels,            title: Model summary,                type: Bool, default: false, hidden: true }
+    - { name: restrictedMarginalMeanForAllModels,            title: Marginal means,               type: Bool, default: false, hidden: true }
+    - { name: restrictedInformedHypothesisTestForAllModels,  title: Informed hypothesis tests,    type: Bool, default: false, hidden: true }
     - name: restrictedModelComparison
+      hidden: true
       title: Add to comparison
       type: List
       options:
@@ -85,18 +86,20 @@ options:
         - { name: unconstrained, title: Unconstrained model }
         - { name: none,          title: None                }
       default: complement
-    - { name: restrictedModelComparisonWeights,              title: Add weight ratios,            type: Bool, default: true  }
+    - { name: restrictedModelComparisonWeights,              title: Add weight ratios,            type: Bool, default: true, hidden: true }
     - name: restrictedModelComparisonReference
+      hidden: true
       title: Reference model
       type: List
       options:
         - { name: complement,    title: Complement model    }
         - { name: unconstrained, title: Unconstrained model }
       default: complement
-    - { name: restrictedModelComparisonMatrix,                    title: Relative weights matrix,      type: Bool, default: false }
-    - { name: restrictedModelComparisonCoefficients,              title: Compare model coefficients,   type: Bool, default: false }
-    - { name: restrictedModelComparisonCoefficientsHighlight,     title: Highlight active restrictions,type: Bool, default: true  }
+    - { name: restrictedModelComparisonMatrix,                    title: Relative weights matrix,      type: Bool, default: false, hidden: true }
+    - { name: restrictedModelComparisonCoefficients,              title: Compare model coefficients,   type: Bool, default: false, hidden: true }
+    - { name: restrictedModelComparisonCoefficientsHighlight,     title: Highlight active restrictions,type: Bool, default: true, hidden: true }
     - name: restrictedHeterogeneityCorrection
+      hidden: true
       title: Heterogeneity correction
       type: List
       options:
@@ -109,10 +112,10 @@ options:
         - { name: huberWhite4m, title: HC4m  }
         - { name: huberWhite5,  title: HC5   }
       default: none
-    - { name: restrictedBootstrap,        title: Bootstrapping,         type: Bool,    default: false }
-    - { name: restrictedBootstrapSamples, title: Samples,               type: Integer, min: 100, max: 100000, default: 1000 }
-    - { name: restrictedBootstrapCiLevel, title: Confidence intervals,  type: Number,  min: 50, max: 99.9, default: 95 }
-    - { name: restrictedMarginalMeanTerms, title: Restricted marginal mean terms, type: Variables, suggested: [nominal, ordinal], permitted: [factor], default: null }
+    - { name: restrictedBootstrap,        title: Bootstrapping,         type: Bool,    default: false, hidden: true }
+    - { name: restrictedBootstrapSamples, title: Samples,               type: Integer, min: 100, max: 100000, default: 1000, hidden: true }
+    - { name: restrictedBootstrapCiLevel, title: Confidence intervals,  type: Number,  min: 50, max: 99.9, default: 95, hidden: true }
+    - { name: restrictedMarginalMeanTerms, title: Restricted marginal mean terms, type: Variables, suggested: [nominal, ordinal], permitted: [factor], default: null, hidden: true }
 
     # Post Hoc Tests
     - { name: postHocTerms,                       title: Post hoc terms,                          type: Variables, suggested: [nominal, ordinal], permitted: [factor], default: null }
@@ -132,8 +135,8 @@ options:
     - { name: postHocCi,                          title: Confidence intervals,                    type: Bool, default: true  }
     - { name: postHocCiLevel,                     title: CI level,                                type: Number, min: 50, max: 99.9, default: 95 }
     - { name: postHocSignificanceFlag,            title: Flag significant comparisons,            type: Bool, default: false }
-    - { name: postHocLetterTable,                 title: Letter-based grouping table,             type: Bool, default: false }
-    - { name: postHocLetterAlpha,                 title: Alpha level,                             type: Number, min: 0, max: 1, default: 0.05 }
+    - { name: postHocLetterTable,                 title: Letter-based grouping table,             type: Bool, default: false, hidden: true }
+    - { name: postHocLetterAlpha,                 title: Alpha level,                             type: Number, min: 0, max: 1, default: 0.05, hidden: true }
 
     # Descriptive Plots
     - { name: descriptivePlotHorizontalAxis, title: Horizontal Axis,  type: Variable, suggested: [nominal, ordinal], permitted: [factor], default: null }
@@ -170,8 +173,8 @@ options:
 
     # Marginal Means
     - { name: marginalMeanTerms,         title: Marginal means terms,           type: Variables, suggested: [nominal, ordinal], permitted: [factor], default: null }
-    - { name: marginalMeanBootstrap,     title: From bootstraps,                type: Bool,    default: false }
-    - { name: marginalMeanBootstrapSamples, title: Bootstrap samples,           type: Integer, min: 100, max: 100000, default: 1000 }
+    - { name: marginalMeanBootstrap,     title: From bootstraps,                type: Bool,    default: false, hidden: true }
+    - { name: marginalMeanBootstrapSamples, title: Bootstrap samples,           type: Integer, min: 100, max: 100000, default: 1000, hidden: true }
     - { name: marginalMeanComparedToZero,title: Compare marginal means to 0,   type: Bool,    default: false }
     - name: marginalMeanCiCorrection
       title: Confidence interval adjustment
@@ -192,7 +195,7 @@ options:
     - { name: kruskalEffectSizeEstimates, title: Estimates of effect size,   type: Bool, default: false }
     - { name: kruskalEpsilon,             title: "ε²",             type: Bool, default: true  }
     - { name: kruskalEta,                 title: "η²",             type: Bool, default: false }
-    - { name: kruskalCiLevel,             title: Confidence,                 type: Number, min: 50, max: 99.9, default: 95 }
+    - { name: kruskalCiLevel,             title: Confidence,                 type: Number, min: 50, max: 99.9, default: 95, hidden: true }
     - { name: postHocTypeDunn,            title: "Dunn's post hoc tests",    type: Bool, default: false }
 
     # Export

@@ -45,7 +45,8 @@ Implemented for the current build:
 - within-factor contrast inference
 - post hoc paired comparisons
 - marginal means and simple effects by between-subject factor
-- Friedman test
+- Friedman test with Kendall's W and Conover's post hoc comparisons
+- Levene's test for each repeated measures cell, and an optional pooled error term for follow-up tests
 - Q-Q, residual, and raincloud-style plots
 - generated subject-level mean residual and prediction columns
 - APA/reproducibility text
@@ -68,6 +69,20 @@ Implemented for the current build:
 - univariate follow-up tables
 - assumption checks, descriptives and APA/reproducibility text
 
+## Compared with JASP
+
+The four analyses were run beside JASP 0.98 on the same data: balanced and unbalanced groups, missing values, covariates, weights, Type I, II and III sums of squares, every contrast type, and each correction JASP offers. These results agree: the ANOVA, ANCOVA and repeated measures tables, Levene, Welch and Brown-Forsythe, Mauchly and the sphericity corrections, partial effect sizes, contrasts, post hoc tests (including Games-Howell, Dunnett and Dunn), marginal means, simple main effects, Kruskal-Wallis, Friedman and Conover, and the MANOVA tests.
+
+Some results differ on purpose:
+
+- **Repeated measures η² and ω².** These use the total sum of squares. JASP leaves out differences between participants when there is no between-subject factor, and uses another formula for ω². Partial and generalized η², and partial ω², agree.
+- **MANOVA.** The default is Type III sums of squares; JASP uses Type I. Choose Type I to match.
+- **Post hoc confidence intervals.** Each table's interval goes with its own correction. JASP shows one interval for all corrections.
+
+With a covariate in repeated measures ANOVA, the module follows JASP and does not centre it. The Type III main effect of the repeated measures factor is then tested where the covariate is 0, which is rarely what you want for something like age. Subtract the mean from the covariate first to test it for an average participant. Marginal means and post hoc tests already use the mean.
+
+Not included: letter-based grouping tables, bootstrapped marginal means and post hoc tests, intervals on Q-Q plots, and most of JASP's extra settings for order-restricted hypotheses.
+
 ## Disabled Analyses
 
 The following analysis shells are retained in `disabled/` but are not currently built into the jamovi module:
@@ -80,7 +95,7 @@ To re-enable one later, move its `.a.yaml`, `.u.yaml`, and `.r.yaml` files from 
 
 ## Known Limitations
 
-This is not yet full JASP parity. Remaining work includes exact JASP multi-factor custom contrast grammar, full multi-factor/nested repeated-measures construction, Bayesian/order-restricted Bayes factors, complete sphericity epsilon reporting, and independent verification against JASP fixtures.
+This is not yet full JASP parity. Remaining work includes exact JASP multi-factor custom contrast grammar, full multi-factor/nested repeated-measures construction, Bayesian/order-restricted Bayes factors and the options listed as not included above.
 
 ## Attribution
 

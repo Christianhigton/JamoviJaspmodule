@@ -1,10 +1,10 @@
 # Deployment
 
-These commands build and install the current `jaspEnhancedAnova` development module.
+These commands build and install the `jaspEnhancedAnova` development module. For `jaspEnhancedRegression`, use the same commands with that folder name and `jaspEnhancedRegression_0.2.0.jmo`; it has no disabled analyses.
 
 ## Active Module
 
-Only these analyses are currently enabled:
+Only these analyses are currently enabled in `jaspEnhancedAnova`:
 
 - JASP Enhanced ANOVA
 - JASP Enhanced Repeated Measures ANOVA
@@ -33,7 +33,7 @@ cd /Users/christianhigton/JamoviJaspmodule/jaspEnhancedAnova
   --build '.' \
   --home '/Applications/jamovi.app' \
   --assume-app-version '2.7.0' \
-  --jmo '/Users/christianhigton/JamoviJaspmodule/jaspEnhancedAnova_0.3.0.jmo'
+  --jmo '/Users/christianhigton/JamoviJaspmodule/jaspEnhancedAnova_0.3.2.jmo'
 ```
 
 ## Manual Local Install
@@ -43,7 +43,7 @@ The jamovi binary on this machine does not accept `--install`, so install by unp
 ```sh
 cd /Users/christianhigton/JamoviJaspmodule
 rm -rf /private/tmp/jaspEnhancedAnova-install
-unzip -q jaspEnhancedAnova_0.3.0.jmo -d /private/tmp/jaspEnhancedAnova-install
+unzip -q jaspEnhancedAnova_0.3.2.jmo -d /private/tmp/jaspEnhancedAnova-install
 ditto /private/tmp/jaspEnhancedAnova-install/jaspEnhancedAnova \
   "/Users/christianhigton/Library/Application Support/jamovi/modules/jaspEnhancedAnova"
 ```
@@ -63,6 +63,16 @@ DYLD_LIBRARY_PATH="$R_HOME/lib:$A/Frameworks" "$R_HOME/bin/exec/R" --vanilla --s
   "/Applications/jamovi.app/Contents/Resources/modules/base/R"))
 library(jaspEnhancedAnova)
 cat("loaded", as.character(packageVersion("jaspEnhancedAnova")), "\n")'
+```
+
+## Run the Tests
+
+With `R_HOME` and `DYLD_LIBRARY_PATH` set as above, point the test script at an unpacked build. Change the module name to test the other module:
+
+```sh
+M=jaspEnhancedRegression
+"$R_HOME/bin/exec/R" --vanilla --slave --file=.github/scripts/run-tests.R --args \
+  "/private/tmp/$M-install/$M" "$M/tests/testthat" "$A/Resources/modules"
 ```
 
 ## Re-enable Disabled Analyses Later

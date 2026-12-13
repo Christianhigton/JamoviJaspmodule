@@ -132,9 +132,6 @@ children:
           - type: Label
             label: Sphericity corrections
           - type: CheckBox
-            name: sphericityCorrectionNone
-            label: None
-          - type: CheckBox
             name: sphericityCorrectionGreenhouseGeisser
             label: Greenhouse-Geisser
           - type: CheckBox
@@ -146,16 +143,6 @@ children:
       - type: CheckBox
         name: qqPlot
         label: Q-Q plot residuals
-        children:
-          - type: CheckBox
-            name: qqPlotCi
-            label: Confidence interval
-            children:
-              - type: TextBox
-                name: qqPlotCiLevel
-                format: number
-                suffix: '%'
-                width: small
   - type: CollapseBox
     label: Contrasts
     collapsed: true
@@ -184,84 +171,14 @@ children:
         label: Syntax (e.g., groupA > groupB > groupC)
         format: string
         width: largest
-      - type: VariableSupplier
-        persistentItems: false
-        stretchFactor: 1
-        children:
-          - type: TargetLayoutBox
-            label: Restricted marginal mean terms
-            children:
-              - type: VariablesListBox
-                name: restrictedMarginalMeanTerms
-                isTarget: true
       - type: LayoutBox
         margin: large
         children:
           - type: Label
             label: Syntax settings
           - type: CheckBox
-            name: restrictedInterceptInclusion
-            label: Include intercept
-          - type: CheckBox
             name: restrictedAvailableCoefficients
             label: Show available coefficients
-      - type: LayoutBox
-        margin: large
-        children:
-          - type: Label
-            label: Set for all models
-          - type: CheckBox
-            name: restrictedModelSummaryForAllModels
-            label: Model summary
-          - type: CheckBox
-            name: restrictedMarginalMeanForAllModels
-            label: Marginal means
-      - type: LayoutBox
-        margin: large
-        children:
-          - type: Label
-            label: Model comparison
-          - type: ComboBox
-            name: restrictedModelComparison
-            label: Add to comparison
-          - type: CheckBox
-            name: restrictedModelComparisonWeights
-            label: Add weight ratios
-            children:
-              - type: ComboBox
-                name: restrictedModelComparisonReference
-                label: Reference model
-          - type: CheckBox
-            name: restrictedModelComparisonMatrix
-            label: Relative weights matrix
-          - type: CheckBox
-            name: restrictedModelComparisonCoefficients
-            label: Compare model coefficients
-            children:
-              - type: CheckBox
-                name: restrictedModelComparisonCoefficientsHighlight
-                label: Highlight active restrictions
-      - type: LayoutBox
-        margin: large
-        children:
-          - type: Label
-            label: Uncertainty quantification
-          - type: ComboBox
-            name: restrictedHeterogeneityCorrection
-            label: Heterogeneity correction
-          - type: CheckBox
-            name: restrictedBootstrap
-            label: Bootstrapping
-            children:
-              - type: TextBox
-                name: restrictedBootstrapSamples
-                format: number
-                label: Samples
-              - type: TextBox
-                name: restrictedBootstrapCiLevel
-                format: number
-                suffix: '%'
-                label: Confidence intervals
   - type: CollapseBox
     label: Post Hoc Tests
     collapsed: true
@@ -327,14 +244,6 @@ children:
           - type: CheckBox
             name: postHocSignificanceFlag
             label: Flag significant comparisons
-          - type: CheckBox
-            name: postHocLetterTable
-            label: Letter-based grouping table
-            children:
-              - type: TextBox
-                name: postHocLetterAlpha
-                format: number
-                label: 'α-level:'
   - type: CollapseBox
     label: Descriptive Plots
     collapsed: true
@@ -375,9 +284,6 @@ children:
         format: string
         label: Label y-axis
         width: largest
-      - type: CheckBox
-        name: descriptivePlotErrorBarPooled
-        label: Average across unused RM factors
       - type: LayoutBox
         margin: large
         children:
@@ -431,9 +337,6 @@ children:
         format: string
         label: Label y-axis
         width: largest
-      - type: CheckBox
-        name: usePooledStandErrorCITwo
-        label: Average across unused RM factors
       - type: CheckBox
         name: normalizeErrorBarsBarplot
         label: Normalize error bars
@@ -513,14 +416,6 @@ children:
                 name: marginalMeanTerms
                 isTarget: true
       - type: CheckBox
-        name: marginalMeanBootstrap
-        label: From
-        children:
-          - type: TextBox
-            name: marginalMeanBootstrapSamples
-            format: number
-            label: bootstraps
-      - type: CheckBox
         name: marginalMeanComparedToZero
         label: Compare marginal means to 0
       - type: ComboBox
@@ -554,30 +449,13 @@ children:
     label: Nonparametrics
     collapsed: true
     children:
-      - type: VariableSupplier
-        stretchFactor: 1
-        suggested:
-          - nominal
-          - ordinal
-        persistentItems: false
-        children:
-          - type: TargetLayoutBox
-            label: RM Factor
-            children:
-              - type: VariablesListBox
-                name: friedmanWithinFactor
-                maxItemCount: 1
-                isTarget: true
-          - type: TargetLayoutBox
-            label: Optional Grouping Factor
-            children:
-              - type: VariablesListBox
-                name: friedmanBetweenFactor
-                maxItemCount: 1
-                isTarget: true
       - type: CheckBox
-        name: conoverTest
-        label: Conover's post hoc tests
+        name: friedman
+        label: Friedman test
+        children:
+          - type: CheckBox
+            name: conoverTest
+            label: Conover's post hoc tests
   - type: CollapseBox
     label: Export
     collapsed: true

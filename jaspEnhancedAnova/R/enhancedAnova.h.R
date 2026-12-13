@@ -21,7 +21,8 @@ enhancedAnovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
             effectSizeCiLevel = 95,
             vovkSellke = FALSE,
             sumOfSquares = "type3",
-            homogeneityTests = FALSE,
+            modelTerms = "",
+            homogeneityTests = TRUE,
             homogeneityCorrectionNone = TRUE,
             homogeneityCorrectionBrown = FALSE,
             homogeneityCorrectionWelch = FALSE,
@@ -192,14 +193,19 @@ enhancedAnovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
                     "type2",
                     "type3"),
                 default="type3")
+            private$..modelTerms <- jmvcore::OptionString$new(
+                "modelTerms",
+                modelTerms,
+                default="")
             private$..homogeneityTests <- jmvcore::OptionBool$new(
                 "homogeneityTests",
                 homogeneityTests,
-                default=FALSE)
+                default=TRUE)
             private$..homogeneityCorrectionNone <- jmvcore::OptionBool$new(
                 "homogeneityCorrectionNone",
                 homogeneityCorrectionNone,
-                default=TRUE)
+                default=TRUE,
+                hidden=TRUE)
             private$..homogeneityCorrectionBrown <- jmvcore::OptionBool$new(
                 "homogeneityCorrectionBrown",
                 homogeneityCorrectionBrown,
@@ -215,13 +221,15 @@ enhancedAnovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
             private$..qqPlotCi <- jmvcore::OptionBool$new(
                 "qqPlotCi",
                 qqPlotCi,
-                default=FALSE)
+                default=FALSE,
+                hidden=TRUE)
             private$..qqPlotCiLevel <- jmvcore::OptionNumber$new(
                 "qqPlotCiLevel",
                 qqPlotCiLevel,
                 min=50,
                 max=99.9,
-                default=95)
+                default=95,
+                hidden=TRUE)
             private$..contrastType <- jmvcore::OptionList$new(
                 "contrastType",
                 contrastType,
@@ -255,7 +263,8 @@ enhancedAnovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
             private$..restrictedInterceptInclusion <- jmvcore::OptionBool$new(
                 "restrictedInterceptInclusion",
                 restrictedInterceptInclusion,
-                default=FALSE)
+                default=FALSE,
+                hidden=TRUE)
             private$..restrictedAvailableCoefficients <- jmvcore::OptionBool$new(
                 "restrictedAvailableCoefficients",
                 restrictedAvailableCoefficients,
@@ -263,18 +272,22 @@ enhancedAnovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
             private$..restrictedModelSummaryForAllModels <- jmvcore::OptionBool$new(
                 "restrictedModelSummaryForAllModels",
                 restrictedModelSummaryForAllModels,
-                default=FALSE)
+                default=FALSE,
+                hidden=TRUE)
             private$..restrictedMarginalMeanForAllModels <- jmvcore::OptionBool$new(
                 "restrictedMarginalMeanForAllModels",
                 restrictedMarginalMeanForAllModels,
-                default=FALSE)
+                default=FALSE,
+                hidden=TRUE)
             private$..restrictedInformedHypothesisTestForAllModels <- jmvcore::OptionBool$new(
                 "restrictedInformedHypothesisTestForAllModels",
                 restrictedInformedHypothesisTestForAllModels,
-                default=FALSE)
+                default=FALSE,
+                hidden=TRUE)
             private$..restrictedModelComparison <- jmvcore::OptionList$new(
                 "restrictedModelComparison",
                 restrictedModelComparison,
+                hidden=TRUE,
                 options=list(
                     "complement",
                     "unconstrained",
@@ -283,10 +296,12 @@ enhancedAnovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
             private$..restrictedModelComparisonWeights <- jmvcore::OptionBool$new(
                 "restrictedModelComparisonWeights",
                 restrictedModelComparisonWeights,
-                default=TRUE)
+                default=TRUE,
+                hidden=TRUE)
             private$..restrictedModelComparisonReference <- jmvcore::OptionList$new(
                 "restrictedModelComparisonReference",
                 restrictedModelComparisonReference,
+                hidden=TRUE,
                 options=list(
                     "complement",
                     "unconstrained"),
@@ -294,18 +309,22 @@ enhancedAnovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
             private$..restrictedModelComparisonMatrix <- jmvcore::OptionBool$new(
                 "restrictedModelComparisonMatrix",
                 restrictedModelComparisonMatrix,
-                default=FALSE)
+                default=FALSE,
+                hidden=TRUE)
             private$..restrictedModelComparisonCoefficients <- jmvcore::OptionBool$new(
                 "restrictedModelComparisonCoefficients",
                 restrictedModelComparisonCoefficients,
-                default=FALSE)
+                default=FALSE,
+                hidden=TRUE)
             private$..restrictedModelComparisonCoefficientsHighlight <- jmvcore::OptionBool$new(
                 "restrictedModelComparisonCoefficientsHighlight",
                 restrictedModelComparisonCoefficientsHighlight,
-                default=TRUE)
+                default=TRUE,
+                hidden=TRUE)
             private$..restrictedHeterogeneityCorrection <- jmvcore::OptionList$new(
                 "restrictedHeterogeneityCorrection",
                 restrictedHeterogeneityCorrection,
+                hidden=TRUE,
                 options=list(
                     "none",
                     "huberWhite0",
@@ -319,19 +338,22 @@ enhancedAnovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
             private$..restrictedBootstrap <- jmvcore::OptionBool$new(
                 "restrictedBootstrap",
                 restrictedBootstrap,
-                default=FALSE)
+                default=FALSE,
+                hidden=TRUE)
             private$..restrictedBootstrapSamples <- jmvcore::OptionInteger$new(
                 "restrictedBootstrapSamples",
                 restrictedBootstrapSamples,
                 min=100,
                 max=100000,
-                default=1000)
+                default=1000,
+                hidden=TRUE)
             private$..restrictedBootstrapCiLevel <- jmvcore::OptionNumber$new(
                 "restrictedBootstrapCiLevel",
                 restrictedBootstrapCiLevel,
                 min=50,
                 max=99.9,
-                default=95)
+                default=95,
+                hidden=TRUE)
             private$..restrictedMarginalMeanTerms <- jmvcore::OptionVariables$new(
                 "restrictedMarginalMeanTerms",
                 restrictedMarginalMeanTerms,
@@ -340,7 +362,8 @@ enhancedAnovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
                     "ordinal"),
                 permitted=list(
                     "factor"),
-                default=NULL)
+                default=NULL,
+                hidden=TRUE)
             private$..postHocTerms <- jmvcore::OptionVariables$new(
                 "postHocTerms",
                 postHocTerms,
@@ -421,13 +444,15 @@ enhancedAnovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
             private$..postHocLetterTable <- jmvcore::OptionBool$new(
                 "postHocLetterTable",
                 postHocLetterTable,
-                default=FALSE)
+                default=FALSE,
+                hidden=TRUE)
             private$..postHocLetterAlpha <- jmvcore::OptionNumber$new(
                 "postHocLetterAlpha",
                 postHocLetterAlpha,
                 min=0,
                 max=1,
-                default=0.05)
+                default=0.05,
+                hidden=TRUE)
             private$..descriptivePlotHorizontalAxis <- jmvcore::OptionVariable$new(
                 "descriptivePlotHorizontalAxis",
                 descriptivePlotHorizontalAxis,
@@ -545,13 +570,15 @@ enhancedAnovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
             private$..marginalMeanBootstrap <- jmvcore::OptionBool$new(
                 "marginalMeanBootstrap",
                 marginalMeanBootstrap,
-                default=FALSE)
+                default=FALSE,
+                hidden=TRUE)
             private$..marginalMeanBootstrapSamples <- jmvcore::OptionInteger$new(
                 "marginalMeanBootstrapSamples",
                 marginalMeanBootstrapSamples,
                 min=100,
                 max=100000,
-                default=1000)
+                default=1000,
+                hidden=TRUE)
             private$..marginalMeanComparedToZero <- jmvcore::OptionBool$new(
                 "marginalMeanComparedToZero",
                 marginalMeanComparedToZero,
@@ -617,7 +644,8 @@ enhancedAnovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
                 kruskalCiLevel,
                 min=50,
                 max=99.9,
-                default=95)
+                default=95,
+                hidden=TRUE)
             private$..postHocTypeDunn <- jmvcore::OptionBool$new(
                 "postHocTypeDunn",
                 postHocTypeDunn,
@@ -650,6 +678,7 @@ enhancedAnovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
             self$.addOption(private$..effectSizeCiLevel)
             self$.addOption(private$..vovkSellke)
             self$.addOption(private$..sumOfSquares)
+            self$.addOption(private$..modelTerms)
             self$.addOption(private$..homogeneityTests)
             self$.addOption(private$..homogeneityCorrectionNone)
             self$.addOption(private$..homogeneityCorrectionBrown)
@@ -746,6 +775,7 @@ enhancedAnovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
         effectSizeCiLevel = function() private$..effectSizeCiLevel$value,
         vovkSellke = function() private$..vovkSellke$value,
         sumOfSquares = function() private$..sumOfSquares$value,
+        modelTerms = function() private$..modelTerms$value,
         homogeneityTests = function() private$..homogeneityTests$value,
         homogeneityCorrectionNone = function() private$..homogeneityCorrectionNone$value,
         homogeneityCorrectionBrown = function() private$..homogeneityCorrectionBrown$value,
@@ -841,6 +871,7 @@ enhancedAnovaOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
         ..effectSizeCiLevel = NA,
         ..vovkSellke = NA,
         ..sumOfSquares = NA,
+        ..modelTerms = NA,
         ..homogeneityTests = NA,
         ..homogeneityCorrectionNone = NA,
         ..homogeneityCorrectionBrown = NA,
@@ -1128,7 +1159,9 @@ enhancedAnovaResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
                     "dependent",
                     "fixedFactors",
                     "covariates",
-                    "wlsWeights")))
+                    "wlsWeights",
+                    "randomFactors",
+                    "modelTerms")))
             self$add(jmvcore::Output$new(
                 options=options,
                 name="predictOV",
@@ -1140,7 +1173,9 @@ enhancedAnovaResults <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Cla
                     "dependent",
                     "fixedFactors",
                     "covariates",
-                    "wlsWeights")))
+                    "wlsWeights",
+                    "randomFactors",
+                    "modelTerms")))
             self$add(jmvcore::Html$new(
                 options=options,
                 name="apa",
@@ -1170,7 +1205,7 @@ enhancedAnovaBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             super$initialize(
                 package = "jaspEnhancedAnova",
                 name = "enhancedAnova",
-                version = c(0,3,0),
+                version = c(0,3,2),
                 options = options,
                 results = enhancedAnovaResults$new(options=options),
                 data = data,
@@ -1206,6 +1241,7 @@ enhancedAnovaBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
 #' @param effectSizeCiLevel .
 #' @param vovkSellke .
 #' @param sumOfSquares .
+#' @param modelTerms .
 #' @param homogeneityTests .
 #' @param homogeneityCorrectionNone .
 #' @param homogeneityCorrectionBrown .
@@ -1319,7 +1355,8 @@ enhancedAnova <- function(
     effectSizeCiLevel = 95,
     vovkSellke = FALSE,
     sumOfSquares = "type3",
-    homogeneityTests = FALSE,
+    modelTerms = "",
+    homogeneityTests = TRUE,
     homogeneityCorrectionNone = TRUE,
     homogeneityCorrectionBrown = FALSE,
     homogeneityCorrectionWelch = FALSE,
@@ -1475,6 +1512,7 @@ enhancedAnova <- function(
         effectSizeCiLevel = effectSizeCiLevel,
         vovkSellke = vovkSellke,
         sumOfSquares = sumOfSquares,
+        modelTerms = modelTerms,
         homogeneityTests = homogeneityTests,
         homogeneityCorrectionNone = homogeneityCorrectionNone,
         homogeneityCorrectionBrown = homogeneityCorrectionBrown,

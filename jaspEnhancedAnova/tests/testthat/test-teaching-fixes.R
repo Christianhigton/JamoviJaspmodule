@@ -52,7 +52,7 @@ test_that("post hoc effect sizes and significance flags are shown", {
                                        postHocEffectSize = TRUE, postHocSignificanceFlag = TRUE)
     t <- tbls(r$postHocSection)[[1]]
     dif <- d$t1 - d$t3  # a1 b1 - a2 b1
-    expect_true(close_to(col_values(t, "Cohen's d")[1], mean(dif) / stats::sd(dif)))
+    expect_true(close_to(col_values(t, "Cohen's d")[1], mean(dif) / cell_sd(d[c("t1", "t2", "t3", "t4")])))
     expect_true(all(col_values(t, "Sig.") %in% c("", "*", "**", "***")))
 })
 
@@ -109,10 +109,10 @@ test_that("RM conditional comparisons split an RM interaction into families", {
                                        postHocConditionalTable = TRUE, postHocCorrectionBonferroni = TRUE,
                                        postHocEffectSize = TRUE)
     t <- tbls(r$postHocSection)
-    expect_true(length(t) == 2 && length(t[[1]]$rowKeys) == 2)
+    expect_true(length(t) == 4 && length(t[[1]]$rowKeys) == 2)  # two families, Holm and Bonferroni
     tt <- stats::t.test(d$t1, d$t3, paired = TRUE)  # A at b1, a family of one
     expect_true(close_to(col_values(t[[1]], "p")[1], tt$p.value))
-    expect_true(close_to(col_values(t[[1]], "Cohen's d")[1], mean(d$t1 - d$t3) / stats::sd(d$t1 - d$t3)))
+    expect_true(close_to(col_values(t[[1]], "Cohen's d")[1], mean(d$t1 - d$t3) / cell_sd(d[c("t1", "t2", "t3", "t4")])))
 })
 
 test_that("tables use fixed decimals and marginal means have plain titles", {

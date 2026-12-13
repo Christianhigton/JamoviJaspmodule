@@ -57,7 +57,9 @@ children:
         format: string
         width: largest
       - type: Label
-        label: 'Leave blank for the full factorial (all factor interactions, covariates as main effects). Separate typed terms with commas, e.g. A, B, Age, A:B'
+        label: 'Blank: all factor interactions, covariates as main effects.'
+      - type: Label
+        label: 'Or type terms with commas, e.g. A, B, Age, A:B'
       - type: CheckBox
         name: includeIntercept
         label: Include intercept

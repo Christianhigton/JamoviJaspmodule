@@ -35,7 +35,7 @@ enhancedAncovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
             }
 
             all_factors <- unique(c(factors, random))
-            for (f in all_factors) dat[[f]] <- as.factor(dat[[f]])
+            for (f in all_factors) dat[[f]] <- droplevels(as.factor(dat[[f]]))
 
             rhs_terms <- .je_model_terms_from_options(self$options$modelTerms, all_factors, covs)
             formula <- stats::as.formula(paste(.je_bq(dep), "~", paste(rhs_terms, collapse = " + ")))
@@ -55,19 +55,19 @@ enhancedAncovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
             n        <- nrow(dat)
 
             effect_tab  <- .je_effect_sizes(aov_tab, n, self$options)
-            desc_tab    <- .je_descriptives(dat, dep, all_factors, self$options)
-            assumptions <- .je_ancova_assumptions(dat, dep, all_factors, covs, fit, self$options)
-            posthoc     <- .je_posthoc(dat, dep, all_factors, fit, self$options)
-            kruskal     <- if (length(.je_chr_vec(self$options$kruskalWallisFactors)) > 0) .je_kruskal(dat, dep, all_factors, self$options) else NULL
-            marginal    <- .je_marginal_means(dat, dep, all_factors, covs, fit, self$options)
-            simple      <- .je_simple_effects(dat, dep, all_factors, fit, self$options)
-            contrast    <- .je_contrasts(dat, dep, all_factors, fit, self$options)
-            bootstrap   <- .je_bootstrap_effects(dat, dep, all_factors, covs, self$options)
+            assumptions <- .je_try("Assumption checks", .je_ancova_assumptions(dat, dep, all_factors, covs, fit, self$options))
+            posthoc     <- .je_try("Post hoc tests", .je_posthoc(dat, dep, all_factors, fit, self$options))
+            kruskal     <- .je_try("Nonparametric tests",
+                if (length(.je_chr_vec(self$options$kruskalWallisFactors)) > 0) .je_kruskal(dat, dep, all_factors, self$options))
+            marginal    <- .je_try("Marginal means", .je_marginal_means(dat, dep, all_factors, covs, fit, self$options))
+            simple      <- .je_try("Simple main effects", .je_simple_effects(dat, dep, all_factors, fit, self$options))
+            contrast    <- .je_try("Contrasts", .je_contrasts(dat, dep, all_factors, fit, self$options))
+            bootstrap   <- .je_try("Bootstrap intervals", .je_bootstrap_effects(dat, dep, all_factors, formula, self$options))
             apa         <- .je_apa(aov_tab, effect_tab, dep, all_factors, covs, ss_type)
 
             .je_status(self,
                 if (length(random) > 0)
-                    "<p><strong>Note:</strong> Random factors are treated as fixed factors; random variance components are not estimated.</p>",
+                    .je_random_note,
                 .je_ss_note(.je_ss_type(self$options), ss_type),
                 .je_missing_html(c(car = "Type II and III sums of squares",
                                    emmeans = "post hoc tests and marginal means")))
@@ -77,13 +77,14 @@ enhancedAncovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
                                .je_homogeneity_corrections(dat, dep, all_factors, covs, weights, self$options),
                                self$options)
             )
-            .je_fill(self$results$descriptivesSection, if (isTRUE(self$options$descriptives)) .je_table(desc_tab))
+            .je_fill(self$results$descriptivesSection, .je_try("Descriptive statistics",
+                if (isTRUE(self$options$descriptives)) .je_table(.je_descriptives(dat, dep, all_factors, self$options))))
             .je_fill(self$results$effectSizesSection,
                      .je_c(if (isTRUE(self$options$effectSizeEstimates)) .je_table(effect_tab), bootstrap))
             .je_fill(self$results$assumptionsSection, assumptions)
             .je_fill(self$results$contrasts, contrast)
             .je_fill(self$results$orderRestrictions,
-                .je_order_restricted_full(dat, dep, all_factors, covs, self$options)
+                .je_try("Hypothesis tests", .je_order_restricted_full(dat, dep, all_factors, covs, self$options))
             )
             .je_fill(self$results$postHocSection, posthoc)
             .je_fill(self$results$marginalMeansSection, marginal)

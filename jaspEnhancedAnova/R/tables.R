@@ -137,7 +137,7 @@
         x     <- dat[[nm]]
         title <- unname(.je_column_titles[nm])
         super <- unname(.je_column_super[nm])
-        isp   <- nm %in% c("p", "Pr(>F)")
+        isp   <- grepl("^(p|p [(].*|p adj|Pr\\(>F\\))$", nm)
         whole <- is.numeric(x) && !isp && grepl("^(N|n|Samples|[dD]f[12]?|num Df|den Df)$", nm) &&
             any(!is.na(x)) && all(is.na(x) | x == round(x))
         t$addColumn(
@@ -154,6 +154,8 @@
     for (i in seq_len(nrow(dat)))
         t$addRow(rowKey = i, values = lapply(as.list(dat[i, , drop = FALSE]), function(v)
             if (is.factor(v)) as.character(v) else if (is.na(v)) "" else if (is.numeric(v)) as.numeric(v) else v))
+    est <- intersect(c("Estimate", "EMM"), names(dat))
+    if (length(est) && anyNA(dat[[est[1]]])) b$notes <- c(b$notes, .je_empty_cells_note)
     for (i in seq_along(b$notes))
         t$setNote(paste0("note", i), gsub("`", "", b$notes[i], fixed = TRUE))
 }

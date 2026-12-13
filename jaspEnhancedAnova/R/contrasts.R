@@ -35,11 +35,11 @@
     w    <- .je_contrast_weights(type, levs)
     if (length(w) == 0) return(NULL)
     ct  <- emmeans::contrast(emm, method = w, adjust = "none")
-    res <- as.data.frame(ct)
+    res <- .je_emm_df(ct)
     out <- data.frame(Comparison = names(w), Estimate = res$estimate, SE = res$SE, df = res$df,
                       t = res$t.ratio, p = res$p.value, check.names = FALSE)
     if (isTRUE(options$contrastCi)) {
-        ci <- as.data.frame(stats::confint(ct, level = (options$contrastCiLevel %||% 95) / 100, adjust = "none"))
+        ci <- .je_emm_df(stats::confint(ct, level = (options$contrastCiLevel %||% 95) / 100, adjust = "none"))
         out$Lower <- ci$lower.CL
         out$Upper <- ci$upper.CL
     }
@@ -63,28 +63,17 @@
     chunks
 }
 
-# Within-subject contrasts are standardised by the SD of the subjects' contrast
-# scores (dz), between-subject contrasts by the SD of the subjects' means.
+# Contrasts are standardised by the same SD as the post hoc comparisons
 .je_rm_contrasts <- function(rm_fit, between, options) {
     if (as.character(options$contrastType %||% "none") == "none") return(NULL)
-    res <- as.matrix(stats::residuals(rm_fit$mlm_fit))
-    sd_of <- function(v) sqrt(sum((res %*% v)^2) / stats::df.residual(rm_fit$mlm_fit))
+    d_sd <- function(w) .je_rm_d_sd(rm_fit)
     chunks <- character()
-    for (f in rm_fit$factor_list) {
-        d_sd <- function(w) {
-            v <- 1
-            for (g in rm_fit$factor_list)
-                v <- kronecker(v, if (g$name == f$name) w else rep(1 / length(g$levels), length(g$levels)))
-            sd_of(v)
-        }
+    for (f in rm_fit$factor_list)
         chunks <- .je_c(chunks, .je_contrast_table(.je_rm_emmeans(rm_fit, f$name), f$name, f$levels, options, d_sd))
-    }
     for (b in between) {
         levs <- levels(rm_fit$mlm_fit$model[[b]])
-        if (is.null(levs)) next
-        chunks <- .je_c(chunks, .je_contrast_table(
-            .je_rm_emmeans(rm_fit, b), b, levs, options,
-            d_sd = function(w) sd_of(rep(1 / ncol(res), ncol(res)))))
+        if (!is.null(levs))
+            chunks <- .je_c(chunks, .je_contrast_table(.je_rm_emmeans(rm_fit, b), b, levs, options, d_sd))
     }
     chunks
 }

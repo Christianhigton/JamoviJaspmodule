@@ -36,7 +36,7 @@ test_that("RM contrasts are paired", {
     t <- tabs(r$contrasts)[[1]]
     tt <- stats::t.test(d$t1, d$t2, paired = TRUE)
     expect_true(near(column(t, "p")[1], tt$p.value))
-    expect_true(near(column(t, "Cohen's d")[1], mean(d$t1 - d$t2) / stats::sd(d$t1 - d$t2)))
+    expect_true(near(column(t, "Cohen's d")[1], mean(d$t1 - d$t2) / cell_sd(d[c("t1", "t2", "t3")])))
 })
 
 test_that("plots use the chosen factors and correct error bars", {

@@ -3,7 +3,7 @@ name: enhancedRepeatedMeasuresAnova
 title: JASP Enhanced Repeated Measures ANOVA
 menuGroup: JASP Enhanced ANOVA
 menuTitle: Repeated Measures ANOVA
-version: '0.3.0'
+version: '0.3.2'
 jas: '1.2'
 description:
     main: >
@@ -50,13 +50,13 @@ options:
 
     # Assumption Checks
     - { name: sphericityTests,                         title: Sphericity tests,          type: Bool, default: true  }
-    - { name: sphericityCorrectionNone,                title: None,                      type: Bool, default: true  }
+    - { name: sphericityCorrectionNone,                title: None,                      type: Bool, default: true, hidden: true }
     - { name: sphericityCorrectionGreenhouseGeisser,   title: Greenhouse-Geisser,        type: Bool, default: false }
     - { name: sphericityCorrectionHuynhFeldt,          title: Huynh-Feldt,               type: Bool, default: false }
-    - { name: homogeneityTests,                        title: Homogeneity tests,         type: Bool, default: false }
+    - { name: homogeneityTests,                        title: Homogeneity tests,         type: Bool, default: true }
     - { name: qqPlot,                                  title: Q-Q plot residuals,        type: Bool, default: false }
-    - { name: qqPlotCi,                                title: Confidence interval,       type: Bool, default: false }
-    - { name: qqPlotCiLevel,                           title: CI level,                  type: Number, min: 50, max: 99.9, default: 95 }
+    - { name: qqPlotCi,                                title: Confidence interval,       type: Bool, default: false, hidden: true }
+    - { name: qqPlotCiLevel,                           title: CI level,                  type: Number, min: 50, max: 99.9, default: 95, hidden: true }
 
     # Contrasts
     - name: contrastType
@@ -77,11 +77,12 @@ options:
 
     # Order Restricted Hypotheses
     - { name: restrictedSyntax,                              title: Hypothesis syntax,           type: String, default: '' }
-    - { name: restrictedInterceptInclusion,                  title: Include intercept,           type: Bool, default: false }
+    - { name: restrictedInterceptInclusion,                  title: Include intercept,           type: Bool, default: false, hidden: true }
     - { name: restrictedAvailableCoefficients,               title: Show available coefficients, type: Bool, default: false }
-    - { name: restrictedModelSummaryForAllModels,            title: Model summary,               type: Bool, default: false }
-    - { name: restrictedMarginalMeanForAllModels,            title: Marginal means,              type: Bool, default: false }
+    - { name: restrictedModelSummaryForAllModels,            title: Model summary,               type: Bool, default: false, hidden: true }
+    - { name: restrictedMarginalMeanForAllModels,            title: Marginal means,              type: Bool, default: false, hidden: true }
     - name: restrictedModelComparison
+      hidden: true
       title: Add to comparison
       type: List
       options:
@@ -89,18 +90,20 @@ options:
         - { name: unconstrained, title: Unconstrained model }
         - { name: none,          title: None                }
       default: complement
-    - { name: restrictedModelComparisonWeights,          title: Add weight ratios,             type: Bool, default: true  }
+    - { name: restrictedModelComparisonWeights,          title: Add weight ratios,             type: Bool, default: true, hidden: true }
     - name: restrictedModelComparisonReference
+      hidden: true
       title: Reference model
       type: List
       options:
         - { name: complement,    title: Complement model    }
         - { name: unconstrained, title: Unconstrained model }
       default: complement
-    - { name: restrictedModelComparisonMatrix,               title: Relative weights matrix,     type: Bool, default: false }
-    - { name: restrictedModelComparisonCoefficients,         title: Compare model coefficients,  type: Bool, default: false }
-    - { name: restrictedModelComparisonCoefficientsHighlight,title: Highlight active restrictions,type: Bool, default: true }
+    - { name: restrictedModelComparisonMatrix,               title: Relative weights matrix,     type: Bool, default: false, hidden: true }
+    - { name: restrictedModelComparisonCoefficients,         title: Compare model coefficients,  type: Bool, default: false, hidden: true }
+    - { name: restrictedModelComparisonCoefficientsHighlight,title: Highlight active restrictions,type: Bool, default: true, hidden: true }
     - name: restrictedHeterogeneityCorrection
+      hidden: true
       title: Heterogeneity correction
       type: List
       options:
@@ -113,10 +116,10 @@ options:
         - { name: huberWhite4m, title: HC4m  }
         - { name: huberWhite5,  title: HC5   }
       default: none
-    - { name: restrictedBootstrap,        title: Bootstrapping,        type: Bool,    default: false }
-    - { name: restrictedBootstrapSamples, title: Samples,              type: Integer, min: 100, max: 100000, default: 1000 }
-    - { name: restrictedBootstrapCiLevel, title: Confidence intervals, type: Number,  min: 50, max: 99.9, default: 95 }
-    - { name: restrictedMarginalMeanTerms, title: Restricted marginal mean terms, type: Variables, suggested: [nominal, ordinal], permitted: [factor], default: null }
+    - { name: restrictedBootstrap,        title: Bootstrapping,        type: Bool,    default: false, hidden: true }
+    - { name: restrictedBootstrapSamples, title: Samples,              type: Integer, min: 100, max: 100000, default: 1000, hidden: true }
+    - { name: restrictedBootstrapCiLevel, title: Confidence intervals, type: Number,  min: 50, max: 99.9, default: 95, hidden: true }
+    - { name: restrictedMarginalMeanTerms, title: Restricted marginal mean terms, type: Variables, suggested: [nominal, ordinal], permitted: [factor], default: null, hidden: true }
 
     # Post Hoc Tests
     - { name: postHocRmTerms,          title: Repeated measures post hoc terms,         type: String, default: '' }
@@ -131,8 +134,8 @@ options:
     - { name: postHocCi,               title: Confidence intervals,          type: Bool,   default: true  }
     - { name: postHocCiLevel,          title: CI level,                      type: Number, min: 50, max: 99.9, default: 95 }
     - { name: postHocSignificanceFlag, title: Flag significant comparisons,  type: Bool, default: false }
-    - { name: postHocLetterTable,      title: Letter-based grouping table,   type: Bool, default: false }
-    - { name: postHocLetterAlpha,      title: Alpha level,                   type: Number, min: 0, max: 1, default: 0.05 }
+    - { name: postHocLetterTable,      title: Letter-based grouping table,   type: Bool, default: false, hidden: true }
+    - { name: postHocLetterAlpha,      title: Alpha level,                   type: Number, min: 0, max: 1, default: 0.05, hidden: true }
 
     # Descriptive Plots
     - { name: descriptivePlotRmAxis, title: Repeated measures factor on horizontal axis, type: Bool, default: false }
@@ -149,7 +152,7 @@ options:
       default: ci
     - { name: descriptivePlotCiLevel,           title: CI level,         type: Number, min: 50, max: 99.9, default: 95 }
     - { name: descriptivePlotYAxisLabel,        title: Label y-axis,     type: String, default: '' }
-    - { name: descriptivePlotErrorBarPooled,    title: Average across unused RM factors, type: Bool, default: false }
+    - { name: descriptivePlotErrorBarPooled,    title: Average across unused RM factors, type: Bool, default: false, hidden: true }
     - { name: normalizeErrorBarsDescriptives,   title: Normalize error bars, type: Bool, default: true }
 
     # Bar Plots
@@ -167,7 +170,7 @@ options:
     - { name: barPlotCiInterval,        title: CI level,                 type: Number, min: 50, max: 99.9, default: 95 }
     - { name: barPlotHorizontalZeroFix, title: Fix horizontal axis to 0, type: Bool, default: true  }
     - { name: labelYAxisTwo,            title: Label y-axis,             type: String, default: '' }
-    - { name: usePooledStandErrorCITwo, title: Average across unused RM factors, type: Bool, default: false }
+    - { name: usePooledStandErrorCITwo, title: Average across unused RM factors, type: Bool, default: false, hidden: true }
     - { name: normalizeErrorBarsBarplot,title: Normalize error bars,     type: Bool, default: true  }
 
     # Raincloud Plots
@@ -179,8 +182,8 @@ options:
     # Marginal Means
     - { name: marginalMeanRmTerms,          title: Repeated measures marginal means terms, type: String, default: '' }
     - { name: marginalMeanTerms,            title: Marginal means terms,          type: Variables, suggested: [nominal, ordinal], permitted: [factor], default: null }
-    - { name: marginalMeanBootstrap,        title: From bootstraps,               type: Bool,    default: false }
-    - { name: marginalMeanBootstrapSamples, title: Bootstrap samples,             type: Integer, min: 100, max: 100000, default: 1000 }
+    - { name: marginalMeanBootstrap,        title: From bootstraps,               type: Bool,    default: false, hidden: true }
+    - { name: marginalMeanBootstrapSamples, title: Bootstrap samples,             type: Integer, min: 100, max: 100000, default: 1000, hidden: true }
     - { name: marginalMeanComparedToZero,   title: Compare marginal means to 0,  type: Bool,    default: false }
     - name: marginalMeanCiCorrection
       title: Confidence interval adjustment
@@ -199,8 +202,7 @@ options:
     - { name: simpleMainEffectErrorTermPooled,    title: Pool error terms,    type: Bool, default: false }
 
     # Nonparametrics (Friedman / Durbin)
-    - { name: friedmanWithinFactor,  title: RM Factor,                type: Variable, suggested: [nominal, ordinal], permitted: [factor], default: null }
-    - { name: friedmanBetweenFactor, title: Optional Grouping Factor, type: Variable, suggested: [nominal, ordinal], permitted: [factor], default: null }
+    - { name: friedman,    title: Friedman test, type: Bool, default: false }
     - { name: conoverTest,           title: "Conover's post hoc tests", type: Bool, default: false }
 
     # Export

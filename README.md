@@ -2,7 +2,7 @@
 
 This workspace contains jamovi module development for bringing selected JASP-style analyses into jamovi with a native jamovi interface.
 
-Current active project:
+Current active projects:
 
 - `jaspEnhancedAnova`: focused build exposing only:
   - JASP Enhanced ANOVA
@@ -10,15 +10,16 @@ Current active project:
   - JASP Enhanced ANCOVA
   - JASP Enhanced MANCOVA
 
-Generated module artifact:
+- `jaspEnhancedRegression`: correlation, linear, logistic and generalized linear regression, with Bayesian correlation, linear and logistic regression. See its [README](jaspEnhancedRegression/README.md).
 
-- `jaspEnhancedAnova_0.3.0.jmo`
+Generated module artifacts:
 
-The regression scaffold is present but not part of the current active deployment.
+- `jaspEnhancedAnova_0.3.2.jmo`
+- `jaspEnhancedRegression_0.2.1.jmo`
 
 ## Project Scope
 
-The current goal is to stabilize the four implemented analyses before re-enabling additional analysis menus. Disabled ANOVA-family analysis shells are kept under `jaspEnhancedAnova/disabled/` for later work.
+The current goal for the ANOVA module is to stabilize its four implemented analyses before re-enabling additional analysis menus. Disabled ANOVA-family analysis shells are kept under `jaspEnhancedAnova/disabled/` for later work.
 
 ## Build
 

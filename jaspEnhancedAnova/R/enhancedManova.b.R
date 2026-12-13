@@ -31,7 +31,7 @@ enhancedManovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
             }
 
             all_factors <- unique(c(factors, random))
-            for (f in all_factors) dat[[f]] <- as.factor(dat[[f]])
+            for (f in all_factors) dat[[f]] <- droplevels(as.factor(dat[[f]]))
 
             rhs_terms <- .je_model_terms_from_options(self$options$modelTerms, all_factors, covs)
             rhs <- if (length(rhs_terms) == 0) {
@@ -47,7 +47,9 @@ enhancedManovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
             # Sum-to-zero contrasts, needed for Type III
             f_terms <- intersect(all_factors, all.vars(formula[[3]]))
             contr <- if (length(f_terms)) stats::setNames(rep(list("contr.sum"), length(f_terms)), f_terms)
-            fit <- tryCatch(do.call(stats::manova, list(formula, data = dat, contrasts = contr)), error = function(e) e)
+            one <- .je_one_level(dat, all_factors)
+            fit <- if (!is.null(one)) simpleError(one) else
+                tryCatch(do.call(stats::manova, list(formula, data = dat, contrasts = contr)), error = function(e) e)
             ss <- .je_ss_type(self$options)
 
             if (inherits(fit, "error")) {
@@ -60,15 +62,15 @@ enhancedManovaClass <- if (requireNamespace("jmvcore", quietly = TRUE)) R6::R6Cl
 
             tests <- .je_manova_tests(fit, self$options, ss)
             ss_used <- attr(tests, "ss_type") %||% ss
-            univ <- .je_manova_univariate(fit, self$options, dat, deps, ss)
-            desc <- .je_manova_descriptives(dat, deps, all_factors, self$options)
-            assumptions <- .je_manova_assumptions(dat, deps, all_factors, fit, self$options)
+            univ <- .je_try("Univariate tables", .je_manova_univariate(fit, self$options, dat, deps, ss))
+            desc <- .je_try("Descriptive statistics", .je_manova_descriptives(dat, deps, all_factors, self$options))
+            assumptions <- .je_try("Assumption checks", .je_manova_assumptions(dat, deps, all_factors, fit, self$options))
             apa <- .je_manova_apa(tests, deps, all_factors, covs)
 
             .je_status(self,
                 .je_ss_note(ss, ss_used),
                 if (length(random) > 0)
-                    "<p><strong>Note:</strong> Random factors are treated as fixed factors; random variance components are not estimated.</p>",
+                    .je_random_note,
                 .je_missing_html(c(car = "Type II and III sums of squares")))
             .je_fill(self$results$modelSummary, .je_manova_model_html(formula, nrow(dat), deps, all_factors, covs))
             .je_fill(self$results$multivariateTests, .je_manova_tests_html(tests, ss_used))

@@ -71,11 +71,11 @@ test_that("RM partial eta squared uses each stratum's error", {
 })
 
 test_that("partial eta squared CI limits solve the noncentral F equations", {
-    ci  <- .je_partial_eta_ci(15.5, 1, 54, 60)
-    ncp <- 60 * ci / (1 - ci)
+    ci  <- .je_partial_eta_ci(15.5, 1, 54)
+    ncp <- 54 * ci / (1 - ci)
     expect_true(near(stats::pf(15.5, 1, 54, ncp = ncp), c(.975, .025), 1e-4))
     expect_true(ci["lower"] > 0 && ci["lower"] < ci["upper"])
-    expect_true(.je_partial_eta_ci(.5, 1, 54, 60)["lower"] == 0)
+    expect_true(.je_partial_eta_ci(.5, 1, 54)["lower"] == 0)
 })
 
 test_that("Brown-Forsythe correction tests means", {
